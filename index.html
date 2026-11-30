@@ -287,6 +287,7 @@ body.pdf-mode .chartbox{height:280px}
     <button data-t="t3">公司債/金融債</button>
     <button data-t="t6">發行/到期概況</button>
     <button data-t="t9">ESG</button>
+    <button data-t="t10">標售紀錄</button>
     <button data-t="t4">債券成交查詢</button>
     <button data-t="t8">買賣超統計</button>
     <button data-t="t5">成交明細</button>
@@ -562,6 +563,38 @@ body.pdf-mode .chartbox{height:280px}
       <div class="tw" id="q9top"></div>
       <h3 class="sub-h" id="q9topTitle">點選上方的發行人，查看該年度發行的 ESG 債券</h3>
       <div class="tw scroll" id="tb9top"></div>
+    </div>
+  </section>
+
+  <!-- 10 標售紀錄 -->
+  <section class="tab" id="t10">
+    <div class="card">
+      <h2>標售紀錄</h2>
+      <p class="note" id="q10note"></p>
+      <div class="row" style="align-items:center;gap:12px">
+        <div class="seg" id="q10kind" style="margin:0"><button class="on" data-v="G">公債</button><button data-v="C">非公債</button></div>
+        <div class="seg" id="q10per" style="margin:0"><button class="on" data-v="1">近 1 年</button><button data-v="2">近 2 年</button><button data-v="3">近 3 年</button></div>
+      </div>
+      <div id="q10coRow" style="display:none;margin-top:8px">
+        <div class="row">
+          <input type="text" id="q10co" list="dl10" placeholder="發行公司名稱、統一編號或股票代號，例如 台積電、2330" style="width:320px;max-width:100%">
+          <datalist id="dl10"></datalist>
+          <button class="btn" id="b10">查詢</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <span class="note">常用公司：</span>
+          <div class="seg" id="q10fav">
+            <button data-q="台灣中油股份有限公司">中油</button>
+            <button data-q="鴻海精密工業股份有限公司">鴻海</button>
+            <button data-q="台灣電力股份有限公司">台電</button>
+            <button data-q="台灣積體電路製造股份有限公司">台積電</button>
+          </div>
+        </div>
+      </div>
+      <div id="q10info" class="note" style="margin-top:8px"></div>
+      <div class="seg" id="q10ten" style="margin-top:4px"></div>
+      <div class="chartbox" id="cb10" style="display:none"><canvas id="c10"></canvas></div>
+      <div class="tw scroll" id="tb10"></div>
     </div>
   </section>
 
@@ -1784,7 +1817,110 @@ document.querySelectorAll('#t9 .seg9').forEach(seg=>seg.querySelectorAll('button
   seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on', SEG9[k]==='all' ? x.dataset.v==='all' : SEG9[k].includes(x.dataset.v)));
   renderT9(); }));
 
-const RENDER = {t1:renderT1, t2:renderT2, t3:renderT3, t4:()=>{ renderT4(); if($('q4i').value.trim()) renderT4i(); }, t5:renderT5, t6:renderT6, t7:renderT7, t8:renderT8, t9:renderT9};
+// ================= TAB 10 標售紀錄 =================
+// 公債: central bank auction press releases (data.js "auction" = [code, reopen, tenor, auctionDate, issueDate,
+//       amount(億), coupon, totalBids(億), bidToCover, lowest, highest, weightedAvg])
+// 非公債: issue.js issued tranches of one issuer (amount, coupon) — the TPEx monthly issuance reports
+const AUC = (DATA.auction||[]).map(a=>({code:a[0], reopen:!!a[1], tenor:a[2], ad:a[3], d:a[4]||a[3], amt:a[5], cpn:a[6], bid:a[7], cov:a[8], lo:a[9], hi:a[10], wa:a[11]}));
+const SEL10 = {kind:'G', years:1, tenor:null, issuer:null};
+const f2 = v => v==null||isNaN(v) ? '–' : Number(v).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
+// A15109 -> 115年甲類第9期
+const aucName = c => { const m = /^A(\d\d)(\d)(\d\d)$/.exec(c); return m ? `${100 + +m[1]}年${m[2]==='1'?'甲':'乙'}類第${+m[3]}期` : c; };
+const tenorLabel = t => t==null ? '–' : (Number.isInteger(+t) ? t : fN(t,1)) + '年';
+const TEN_COLORS = ['--q-g','--q-f','--q-c','--fin','--sub','--yc-mo','--corp'];
+$('dl10').innerHTML = ISS && ISS.issuers ? ISS.issuers.map(x=>`<option value="${esc(x[0])}">${esc([x[2], x[1]].filter(Boolean).join('　'))}</option>`).join('') : '';
+
+function renderT10(){
+  const G = SEL10.kind==='G';
+  $('q10coRow').style.display = G ? 'none' : '';
+  document.querySelectorAll('#q10kind button').forEach(b=>b.classList.toggle('on', b.dataset.v===SEL10.kind));
+  document.querySelectorAll('#q10per button').forEach(b=>b.classList.toggle('on', +b.dataset.v===SEL10.years));
+  const now = new Date(), from = `${now.getFullYear()-SEL10.years}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`;
+  const per = `${from} 起（近 ${SEL10.years} 年）`;
+  $('q10note').textContent = G
+    ? '公債：中央銀行每期中央政府建設公債開標結果新聞稿（含增額發行），依標售日排列；發行日以櫃買中心實際上櫃發行日為準（遇休市順延時與新聞稿不同）。金額單位：億元，利率單位：%。選擇年期，查看該年期公債過去的得標狀況；圖上的柱狀為發行金額（左軸），點為得標利率（右軸）。'
+    : `非公債：輸入發行公司，列出該公司在期間內發行的公司債／金融債（含增額），依發行日排列；資料來自櫃買中心上櫃債券發行月報表${ISS && (ISS.issMonth||ISS.outMonth) ? `（涵蓋至 ${(ISS.issMonth||ISS.outMonth).replace('-','年')}月）` : ''}，之後新發行的債券與月報表未列的票面利率，以櫃買中心債券發行資料（開放資料）補入。利率為票面利率；金額單位：億元。`;
+  const clear = msg => { $('q10info').innerHTML = msg; $('q10ten').innerHTML = ''; $('tb10').innerHTML = ''; $('cb10').style.display = 'none'; if(charts.c10){ charts.c10.destroy(); delete charts.c10; } };
+
+  let rows;
+  if(G){
+    if(!AUC.length) return clear('尚無公債開標資料。');
+    rows = AUC.filter(a=>a.ad >= from).map(a=>Object.assign({}, a, {name:(NAMES[a.code] || aucName(a.code))}));
+  } else {
+    if(!ISS) return clear('發行資料（issue.js）未載入。');
+    if(SEL10.issuer==null) return clear('請輸入發行公司名稱、統一編號或股票代號，或點選常用公司。');
+    const set = new Set([].concat(SEL10.issuer));
+    rows = ISS.issued.concat(ISS.recent||[]).filter(r=>r[1]!=='G' && set.has(r[3]) && r[5] >= from).map(r=>{
+      const reopen = /增額/.test(r[2]);
+      return {code:r[0], type:TYPE_NAME[r[1]], name:r[2], d:r[5], tenor:r[6], amt:r[7]==null ? null : r[7]/100, cpn:r[4], mat:r[8]||'', reopen,
+              sub:SUB.has(r[0]), subUnknown:false};
+    });
+  }
+  const who = G ? '公債' : [].concat(SEL10.issuer).map(i=>ISS.issuers[i][0]).filter((v,k,a)=>a.indexOf(v)===k).join('、');
+  if(!rows.length) return clear(`${esc(who)}：${esc(per)}沒有發行紀錄。`);
+
+  // tenor buttons (only tenors that were issued in the period); 公債 default 10 年, otherwise all tenors
+  const tens = [...new Set(rows.map(r=>r.tenor))].sort((a,b)=>a-b);
+  if(SEL10.tenor!=='all' && !tens.includes(SEL10.tenor)) SEL10.tenor = G && tens.includes(10) ? 10 : (tens.length===1 ? tens[0] : 'all');
+  $('q10ten').innerHTML = `<button data-v="all">全部年期</button>` + tens.map(t=>`<button data-v="${t}">${tenorLabel(t)}</button>`).join('');
+  $('q10ten').querySelectorAll('button').forEach(b=>{ const v = b.dataset.v==='all' ? 'all' : +b.dataset.v;
+    b.classList.toggle('on', v===SEL10.tenor); b.onclick = ()=>{ SEL10.tenor = v; renderT10(); }; });
+  const R = SEL10.tenor==='all' ? rows : rows.filter(r=>r.tenor===SEL10.tenor);
+  const tl = SEL10.tenor==='all' ? '全部年期' : tenorLabel(SEL10.tenor);
+  const nNew = R.filter(r=>!r.reopen).length, nRe = R.length - nNew, tot = R.reduce((s,r)=>s+(r.amt||0),0);
+  $('q10info').innerHTML = `<b>${esc(who)}</b>｜${esc(tl)}｜${esc(per)}：共 ${R.length} 次發行（新發 ${nNew}、增額 ${nRe}），發行金額合計 ${f2(tot)} 億元`;
+
+  // chart: amount bars (right axis) + rate points (left axis)
+  const labels = [...new Set(R.map(r=>r.d))].sort();
+  const byDate = (f, sel=()=>true) => labels.map(d=>{ const x = R.filter(r=>r.d===d && sel(r)); const v = x.map(f).filter(v=>v!=null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; });
+  const ds = [];
+  const pt = (label, data, color, extra={}) => ds.push(Object.assign({type:'line', label, data, borderColor:color, backgroundColor:color, showLine:false, pointRadius:4, pointHoverRadius:6, yAxisID:'y'}, extra));
+  if(SEL10.tenor==='all'){
+    tens.forEach((t,k)=>pt(tenorLabel(t) + (G ? ' 加權平均得標利率' : ' 票面利率'), byDate(r=>G ? r.wa : r.cpn, r=>r.tenor===t), css(TEN_COLORS[k % TEN_COLORS.length])));
+  } else if(G){
+    pt('加權平均得標利率', byDate(r=>r.wa), css('--fin'), {showLine:true, borderWidth:1.5, spanGaps:true});
+    pt('最高得標利率', byDate(r=>r.hi), css('--up'), {pointStyle:'triangle'});
+    pt('最低得標利率', byDate(r=>r.lo), css('--down'), {pointStyle:'triangle', rotation:180});
+  } else {
+    pt('票面利率', byDate(r=>r.cpn), css('--q-c'), {showLine:labels.length>1, borderWidth:1.5, spanGaps:true});
+  }
+  // 發行金額在左軸、利率在右軸
+  const rateSide = 'right', amtSide = 'left';
+  ds.push({type:'bar', label:'發行金額 億元（左軸）', data:labels.map(d=>R.filter(r=>r.d===d).reduce((s,r)=>s+(r.amt||0),0)), backgroundColor:css('--line-strong'), yAxisID:'y2', maxBarThickness:28, order:10});
+  $('cb10').style.display = '';
+  chart('c10', {data:{labels, datasets:ds}, options:{
+    plugins:{legend:{labels:{color:css('--muted'),boxWidth:12}}, tooltip:{callbacks:{label:c=>c.raw==null ? null : `${c.dataset.label}：${c.dataset.yAxisID==='y2' ? f2(c.raw)+' 億元' : fN(c.raw)+'%'}`}}},
+    scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},
+            y:{position:rateSide,grace:'10%',title:{display:true,text:'利率 %',color:css('--muted')},ticks:{color:css('--muted')}},
+            y2:{position:amtSide,beginAtZero:true,title:{display:true,text:'億元',color:css('--muted')},ticks:{color:css('--muted')},grid:{display:false}}}}});
+
+  const kindTag = r => r.reopen ? '<span class="tag unk">增額</span>' : '新發';
+  const cols = G
+    ? [{k:'ad',t:'標售日',l:1},{k:'d',t:'發行日',l:1},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:(v,r)=>esc(v)+esgTag(r.code)},{k:'tenor',t:'年期',f:tenorLabel},{k:'reopen',t:'新發/增額',l:1,f:(v,r)=>kindTag(r),sv:r=>r.reopen?1:0},
+       {k:'amt',t:'發行金額(億)',f:f2},{k:'cpn',t:'票面利率%',f:v=>fN(v)},{k:'wa',t:'加權平均得標利率%',f:v=>fN(v)},{k:'hi',t:'最高得標利率%',f:v=>fN(v)},{k:'lo',t:'最低得標利率%',f:v=>fN(v)},
+       {k:'bid',t:'投標總額(億)',f:f2},{k:'cov',t:'投標倍數',f:v=>fN(v,2)}]
+    : [{k:'d',t:'發行日',l:1},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'type',t:'種類',l:1},{k:'tenor',t:'年期',f:tenorLabel},{k:'reopen',t:'新發/增額',l:1,f:(v,r)=>kindTag(r),sv:r=>r.reopen?1:0},
+       {k:'amt',t:'發行金額(億)',f:f2},{k:'cpn',t:'票面利率%',f:v=>fN(v)},{k:'mat',t:'到期日',l:1},...RATING_COLS];
+  table($('tb10'), cols, R, {sort: G ? 'ad' : 'd', rowClass:subRow});
+}
+function query10(){
+  const q = $('q10co').value; SEL10.issuer = null; SEL10.tenor = null;
+  const hits = ISS ? findIssuers(q) : [];
+  if(!q.trim()){ renderT10(); return; }
+  if(!hits.length){ renderT10(); $('q10info').textContent = '找不到符合的發行公司（過去 5 年沒有發行、目前也沒有流通在外的公司債／金融債）。'; return; }
+  const taxes = [...new Set(hits.map(h=>h.tax).filter(Boolean))];
+  if(hits.length===1 || (taxes.length===1 && hits.every(h=>h.tax===taxes[0]))){ SEL10.issuer = hits.map(h=>h.i); renderT10(); return; }
+  renderT10();
+  $('q10info').innerHTML = `找到 ${hits.length} 家，請選擇：` + hits.slice(0,30).map(h=>`<button class="btn" style="margin:3px" data-i="${h.i}">${esc(h.name)}</button>`).join('');
+  $('q10info').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{ SEL10.issuer = +b.dataset.i; $('q10co').value = ISS.issuers[+b.dataset.i][0]; renderT10(); });
+}
+document.querySelectorAll('#q10kind button').forEach(b=>b.onclick=()=>{ SEL10.kind = b.dataset.v; SEL10.tenor = null; renderT10(); });
+document.querySelectorAll('#q10per button').forEach(b=>b.onclick=()=>{ SEL10.years = +b.dataset.v; renderT10(); });
+document.querySelectorAll('#q10fav button').forEach(b=>b.onclick=()=>{ $('q10co').value = b.dataset.q; query10(); });
+$('b10').onclick = query10;
+$('q10co').addEventListener('keydown', e=>{ if(e.key==='Enter') query10(); });
+
+const RENDER = {t1:renderT1, t2:renderT2, t3:renderT3, t4:()=>{ renderT4(); if($('q4i').value.trim()) renderT4i(); }, t5:renderT5, t6:renderT6, t7:renderT7, t8:renderT8, t9:renderT9, t10:renderT10};
 const WEEK = '日一二三四五六';
 function updateAsof(){
   const d = selDate.value, wd = WEEK[new Date(d+'T00:00:00').getDay()];
