@@ -103,6 +103,21 @@ main{max-width:1280px;margin:0 auto;padding:22px 20px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin-bottom:18px}
 .card h2{font-size:18px;margin:0 0 4px;letter-spacing:.02em}
 .card .note{color:var(--muted);font-size:12.5px;margin:0 0 12px;max-width:80ch;line-height:1.65}
+/* collapsible notes: one short line + 說明 toggle */
+.note .nmore{border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;font-size:12px;padding:0 2px;margin-left:4px;white-space:nowrap}
+.note .nmore:hover{text-decoration:underline}
+.note .nfull{display:none}
+.note.open .nfull{display:block;margin-top:4px;padding-left:10px;border-left:2px solid var(--line)}
+/* glossary terms: dotted underline + small i; tip box on hover / tap */
+.tip{border-bottom:1px dotted currentColor;cursor:help}
+.tip .ti{font-style:normal;font-size:.78em;opacity:.6;margin-left:2px;cursor:pointer}
+.tip:hover .ti{opacity:1}
+#tipBox{position:fixed;z-index:1000;max-width:360px;background:var(--card);color:var(--ink);border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:8px 11px;font-size:12.5px;font-weight:400;line-height:1.65;display:none;white-space:pre-line;text-align:left}
+#tipBox b{display:block;margin-bottom:2px}
+@media print{.note .nfull{display:block!important}.note .nmore,#tipBox,.tip .ti{display:none!important}.tip{border:0}}
+body.pdf-mode .note .nfull{display:block!important}
+body.pdf-mode .note .nmore,body.pdf-mode #tipBox,body.pdf-mode .tip .ti{display:none!important}
+body.pdf-mode .tip{border:0}
 /* summary figures: one ruled strip, not a row of cards */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .kpi{padding:14px 18px;border-left:1px solid var(--line);margin-left:-1px}
@@ -310,19 +325,19 @@ body.pdf-mode .chartbox{height:280px}
       <div class="tw" id="tbType"></div>
     </div>
     <div class="card">
-      <h2>指標公債成交情形</h2>
-      <p class="note">依櫃買中心「指標利率行情表」公布的各年期指標公債。殖利率與漲跌取自該表；當日無成交時，櫃買中心沿用最近成交日的殖利率。成交面額單位：億元。</p>
+      <h2><span class="tip" data-tip="指標券">指標公債</span>成交情形</h2>
+      <p class="note" data-short="成交面額單位：億元。">依櫃買中心「指標利率行情表」公布的各年期指標公債。殖利率與漲跌取自該表；當日無成交時，櫃買中心沿用最近成交日的殖利率。成交面額單位：億元。</p>
       <div class="tw" id="tbBench1"></div>
     </div>
     <div class="card">
       <h2>公債殖利率曲線</h2>
-      <p class="note">曲線為各年期指標公債的平均殖利率（櫃買中心指標利率行情表），並與約 1 週前、1 個月前的曲線比較（選擇多日區間時，另加區間起始日的曲線）。</p>
+      <p class="note" data-short="各年期指標公債的平均殖利率，並與約 1 週前、1 個月前比較。">曲線為各年期指標公債的平均殖利率（櫃買中心指標利率行情表），並與約 1 週前、1 個月前的曲線比較（選擇多日區間時，另加區間起始日的曲線）。</p>
       <div class="chartbox" style="height:320px"><canvas id="c1y"></canvas></div>
     </div>
     <div class="grid2">
       <div class="card">
         <h2>成交面額最大的 10 檔</h2>
-        <p class="note">等殖與處所合計，單位：億元。年期為距到期日的剩餘年限（以期間內最後成交日計）。點選任一檔，會在該列下方展開這檔在區間內的成交明細，再點一次即可收合。</p>
+        <p class="note" data-short="等殖＋處所合計，單位：億元。點選任一檔可展開成交明細。">等殖與處所合計，單位：億元。年期為距到期日的剩餘年限（以期間內最後成交日計）。點選任一檔，會在該列下方展開這檔在區間內的成交明細，再點一次即可收合。</p>
         <div class="tw" id="tbTop"></div>
       </div>
       <div class="card">
@@ -336,13 +351,13 @@ body.pdf-mode .chartbox{height:280px}
   <!-- 2 公債 -->
   <section class="tab" id="t2">
     <div class="card">
-      <h2>當日公債成交：指標券 vs 非指標券（依年期）</h2>
-      <p class="note">指標券＝櫃買中心「指標利率行情表」公布的各年期指標公債；其餘央債為非指標券，非指標券依剩餘年限歸入最接近的年期：1.5 年以下→1年期（櫃買中心沒有 1 年期指標券，此年期只有非指標券）、1.5–3.5 年→2年期、3.5–7.5 年→5年期、7.5–15 年→10年期、15–25 年→20年期、25 年以上→30年期。成交面額單位：億元。</p>
+      <h2>當日公債成交：<span class="tip" data-tip="指標券">指標券</span> vs <span class="tip" data-tip="非指標券">非指標券</span>（依年期）</h2>
+      <p class="note" data-short="成交面額單位：億元。">指標券＝櫃買中心「指標利率行情表」公布的各年期指標公債；其餘央債為非指標券，非指標券依剩餘年限歸入最接近的年期：1.5 年以下→1年期（櫃買中心沒有 1 年期指標券，此年期只有非指標券）、1.5–3.5 年→2年期、3.5–7.5 年→5年期、7.5–15 年→10年期、15–25 年→20年期、25 年以上→30年期。成交面額單位：億元。</p>
       <div class="tw" id="tbGovDay"></div>
     </div>
     <div class="card">
       <h2>當日公債成交明細</h2>
-      <p class="note">先列等殖＋處所合計（同一檔債券合併為一列，殖利率與百元價依成交面額加權平均），再分別列出等殖與處所；依年期由短到長排列，同一年期內指標券在前，再依成交面額由大到小。點欄位名稱可改變排序。</p>
+      <p class="note" data-short="先列等殖＋處所合計，再分列等殖與處所。點欄位名稱可改變排序。">先列等殖＋處所合計（同一檔債券合併為一列，殖利率與百元價依成交面額加權平均），再分別列出等殖與處所；依年期由短到長排列，同一年期內指標券在前，再依成交面額由大到小。點欄位名稱可改變排序。</p>
       <h3 class="sub-h" id="govListA">等殖＋處所</h3>
       <div class="tw scroll" id="tbGovListA"></div>
       <h3 class="sub-h" id="govListE">等殖</h3>
@@ -361,12 +376,12 @@ body.pdf-mode .chartbox{height:280px}
     <div>
       <div class="card">
         <h2>區間內各年期指標券／非指標券統計</h2>
-        <p class="note">依歷史區間加總，成交面額單位：億元。點選任一年期，會在該列下方展開這個年期在區間內的成交明細（藍色底區塊；等殖、處所以不同顏色標示），再點一次即可收合。</p>
+        <p class="note" data-short="依歷史區間加總，單位：億元。點選任一年期可展開成交明細。">依歷史區間加總，成交面額單位：億元。點選任一年期，會在該列下方展開這個年期在區間內的成交明細（藍色底區塊；等殖、處所以不同顏色標示），再點一次即可收合。</p>
         <div class="tw" id="tbGovHist"></div>
       </div>
       <div class="card">
         <h2>指標公債殖利率走勢（%）</h2>
-        <p class="note">取自指標利率行情表的平均殖利率；當日無成交時，櫃買中心沿用最近成交日的數值。可點選年期（可複選），點「全部」顯示所有年期。</p>
+        <p class="note" data-short="可點選年期（可複選），點「全部」顯示所有年期。">取自指標利率行情表的平均殖利率；當日無成交時，櫃買中心沿用最近成交日的數值。可點選年期（可複選），點「全部」顯示所有年期。</p>
         <div class="seg" id="seg2b"><button class="on" data-v="all">全部</button><button data-v="2">2年</button><button data-v="5">5年</button><button data-v="10">10年</button><button data-v="20">20年</button><button data-v="30">30年</button></div>
         <div class="chartbox"><canvas id="c2b"></canvas></div>
       </div>
@@ -378,8 +393,8 @@ body.pdf-mode .chartbox{height:280px}
     <div class="kpis" id="kpi3"></div>
     <div class="card">
       <h2>當日公司債/金融債成交明細</h2>
-      <p class="note">利差＝處所行情表公布的「與公債殖利率之差異點」（bp）。成交面額單位：億元。評等取自公開資訊觀測站，分兩欄：「債券評等」為債券本身的評等，沒有則顯示「--」；「發行人/保證人評等」對有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。點欄位名稱可依評等高低排序。</p>
-      <p class="legend"><span class="tag sub" style="margin-left:0">次順位</span> 底色標示的是次順位債券，依公開資訊觀測站登載的債券全名與擔保情形判斷。<span class="tag unk">順位未確認</span> 表示該債券已到期下櫃，無法查詢。<span class="tag sec">O銀保</span> 表示有擔保債券，標籤為擔保機構簡稱加「保」（例如第一商業銀行保證＝一銀保；滑鼠移到標籤上可看擔保機構全名；查不到擔保機構時顯示「有擔」），依公開資訊觀測站資料判斷；與次順位同時符合時兩個標籤並列。<span class="tag esg">綠色債券</span> 表示 ESG（永續發展）債券，依櫃買中心「永續發展債券」名單標示類別：綠色債券、社會責任債券、可持續發展債券、永續連結債券（可持續發展連結債券）。</p>
+      <p class="note" data-short="利差單位 bp，成交面額單位：億元。點欄位名稱可排序。">利差＝處所行情表公布的「與公債殖利率之差異點」（bp）。成交面額單位：億元。評等取自公開資訊觀測站，分兩欄：「債券評等」為債券本身的評等，沒有則顯示「--」；「發行人/保證人評等」對有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。點欄位名稱可依評等高低排序。</p>
+      <p class="legend">標籤：<span class="tip" data-tip="次順位"><span class="tag sub" style="margin-left:0">次順位</span></span>　<span class="tip" data-tip="順位未確認"><span class="tag unk">順位未確認</span></span>　<span class="tip" data-tip="擔保"><span class="tag sec">O銀保</span></span>　<span class="tip" data-tip="ESG"><span class="tag esg">綠色債券</span></span></p>
       <div class="tw scroll" id="tbCorpDay"></div>
     </div>
     <div class="card">
@@ -391,7 +406,7 @@ body.pdf-mode .chartbox{height:280px}
     </div>
     <div class="card">
       <h2>加權平均殖利率與利差</h2>
-      <p class="note">殖利率：兩市場合計的面額加權平均（%）；利差：處所的面額加權平均（bp）。可點選項目（可複選），點「全部」顯示所有項目。利差會跟著所選的殖利率：選公司債殖利率＋利差 → 公司債利差；選金融債殖利率＋利差 → 金融債利差；兩種殖利率都選（或只選利差）→ 公司債＋金融債合計的利差。年期依成交當時的剩餘年期分組（1年：1.5年以內；2年：1.5–2.5；3年：2.5–4；5年：4–6；7年：6–8.5；10年：8.5–12.5；15年以上：12.5年以上），選定年期後殖利率與利差都只計算該年期的成交。順位預設為「主順位」（非次順位的債券），可切換為「次順位」；殖利率與利差都只計算所選順位的成交，例如公司債殖利率＋5年＋主順位＝5年期主順位公司債的殖利率。</p>
+      <p class="note" data-short="殖利率與利差皆為面額加權平均；可選擇項目、&lt;span class=&quot;tip&quot; data-tip=&quot;年期分組&quot;&gt;年期&lt;/span&gt;與&lt;span class=&quot;tip&quot; data-tip=&quot;順位&quot;&gt;順位&lt;/span&gt;。">殖利率：兩市場合計的面額加權平均（%）；利差：處所的面額加權平均（bp）。可點選項目（可複選），點「全部」顯示所有項目。利差會跟著所選的殖利率：選公司債殖利率＋利差 → 公司債利差；選金融債殖利率＋利差 → 金融債利差；兩種殖利率都選（或只選利差）→ 公司債＋金融債合計的利差。年期依成交當時的剩餘年期分組（1年：1.5年以內；2年：1.5–2.5；3年：2.5–4；5年：4–6；7年：6–8.5；10年：8.5–12.5；15年以上：12.5年以上），選定年期後殖利率與利差都只計算該年期的成交。順位預設為「主順位」（非次順位的債券），可切換為「次順位」；殖利率與利差都只計算所選順位的成交，例如公司債殖利率＋5年＋主順位＝5年期主順位公司債的殖利率。</p>
       <div class="seg" id="seg3b"><button class="on" data-v="all">全部</button><button data-v="c">公司債殖利率</button><button data-v="f">金融債殖利率</button><button data-v="rp">利差</button></div>
       <div class="seg" id="seg3t" style="margin-left:8px"><button class="on" data-v="all">全部年期</button><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button data-v="5">5年</button><button data-v="7">7年</button><button data-v="10">10年</button><button data-v="15">15年以上</button></div>
       <div class="seg" id="seg3s" style="margin-left:8px"><button class="on" data-v="senior">主順位</button><button data-v="sub">次順位</button></div>
@@ -399,7 +414,7 @@ body.pdf-mode .chartbox{height:280px}
     </div>
     <div class="card">
       <h2>區間內成交最活躍 20 檔</h2>
-      <p class="note">點選任一檔，會在該列下方直接展開這檔在區間內的成交明細（藍色底區塊；等殖、處所以不同顏色標示），再點一次即可收合。</p>
+      <p class="note" data-short="點選任一檔可展開成交明細。">點選任一檔，會在該列下方直接展開這檔在區間內的成交明細（藍色底區塊；等殖、處所以不同顏色標示），再點一次即可收合。</p>
       <div class="tw" id="tbCorpTop"></div>
     </div>
   </section>
@@ -449,7 +464,7 @@ body.pdf-mode .chartbox{height:280px}
   <section class="tab" id="t8">
     <div class="card">
       <h2>券商買賣斷月排名：前 10 大買超／賣超</h2>
-      <p class="note">資料來源：櫃買中心「債券營業金額月統計表（買賣斷排名）」，新台幣計價的公債、公司債與金融債；買進、賣出為等殖系統＋處所議價＋遠期交易合計，買(賣)超＝買進－賣出。單位：億元。點選券商可在下方查看該券商各月的買賣超。</p>
+      <p class="note" data-short="買賣斷合計，買(賣)超＝買進－賣出，單位：億元。點選券商可看各月買賣超。">資料來源：櫃買中心「債券營業金額月統計表（買賣斷排名）」，新台幣計價的公債、公司債與金融債；買進、賣出為等殖系統＋處所議價＋遠期交易合計，買(賣)超＝買進－賣出。單位：億元。點選券商可在下方查看該券商各月的買賣超。</p>
       <div class="row">
         <label class="c">資料月份 <select id="selBrkMonth"></select></label>
         <span class="note" id="brkMonthNote" style="margin:0"></span>
@@ -476,7 +491,7 @@ body.pdf-mode .chartbox{height:280px}
   <section class="tab" id="t7">
     <div class="card">
       <h2>債券查詢</h2>
-      <p class="note">輸入債券代號（或名稱），顯示債券基本資料，包含 ISIN、發行人、發行／到期日、票面利率、發行金額、流通在外餘額、還本方式、擔保、次順位、ESG 類別與信用評等。</p>
+      <p class="note" data-short="輸入債券代號（或名稱），顯示債券基本資料。">輸入債券代號（或名稱），顯示債券基本資料，包含 ISIN、發行人、發行／到期日、票面利率、發行金額、流通在外餘額、還本方式、擔保、次順位、ESG 類別與信用評等。</p>
       <div class="row">
         <input type="text" id="q7" list="dl7" placeholder="輸入債券代號，例如 B903II 或 A15109R" style="width:340px;max-width:100%">
         <datalist id="dl7"></datalist>
@@ -491,7 +506,7 @@ body.pdf-mode .chartbox{height:280px}
   <section class="tab" id="t6">
     <div class="card">
       <h2>市場發行金額（過去 5 年）</h2>
-      <p class="note" id="q6issNote">依櫃買中心「上櫃債券發行金額月報表」逐檔加總（新台幣計價），單位：億元。點選公債、金融債或公司債時，直條改依原發行年期分段。</p>
+      <p class="note" id="q6issNote" data-short="新台幣計價，單位：億元。">依櫃買中心「上櫃債券發行金額月報表」逐檔加總（新台幣計價），單位：億元。點選公債、金融債或公司債時，直條改依原發行年期分段。</p>
       <div class="seg" data-for="iss"><button class="on" data-v="all">全部</button><button data-v="G">公債</button><button data-v="F">金融債</button><button data-v="C">公司債</button></div>
       <div class="chartbox"><canvas id="c6iss"></canvas></div>
       <div class="tw" id="tb6iss"></div>
@@ -505,7 +520,7 @@ body.pdf-mode .chartbox{height:280px}
     </div>
     <div class="card">
       <h2>發行公司查詢</h2>
-      <p class="note">輸入發行公司的統一編號（也可輸入公司名稱或股票代號），查詢過去 5 年發行金額與未來 5 年到期金額。點選圖上的年度，下方會列出該年度的債券與發行條件。統一編號取自經濟部商工登記資料。</p>
+      <p class="note" data-short="輸入統一編號、公司名稱或股票代號，查詢過去 5 年發行與未來 5 年到期金額。">輸入發行公司的統一編號（也可輸入公司名稱或股票代號），查詢過去 5 年發行金額與未來 5 年到期金額。點選圖上的年度，下方會列出該年度的債券與發行條件。統一編號取自經濟部商工登記資料。</p>
       <div class="row">
         <input type="text" id="q6co" placeholder="統一編號，例如 22099131（或公司名稱、股票代號）" style="width:340px;max-width:100%">
         <button class="btn" id="b6co">查詢</button>
@@ -558,7 +573,7 @@ body.pdf-mode .chartbox{height:280px}
     </div>
     <div class="card">
       <h2>各年度 ESG 債券五大發行人（過去 5 年）</h2>
-      <p class="note">選擇年度，列出該年度 ESG 債券發行金額前 5 大的發行人，跟隨上方「過去 5 年發行金額」的 ESG 類別選擇；按「排除地方政府債」可不計地方政府債。點選發行人，下方列出該發行人當年度發行的 ESG 債券。</p>
+      <p class="note" data-short="選擇年度，列出 ESG 債券發行金額前 5 大的發行人。">選擇年度，列出該年度 ESG 債券發行金額前 5 大的發行人，跟隨上方「過去 5 年發行金額」的 ESG 類別選擇；按「排除地方政府債」可不計地方政府債。點選發行人，下方列出該發行人當年度發行的 ESG 債券。</p>
       <div class="row" style="align-items:center;gap:12px"><div class="seg" id="q9topYear" style="margin:0"></div><div class="seg" style="margin:0"><button id="q9exclM" title="按下後五大發行人排名與統計不含地方政府債">排除地方政府債</button></div></div>
       <div id="q9topInfo" class="note"></div>
       <div class="tw" id="q9top"></div>
@@ -633,7 +648,7 @@ body.pdf-mode .chartbox{height:280px}
         <input type="text" id="f5Q" placeholder="搜尋代號或名稱">
         <button class="btn" id="b5">匯出 Excel（CSV）</button>
       </div>
-      <p class="legend"><span class="tag sub" style="margin-left:0">次順位</span> 底色標示的是次順位債券，依公開資訊觀測站登載的債券全名與擔保情形判斷。<span class="tag unk">順位未確認</span> 表示該債券已到期下櫃，無法查詢。<span class="tag sec">O銀保</span> 表示有擔保債券，標籤為擔保機構簡稱加「保」（例如第一商業銀行保證＝一銀保；滑鼠移到標籤上可看擔保機構全名；查不到擔保機構時顯示「有擔」），依公開資訊觀測站資料判斷；與次順位同時符合時兩個標籤並列。<span class="tag esg">綠色債券</span> 表示 ESG（永續發展）債券，依櫃買中心「永續發展債券」名單標示類別：綠色債券、社會責任債券、可持續發展債券、永續連結債券（可持續發展連結債券）。</p>
+      <p class="legend">標籤：<span class="tip" data-tip="次順位"><span class="tag sub" style="margin-left:0">次順位</span></span>　<span class="tip" data-tip="順位未確認"><span class="tag unk">順位未確認</span></span>　<span class="tip" data-tip="擔保"><span class="tag sec">O銀保</span></span>　<span class="tip" data-tip="ESG"><span class="tag esg">綠色債券</span></span></p>
       <div class="tw scroll" id="tb5"></div>
     </div>
     <div class="card" id="card5info" style="display:none">
@@ -648,6 +663,76 @@ body.pdf-mode .chartbox{height:280px}
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
+
+// ---------- glossary tips & collapsible notes ----------
+const GLOSS = {
+  '指標券': '櫃買中心「指標利率行情表」公布的各年期指標公債。殖利率與漲跌取自該表；當日無成交時，櫃買中心沿用最近成交日的殖利率。',
+  '非指標券': '指標券以外的中央政府公債，依剩餘年限歸入最接近的年期：\n1.5 年以下 → 1 年期（櫃買中心沒有 1 年期指標券，此年期只有非指標券）\n1.5–3.5 年 → 2 年期\n3.5–7.5 年 → 5 年期\n7.5–15 年 → 10 年期\n15–25 年 → 20 年期\n25 年以上 → 30 年期',
+  '等殖': '櫃買中心等殖成交系統的成交。',
+  '處所': '營業處所議價的成交。',
+  '剩餘年限': '距到期日的剩餘年限（以期間內最後成交日計）。',
+  '加權殖利率': '依成交面額加權平均的殖利率（%）。',
+  '利差': '處所行情表公布的「與公債殖利率之差異點」，單位 bp；走勢圖為處所的面額加權平均。',
+  '債券評等': '債券本身的信用評等，取自公開資訊觀測站；沒有則顯示「--」。點欄位名稱可依評等高低排序。',
+  '發行人/保證人評等': '有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。取自公開資訊觀測站。',
+  '次順位': '底色標示的是次順位債券，依公開資訊觀測站登載的債券全名與擔保情形判斷。',
+  '順位未確認': '該債券已到期下櫃，無法查詢順位。',
+  '擔保': '有擔保債券，標籤為擔保機構簡稱加「保」（例如第一商業銀行保證＝一銀保；滑鼠移到標籤上可看擔保機構全名；查不到擔保機構時顯示「有擔」），依公開資訊觀測站資料判斷；與次順位同時符合時兩個標籤並列。',
+  'ESG': 'ESG（永續發展）債券，依櫃買中心「永續發展債券」名單標示類別：綠色債券、社會責任債券、可持續發展債券、永續連結債券（可持續發展連結債券）。',
+  '年期分組': '依成交當時的剩餘年期分組：1年：1.5 年以內；2年：1.5–2.5；3年：2.5–4；5年：4–6；7年：6–8.5；10年：8.5–12.5；15年以上：12.5 年以上。選定年期後，殖利率與利差都只計算該年期的成交。',
+  '順位': '預設為「主順位」（非次順位的債券），可切換為「次順位」；殖利率與利差都只計算所選順位的成交，例如公司債殖利率＋5年＋主順位＝5 年期主順位公司債的殖利率。',
+  '新發/增額': '新發＝第一次發行的新代號；增額＝沿用既有債券代號再發行（條件與原債券相同）。',
+  '最近成交殖利率': '該債券最近一個有成交日的殖利率（成交面額加權平均）。標「增額前」者為增額發行前以代號加 R 的成交。',
+  '總括申報': '總括申報的額度於申報生效後 2 年內有效；公告未載生效日，僅標示是否採總括申報。',
+  '剩餘額度': '剩餘額度＝決議額度－已發行面額（計入最近一次決議的部分）。',
+  '計入額度': '「先進先出」：每檔債券依發行日先後，計入發行日之前通過、仍在有效期間且有剩餘的最早一次決議（有效期間推定為決議日起 1 年；採總括申報者推定為 2 年 3 個月）。新決議通過後仍用舊額度發行的債券，不會占用新決議。'
+};
+const tipT = (k, label) => `<span class="tip" data-tip="${k}">${label||k}<i class="ti">ⓘ</i></span>`;
+// header text -> glossary key (table() wraps these automatically)
+const HEAD_TIP = {'剩餘年限':'剩餘年限','剩餘年期':'剩餘年限','年期(剩餘年)':'剩餘年限','利差(bp)':'利差','債券評等':'債券評等','發行人/保證人評等':'發行人/保證人評等',
+  '指標/非指標':'指標券','加權殖利率%':'加權殖利率','平均殖利率%':'加權殖利率','新發/增額':'新發/增額','最近成交殖利率%':'最近成交殖利率',
+  '總括申報':'總括申報','剩餘額度(億)':'剩餘額度','計入額度':'計入額度'};
+const headTip = t => HEAD_TIP[t] ? tipT(HEAD_TIP[t], t) : t;
+function noteSet(el, short, full){
+  if(!el) return;
+  const o = !!full && el.classList.contains('open');   // keep it open across re-renders
+  el.classList.toggle('open', o);
+  el.innerHTML = short + (full ? ` <button type="button" class="nmore">${o ? '收合 ▴' : '說明 ▸'}</button><span class="nfull">${full}</span>` : '');
+  addTi(el);
+}
+// give hand-written .tip spans (static HTML, note texts) their small ⓘ
+function addTi(root){
+  root.querySelectorAll('.tip').forEach(t => { if(!t.querySelector('.ti')) t.insertAdjacentHTML('beforeend', '<i class="ti">ⓘ</i>'); });
+}
+(function(){
+  const box = document.createElement('div'); box.id = 'tipBox'; document.body.appendChild(box);
+  let cur = null, pinned = false;
+  const show = t => {
+    const k = t.dataset.tip, txt = GLOSS[k]; if(!txt) return;
+    cur = t; box.innerHTML = `<b>${esc(k)}</b>${esc(txt)}`; box.style.display = 'block';
+    const r = t.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
+    let x = Math.min(Math.max(8, r.left), window.innerWidth - bw - 8);
+    let y = r.bottom + 6; if(y + bh > window.innerHeight - 8) y = Math.max(8, r.top - bh - 6);
+    box.style.left = x + 'px'; box.style.top = y + 'px';
+  };
+  const hide = () => { box.style.display = 'none'; cur = null; pinned = false; };
+  document.addEventListener('mouseover', e => { if(pinned) return; const t = e.target.closest && e.target.closest('.tip'); if(t){ if(t!==cur) show(t); } else if(cur) hide(); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.nmore');
+    if(b){ const n = b.closest('.note'); const o = n.classList.toggle('open'); b.textContent = o ? '收合 ▴' : '說明 ▸'; return; }
+    const t = e.target.closest('.tip');
+    // inside a sortable header only the ⓘ opens the tip; the label still sorts
+    if(t && (e.target.closest('.ti') || !t.closest('th'))){
+      e.stopPropagation(); e.preventDefault();
+      if(pinned && cur===t) hide(); else { show(t); pinned = true; }
+      return;
+    }
+    if(cur) hide();
+  }, true);
+  window.addEventListener('scroll', () => { if(cur) hide(); }, true);
+  document.querySelectorAll('p.note[data-short]').forEach(p => noteSet(p, p.dataset.short, p.innerHTML));
+  addTi(document);
+})();
 const DATA = window.BOND_DATA;
 if(!DATA || !DATA.days || !DATA.days.length){
   $('warn').innerHTML = '<div class="warn">找不到資料。請先執行「update-data.bat」，或確認 data 資料夾和這個檔案放在一起。</div>';
@@ -824,7 +909,7 @@ function table(el, cols, rows, opt={}){
   let data = rows.slice();
   if(st){ const c = cols.find(c=>c.k===st.k); if(c){ const g = c.sv || (r=>r[c.k]); data.sort((a,b)=>{ const x=g(a), y=g(b); if(x==null) return 1; if(y==null) return -1; return (x<y?-1:x>y?1:0)*st.dir; }); } }
   const lim = opt.limit ? data.slice(0,opt.limit) : data;
-  let h = '<table><thead><tr>' + cols.map(c=>`<th class="${c.l?'l ':''}${c.c?'c ':''}${opt.sortable!==false&&!opt.noSort?'s':''}" data-k="${c.k}">${c.t}${st&&st.k===c.k?(st.dir>0?' ▲':' ▼'):''}</th>`).join('') + '</tr></thead><tbody>';
+  let h = '<table><thead><tr>' + cols.map(c=>`<th class="${c.l?'l ':''}${c.c?'c ':''}${opt.sortable!==false&&!opt.noSort?'s':''}" data-k="${c.k}">${headTip(c.t)}${st&&st.k===c.k?(st.dir>0?' ▲':' ▼'):''}</th>`).join('') + '</tr></thead><tbody>';
   if(!lim.length) h += `<tr><td colspan="${cols.length}" class="empty">當日沒有成交資料</td></tr>`;
   lim.forEach(r=>{ const rc = r._sum ? 'sum' : (opt.rowClass ? opt.rowClass(r) : ''); h += '<tr' + (rc?` class="${rc}"`:'') + '>' + cols.map(c=>`<td class="${(c.l?'l ':'')+(c.c?'c ':'')+(EM_KEYS.has(c.k)?'em':DIM_KEYS.has(c.k)?'dim':'')}">${c.f? c.f(r[c.k],r) : esc(r[c.k])}</td>`).join('') + '</tr>'; });
   h += '</tbody></table>';
@@ -1618,7 +1703,7 @@ function renderT6(){
   const mat = {}, matT = {}; MAT_YEARS.forEach(y=>{ mat[y]={G:0,F:0,C:0}; matT[y]={G:{},F:{},C:{}}; });
   ISS.out.forEach(o=>payments(o).forEach(p=>{ const y = +p.date.slice(0,4); if(mat[y]){ mat[y][o[1]] += p.amt; const b = termBucket(o[1], o[6]), m = matT[y][o[1]]; m[b] = (m[b]||0) + p.amt; } }));
   stackChart('c6mat', MAT_YEARS, matYearLabel, mat, SEG6.mat, matT); sumTable($('tb6mat'), MAT_YEARS, matYearLabel, mat);
-  $('q6matNote').textContent = `依櫃買中心「流通在外餘額月報表」（${ISS.outMonth}）計算，單位：億元。以流通在外餘額計，分期還本的債券依還本方式拆到各年度；無到期日的債券不列入。點選公債、金融債或公司債時，直條改依原發行年期分段。`;
+  noteSet($('q6matNote'), '以流通在外餘額計，單位：億元。', `依櫃買中心「流通在外餘額月報表」（${ISS.outMonth}）計算，單位：億元。以流通在外餘額計，分期還本的債券依還本方式拆到各年度；無到期日的債券不列入。點選公債、金融債或公司債時，直條改依原發行年期分段。`);
   // 5) guarantor banks
   const sel = $('q6bank');
   if(sel.options.length <= 1){
@@ -1777,7 +1862,7 @@ function renderT9(){
   };
   sumTab($('tb9iss'), ISS_YEARS, esgYearLabel, issSum, '發行年度', d.catsIss);
   sumTab($('tb9mat'), MAT9_YEARS, matYearLabel, matSum, '到期年度', d.catsMat);
-  $('q9note').textContent = `依櫃買中心永續發展債券名單，對照上櫃債券發行月報表與流通在外餘額月報表（${ISS.outMonth}）計算，新台幣計價，單位：億元。到期金額以流通在外餘額計，分期還本依還本方式拆到各年度。發行金額另含地方政府債，以及最近一期月報之後發行的 ESG 債券（依櫃買中心名單的發行金額，無到期資料，不列入到期金額）；不含轉換公司債。櫃買中心名單只列流通在外的債券，已到期的 ESG 債券可能未列入發行金額。點選圖上的年度，該圖下方列出該年度的 ESG 債券，再點一次即可收合。`;
+  noteSet($('q9note'), '新台幣計價，不含轉換公司債，單位：億元。點選圖上的年度可列出該年度的 ESG 債券。', `依櫃買中心永續發展債券名單，對照上櫃債券發行月報表與流通在外餘額月報表（${ISS.outMonth}）計算，新台幣計價，單位：億元。到期金額以流通在外餘額計，分期還本依還本方式拆到各年度。發行金額另含地方政府債，以及最近一期月報之後發行的 ESG 債券（依櫃買中心名單的發行金額，無到期資料，不列入到期金額）；不含轉換公司債。櫃買中心名單只列流通在外的債券，已到期的 ESG 債券可能未列入發行金額。點選圖上的年度，該圖下方列出該年度的 ESG 債券，再點一次即可收合。`);
   drawT9Sel(d); drawT9Top(d);
 }
 // ESG 類別標籤用與圖例相同的顏色
@@ -1872,9 +1957,9 @@ function renderT10(){
   document.querySelectorAll('#q10per button').forEach(b=>b.classList.toggle('on', +b.dataset.v===SEL10.years));
   const now = new Date(), from = `${now.getFullYear()-SEL10.years}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`;
   const per = `${from} 起（近 ${SEL10.years} 年）`;
-  $('q10note').textContent = G
+  noteSet($('q10note'), G ? '公債開標結果（含增額），金額單位：億元，利率單位：%。' : '非公債發行紀錄（含增額），利率為票面利率，金額單位：億元。', G
     ? '公債：中央銀行每期中央政府建設公債開標結果新聞稿（含增額發行），依標售日排列；發行日以櫃買中心實際上櫃發行日為準（遇休市順延時與新聞稿不同）。金額單位：億元，利率單位：%。選擇年期，查看該年期公債過去的得標狀況；圖上的柱狀為發行金額（左軸），點為得標利率（右軸）。'
-    : `非公債：輸入發行公司，列出該公司在期間內發行的公司債／金融債（含增額），依發行日排列；資料來自櫃買中心上櫃債券發行月報表${ISS && (ISS.issMonth||ISS.outMonth) ? `（涵蓋至 ${(ISS.issMonth||ISS.outMonth).replace('-','年')}月）` : ''}，之後新發行的債券與月報表未列的票面利率，以櫃買中心債券發行資料（開放資料）補入。利率為票面利率；金額單位：億元。`;
+    : `非公債：輸入發行公司，列出該公司在期間內發行的公司債／金融債（含增額），依發行日排列；資料來自櫃買中心上櫃債券發行月報表${ISS && (ISS.issMonth||ISS.outMonth) ? `（涵蓋至 ${(ISS.issMonth||ISS.outMonth).replace('-','年')}月）` : ''}，之後新發行的債券與月報表未列的票面利率，以櫃買中心債券發行資料（開放資料）補入。利率為票面利率；金額單位：億元。`);
   const clear = msg => { $('q10info').innerHTML = msg; $('q10ten').innerHTML = ''; $('tb10').innerHTML = ''; $('cb10').style.display = 'none'; if(charts.c10){ charts.c10.destroy(); delete charts.c10; } };
 
   let rows;
@@ -2093,7 +2178,7 @@ function renderT11(){
   document.querySelectorAll('#q11per button').forEach(b=>b.classList.toggle('on', +b.dataset.v===SEL11.years));
   document.querySelectorAll('#q11st button').forEach(b=>b.classList.toggle('on', b.dataset.v===SEL11.st));
   const first = BRD.length ? BRD.reduce((m,b)=>b.ad<m?b.ad:m, BRD[0].ad) : '';
-  $('q11note').textContent = `依公開資訊觀測站重大訊息中「董事會決議發行（有／無擔保）普通公司債」的公告（${first ? first + ' 起' : ''}；不含轉換公司債、交換公司債、附認股權公司債、私募公司債及金融債），每家公司取最近一次董事會決議；同一天決議多次發行時合計，更正公告取代原公告，「補充發行條件」的公告不列為新額度。已發行面額依櫃買中心發行月報表與債券發行資料，以「先進先出」計入額度：每檔債券依發行日先後，計入發行日之前通過、仍在有效期間且有剩餘的最早一次決議（有效期間推定為決議日起 1 年；採總括申報者推定為 2 年 3 個月），因此新決議通過後仍用舊額度發行的債券，不會占用新決議；已發行檔數與面額為計入最近一次決議的部分，剩餘額度＝決議額度－已發行面額。總括申報的額度於申報生效後 2 年內有效，公告未載生效日，僅標示是否採總括申報。台電、中油等未在觀測站公告董事會發債決議的公司不會列出。金額單位：億元。點選公司可查看決議後發行的債券與歷次決議。`;
+  noteSet($('q11note'), `每家公司取最近一次董事會決議，已發行面額以<span class="tip" data-tip="計入額度">先進先出</span>計入額度，金額單位：億元。點選公司可查看明細。`, `依公開資訊觀測站重大訊息中「董事會決議發行（有／無擔保）普通公司債」的公告（${first ? first + ' 起' : ''}；不含轉換公司債、交換公司債、附認股權公司債、私募公司債及金融債），每家公司取最近一次董事會決議；同一天決議多次發行時合計，更正公告取代原公告，「補充發行條件」的公告不列為新額度。已發行面額依櫃買中心發行月報表與債券發行資料，以「先進先出」計入額度：每檔債券依發行日先後，計入發行日之前通過、仍在有效期間且有剩餘的最早一次決議（有效期間推定為決議日起 1 年；採總括申報者推定為 2 年 3 個月），因此新決議通過後仍用舊額度發行的債券，不會占用新決議；已發行檔數與面額為計入最近一次決議的部分，剩餘額度＝決議額度－已發行面額。總括申報的額度於申報生效後 2 年內有效，公告未載生效日，僅標示是否採總括申報。台電、中油等未在觀測站公告董事會發債決議的公司不會列出。金額單位：億元。點選公司可查看決議後發行的債券與歷次決議。`);
   const now = new Date(), from = `${now.getFullYear()-SEL11.years}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`;
   const q = normCo($('q11co').value).toLowerCase();
   let R = BOARD11.filter(r=>r.bd >= from);
