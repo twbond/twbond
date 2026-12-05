@@ -352,7 +352,7 @@ body.pdf-mode .chartbox{height:280px}
   <section class="tab" id="t2">
     <div class="card">
       <h2>當日公債成交：<span class="tip" data-tip="指標券">指標券</span> vs <span class="tip" data-tip="非指標券">非指標券</span>（依年期）</h2>
-      <p class="note" data-short="成交面額單位：億元。">指標券＝櫃買中心「指標利率行情表」公布的各年期指標公債；其餘央債為非指標券，非指標券依剩餘年限歸入最接近的年期：1.5 年以下→1年期（櫃買中心沒有 1 年期指標券，此年期只有非指標券）、1.5–3.5 年→2年期、3.5–7.5 年→5年期、7.5–15 年→10年期、15–25 年→20年期、25 年以上→30年期。成交面額單位：億元。</p>
+      <p class="note" data-short="成交面額單位：億元。">指標券＝櫃買中心「指標利率行情表」公布的各年期指標公債；其餘央債為非指標券，非指標券依剩餘年限歸入最接近的年期：1.5 年以下→1年期、1.5–2.5 年→2年期、2.5–4 年→3年期、4–6 年→5年期、6–12 年→10年期、12–25 年→20年期、25 年以上→30年期（區間含上限；櫃買中心沒有 1 年、3 年期指標券，這兩個年期只有非指標券）。成交面額單位：億元。</p>
       <div class="tw" id="tbGovDay"></div>
     </div>
     <div class="card">
@@ -368,7 +368,7 @@ body.pdf-mode .chartbox{height:280px}
     <div class="card">
       <h2>指標券 vs 非指標券成交面額走勢</h2>
       <div class="row">
-        <label class="c">年期 <select id="g2Tenor"><option value="all">全部年期</option><option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>30</option></select></label>
+        <label class="c">年期 <select id="g2Tenor"><option value="all">全部年期</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>20</option><option>30</option></select></label>
         <label class="c">市場 <select id="g2Mkt"><option value="all">合計</option><option value="E">等殖</option><option value="O">處所</option></select></label>
       </div>
       <div class="chartbox"><canvas id="c2a"></canvas></div>
@@ -380,9 +380,11 @@ body.pdf-mode .chartbox{height:280px}
         <div class="tw" id="tbGovHist"></div>
       </div>
       <div class="card">
-        <h2>指標公債殖利率走勢（%）</h2>
-        <p class="note" data-short="可點選年期（可複選），點「全部」顯示所有年期。">取自指標利率行情表的平均殖利率；當日無成交時，櫃買中心沿用最近成交日的數值。可點選年期（可複選），點「全部」顯示所有年期。</p>
-        <div class="seg" id="seg2b"><button class="on" data-v="all">全部</button><button data-v="2">2年</button><button data-v="5">5年</button><button data-v="10">10年</button><button data-v="20">20年</button><button data-v="30">30年</button></div>
+        <h2>公債殖利率走勢（%）</h2>
+        <p class="note" data-short="指標：指標利率行情表；非指標／合計：當日成交的面額加權平均。種類與年期皆可複選。">種類可複選（至少選一項），線型區分種類：實線＝指標公債，取自櫃買中心指標利率行情表的平均殖利率，當日無成交時櫃買中心沿用最近成交日的數值；虛線＝非指標公債，點線＝合計（指標＋非指標），兩者都是當日實際成交（等殖＋處所）的面額加權平均殖利率，年期分組同上表，當日該年期無成交就不畫點、線段直接連接。顏色區分年期，年期可複選，點「全部」顯示所有年期；1 年、3 年期沒有指標券，只有非指標與合計的線。</p>
+        <div class="seg" id="seg2k"><button class="on" data-v="h">指標公債</button><button data-v="c">非指標公債</button><button data-v="a">合計</button></div>
+        <div class="seg" id="seg2b"><button class="on" data-v="all">全部</button><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button data-v="5">5年</button><button data-v="10">10年</button><button data-v="20">20年</button><button data-v="30">30年</button></div>
+        <p class="note" id="note2b"></p>
         <div class="chartbox"><canvas id="c2b"></canvas></div>
       </div>
     </div>
@@ -667,7 +669,7 @@ const $ = id => document.getElementById(id);
 // ---------- glossary tips & collapsible notes ----------
 const GLOSS = {
   '指標券': '櫃買中心「指標利率行情表」公布的各年期指標公債。殖利率與漲跌取自該表；當日無成交時，櫃買中心沿用最近成交日的殖利率。',
-  '非指標券': '指標券以外的中央政府公債，依剩餘年限歸入最接近的年期：\n1.5 年以下 → 1 年期（櫃買中心沒有 1 年期指標券，此年期只有非指標券）\n1.5–3.5 年 → 2 年期\n3.5–7.5 年 → 5 年期\n7.5–15 年 → 10 年期\n15–25 年 → 20 年期\n25 年以上 → 30 年期',
+  '非指標券': '指標券以外的中央政府公債，依剩餘年限歸入最接近的年期：\n1.5 年以下 → 1 年期（櫃買中心沒有 1 年期指標券，此年期只有非指標券）\n1.5–2.5 年 → 2 年期\n2.5–4 年 → 3 年期（櫃買中心沒有 3 年期指標券，此年期只有非指標券）\n4–6 年 → 5 年期\n6–12 年 → 10 年期\n12–25 年 → 20 年期\n25 年以上 → 30 年期\n（區間含上限，例如剛好 4 年歸入 3 年期）',
   '等殖': '櫃買中心等殖成交系統的成交。',
   '處所': '營業處所議價的成交。',
   '剩餘年限': '距到期日的剩餘年限（以期間內最後成交日計）。',
@@ -748,10 +750,10 @@ $('meta').textContent = `資料來源：證券櫃檯買賣中心｜共 ${DAYS.le
 // ---------- helpers ----------
 const YI = 1e8;
 const TENORS = [2,5,10,20,30];          // benchmark (指標券) tenors published by TPEx
-const GOV_TENORS = [1,2,5,10,20,30];    // tenor buckets for government bonds (1年期 has cold bonds only)
+const GOV_TENORS = [1,2,3,5,10,20,30];  // tenor buckets for government bonds (1年期、3年期 have cold bonds only)
 const MKT = {E:'等殖', O:'處所'};
 const typeOf = c => c[0]==='A' ? '公債' : c[0]==='B' ? '公司債' : c[0]==='G' ? '金融債' : '其他';
-const bucket = dy => dy==null ? null : dy<=1.5 ? 1 : dy<=3.5 ? 2 : dy<=7.5 ? 5 : dy<=15 ? 10 : dy<=25 ? 20 : 30;
+const bucket = dy => dy==null ? null : dy<=1.5 ? 1 : dy<=2.5 ? 2 : dy<=4 ? 3 : dy<=6 ? 5 : dy<=12 ? 10 : dy<=25 ? 20 : 30;
 const fY = v => v==null||isNaN(v) ? '–' : (v/YI).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fN = (v,d=4) => v==null||isNaN(v) ? '–' : Number(v).toFixed(d);
 const fI = v => v==null ? '–' : Number(v).toLocaleString('zh-TW');
@@ -1127,17 +1129,44 @@ function renderT2(){
     after:el=>openRec2(el, all, histCols.length)});
   drawHist();
 
-  const pal = [css('--q-g'), css('--fin'), css('--corp'), css('--esg-c4'), css('--muted')];
-  // 年期選取：SEL2B 為空 = 全部；可複選
+  // one color per tenor (2/5/10/20/30 keep their old colors), one line style per kind
+  const palT = {1:css('--c-mkt-o'), 2:css('--q-g'), 3:css('--esg-c1'), 5:css('--fin'), 10:css('--corp'), 20:css('--esg-c4'), 30:css('--muted')};
+  const KIND2B = [{k:'h',t:'指標',dash:[]},{k:'c',t:'非指標',dash:[6,4]},{k:'a',t:'合計',dash:[2,3]}];
+  // 非指標／合計：當天實際成交（等殖＋處所）的面額加權平均殖利率，依年期分組；指標：指標利率行情表
+  const wy = days.map(d=>{ const acc = {};
+    recs(d).forEach(r=>{ if(r.type!=='公債' || r.tenor==null || r.yAvg==null || !(r.yAvg>0) || !(r.face>0)) return;
+      const x = acc[r.tenor] || (acc[r.tenor] = {cf:0,cy:0,af:0,ay:0});
+      x.af += r.face; x.ay += r.face*r.yAvg; if(!r.hot){ x.cf += r.face; x.cy += r.face*r.yAvg; } });
+    return acc; });
+  const val2b = (k,t,j) => {
+    if(k==='h'){ const b = (days[j].b||[]).find(x=>x[0]===t); return b && b[2]!=null ? b[2] : null; }
+    const x = wy[j][t]; if(!x) return null;
+    return k==='c' ? (x.cf ? x.cy/x.cf : null) : (x.af ? x.ay/x.af : null); };
+  // 種類選取 SEL2K（至少一項，可複選）；年期選取 SEL2B 為空 = 全部，可複選
   const drawTrend = () => {
-    const shown = TENORS.map((t,i)=>({t,i})).filter(o=>!SEL2B.size || SEL2B.has(o.t));
-    chart('c2b', {type:'line', data:{labels:days.map(d=>d.d), datasets:shown.map(({t,i})=>({label:t+'年', data:days.map(d=>{ const b=(d.b||[]).find(x=>x[0]===t); return b? b[2] : null; }), borderColor:pal[i], backgroundColor:pal[i], pointRadius:0, borderWidth:1.6, spanGaps:true}))},
-      options:{scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:24},grid:{display:false}},y:{ticks:{color:css('--muted')},grid:{color:css('--line')}}}}});
+    const tens = GOV_TENORS.filter(t=>!SEL2B.size || SEL2B.has(t));
+    const ds = [];
+    KIND2B.filter(o=>SEL2K.has(o.k)).forEach(o=>tens.forEach(t=>{
+      if(o.k==='h' && !TENORS.includes(t)) return;   // 1年、3年沒有指標券
+      ds.push({label:t+'年 '+o.t, data:days.map((d,j)=>val2b(o.k,t,j)), borderColor:palT[t], backgroundColor:palT[t], borderDash:o.dash, pointStyle:'line', pointRadius:0, borderWidth:1.6, spanGaps:true});
+    }));
+    chart('c2b', {type:'line', data:{labels:days.map(d=>d.d), datasets:ds},
+      options:{scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:24},grid:{display:false}},y:{ticks:{color:css('--muted'),callback:v=>fN(v,2)},grid:{color:css('--line')}}},
+        plugins:{legend:{labels:{color:css('--muted'), usePointStyle:true, pointStyle:'line', boxWidth:26, boxHeight:10}}, tooltip:{callbacks:{label:c=>c.dataset.label+'：'+(c.parsed.y==null?'–':fN(c.parsed.y,4))}}}}});
+    $('note2b').textContent = ds.length ? '' : '所選年期沒有指標券（櫃買中心沒有 1 年、3 年期指標券），請加選「非指標公債」或「合計」。';
+    document.querySelectorAll('#seg2k button').forEach(b=>{
+      b.classList.toggle('on', SEL2K.has(b.dataset.v));
+      b.onclick = ()=>{
+        const v = b.dataset.v;
+        if(SEL2K.has(v)){ if(SEL2K.size>1) SEL2K.delete(v); } else SEL2K.add(v);
+        drawTrend();
+      };
+    });
     document.querySelectorAll('#seg2b button').forEach(b=>{
       b.classList.toggle('on', b.dataset.v==='all' ? !SEL2B.size : SEL2B.has(+b.dataset.v));
       b.onclick = ()=>{
         if(b.dataset.v==='all') SEL2B.clear();
-        else { const v = +b.dataset.v; SEL2B.has(v) ? SEL2B.delete(v) : SEL2B.add(v); if(SEL2B.size===TENORS.length) SEL2B.clear(); }
+        else { const v = +b.dataset.v; SEL2B.has(v) ? SEL2B.delete(v) : SEL2B.add(v); if(SEL2B.size===GOV_TENORS.length) SEL2B.clear(); }
         drawTrend();
       };
     });
@@ -1245,7 +1274,8 @@ let SEL3T = 'all';        // 公司債/金融債 殖利率與利差圖的年期�
 // 公司債/金融債的剩餘年期分組：1、2、3、5、7、10、15（15 = 15 年以上）
 const corpBucket = dy => dy==null ? null : dy<=1.5 ? 1 : dy<=2.5 ? 2 : dy<=4 ? 3 : dy<=6 ? 5 : dy<=8.5 ? 7 : dy<=12.5 ? 10 : 15;
 const SEL3B = new Set();   // 公司債/金融債 殖利率與利差圖的項目選取（空 = 全部）
-const SEL2B = new Set();   // 指標公債走勢圖的年期選取（空 = 全部）
+const SEL2B = new Set();   // 公債殖利率走勢圖的年期選取（空 = 全部）
+const SEL2K = new Set(['h']);   // 公債殖利率走勢圖的種類選取：h 指標、c 非指標、a 合計（至少一項）
 function openRec2(el, all, ncol){
   if(SEL2==null) return;
   const tr = el.querySelector(':scope > table > tbody > tr.sel');
