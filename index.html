@@ -1131,7 +1131,7 @@ function renderT2(){
 
   // one color per tenor (2/5/10/20/30 keep their old colors), one line style per kind
   const palT = {1:css('--c-mkt-o'), 2:css('--q-g'), 3:css('--esg-c1'), 5:css('--fin'), 10:css('--corp'), 20:css('--esg-c4'), 30:css('--muted')};
-  const KIND2B = [{k:'h',t:'指標',dash:[]},{k:'c',t:'非指標',dash:[6,4]},{k:'a',t:'合計',dash:[2,3]}];
+  const KIND2B = [{k:'h',t:'指標',dash:[]},{k:'c',t:'非指標',dash:[6,4]},{k:'a',t:'合計',dash:[0.1,4],cap:'round',w:2.2}];
   // 非指標／合計：當天實際成交（等殖＋處所）的面額加權平均殖利率，依年期分組；指標：指標利率行情表
   const wy = days.map(d=>{ const acc = {};
     recs(d).forEach(r=>{ if(r.type!=='公債' || r.tenor==null || r.yAvg==null || !(r.yAvg>0) || !(r.face>0)) return;
@@ -1142,17 +1142,26 @@ function renderT2(){
     if(k==='h'){ const b = (days[j].b||[]).find(x=>x[0]===t); return b && b[2]!=null ? b[2] : null; }
     const x = wy[j][t]; if(!x) return null;
     return k==='c' ? (x.cf ? x.cy/x.cf : null) : (x.af ? x.ay/x.af : null); };
+  // legend sample for one line: 指標 solid, 非指標 long dashes, 合計 round dots (bolder than on the chart so they read at legend size)
+  const legendLine2b = (color, k) => {
+    const cv = document.createElement('canvas'); cv.width = 32; cv.height = 10;
+    const g = cv.getContext('2d'); g.strokeStyle = color; g.beginPath();
+    if(k==='a'){ g.lineWidth = 3; g.lineCap = 'round'; g.setLineDash([0.1, 5]); g.moveTo(2, 5); g.lineTo(31, 5); }
+    else { g.lineWidth = 2.5; g.setLineDash(k==='c' ? [7, 4] : []); g.moveTo(0, 5); g.lineTo(32, 5); }
+    g.stroke(); return cv; };
   // 種類選取 SEL2K（至少一項，可複選）；年期選取 SEL2B 為空 = 全部，可複選
   const drawTrend = () => {
     const tens = GOV_TENORS.filter(t=>!SEL2B.size || SEL2B.has(t));
     const ds = [];
     KIND2B.filter(o=>SEL2K.has(o.k)).forEach(o=>tens.forEach(t=>{
       if(o.k==='h' && !TENORS.includes(t)) return;   // 1年、3年沒有指標券
-      ds.push({label:t+'年 '+o.t, data:days.map((d,j)=>val2b(o.k,t,j)), borderColor:palT[t], backgroundColor:palT[t], borderDash:o.dash, pointStyle:'line', pointRadius:0, borderWidth:1.6, spanGaps:true});
+      ds.push({label:t+'年 '+o.t, data:days.map((d,j)=>val2b(o.k,t,j)), borderColor:palT[t], backgroundColor:palT[t], borderDash:o.dash, kind2b:o.k, pointStyle:'line', pointRadius:0, borderWidth:o.w||1.6, borderCapStyle:o.cap||'butt', spanGaps:true});
     }));
     chart('c2b', {type:'line', data:{labels:days.map(d=>d.d), datasets:ds},
       options:{scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:24},grid:{display:false}},y:{ticks:{color:css('--muted'),callback:v=>fN(v,2)},grid:{color:css('--line')}}},
-        plugins:{legend:{labels:{color:css('--muted'), usePointStyle:true, pointStyle:'line', boxWidth:26, boxHeight:10}}, tooltip:{callbacks:{label:c=>c.dataset.label+'：'+(c.parsed.y==null?'–':fN(c.parsed.y,4))}}}}});
+        plugins:{legend:{labels:{color:css('--muted'), usePointStyle:true, pointStyleWidth:34, boxWidth:34, boxHeight:10,
+          // legend marks drawn as small images so the line style (實線／虛線／點線) shows, not just the color
+          generateLabels:c=>Chart.defaults.plugins.legend.labels.generateLabels(c).map(l=>{ const d = c.data.datasets[l.datasetIndex]; l.pointStyle = legendLine2b(d.borderColor, d.kind2b); return l; })}}, tooltip:{callbacks:{label:c=>c.dataset.label+'：'+(c.parsed.y==null?'–':fN(c.parsed.y,4))}}}}});
     $('note2b').textContent = ds.length ? '' : '所選年期沒有指標券（櫃買中心沒有 1 年、3 年期指標券），請加選「非指標公債」或「合計」。';
     document.querySelectorAll('#seg2k button').forEach(b=>{
       b.classList.toggle('on', SEL2K.has(b.dataset.v));
