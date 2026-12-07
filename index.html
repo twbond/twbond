@@ -612,6 +612,14 @@ body.pdf-mode .chartbox{height:280px}
       <div id="q10info" class="note" style="margin-top:8px"></div>
       <div class="seg" id="q10ten" style="margin-top:4px"></div>
       <div class="chartbox" id="cb10" style="display:none"><canvas id="c10"></canvas></div>
+      <div id="q10ext" style="display:none">
+        <h3 class="sub-h">投標倍數</h3>
+        <p class="note">投標倍數＝投標總額 ÷ 實際發行額（競標部分），取自中央銀行開標結果新聞稿；每個點為一次標售，依標售日排列。</p>
+        <div class="chartbox"><canvas id="c10b"></canvas></div>
+        <h3 class="sub-h">得標比重（依得標行業別）</h3>
+        <p class="note">取自中央銀行開標結果新聞稿「依得標行業別」的本期比重（%），只含競標部分、不含中華郵政代售；新聞稿數字四捨五入，加總可能不是剛好 100%。每根柱為一次標售。</p>
+        <div class="chartbox"><canvas id="c10c"></canvas></div>
+      </div>
       <div class="tw scroll" id="tb10"></div>
     </div>
   </section>
@@ -1969,13 +1977,15 @@ document.querySelectorAll('#t9 .seg9').forEach(seg=>seg.querySelectorAll('button
 // 公債: central bank auction press releases (data.js "auction" = [code, reopen, tenor, auctionDate, issueDate,
 //       amount(億), coupon, totalBids(億), bidToCover, lowest, highest, weightedAvg])
 // 非公債: issue.js issued tranches of one issuer (amount, coupon) — the TPEx monthly issuance reports
-const AUC = (DATA.auction||[]).map(a=>({code:a[0], reopen:!!a[1], tenor:a[2], ad:a[3], d:a[4]||a[3], amt:a[5], cpn:a[6], bid:a[7], cov:a[8], lo:a[9], hi:a[10], wa:a[11]}));
+const AUC = (DATA.auction||[]).map(a=>({code:a[0], reopen:!!a[1], tenor:a[2], ad:a[3], d:a[4]||a[3], amt:a[5], cpn:a[6], bid:a[7], cov:a[8], lo:a[9], hi:a[10], wa:a[11],
+  sBk:a[12]??null, sSe:a[13]??null, sBl:a[14]??null, sIn:a[15]??null}));   // winning share % by industry: banks, securities, bills finance, insurance
+const IND10 = [{k:'sBk',t:'銀行業',c:'--q-g'},{k:'sSe',t:'證券業',c:'--fin'},{k:'sBl',t:'票券業',c:'--corp'},{k:'sIn',t:'保險業',c:'--esg-c4'}];
 const SEL10 = {kind:'G', years:1, tenor:null, issuer:null};
 const f2 = v => v==null||isNaN(v) ? '–' : Number(v).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
 // A15109 -> 115年甲類第9期
 const aucName = c => { const m = /^A(\d\d)(\d)(\d\d)$/.exec(c); return m ? `${100 + +m[1]}年${m[2]==='1'?'甲':'乙'}類第${+m[3]}期` : c; };
 const tenorLabel = t => t==null ? '–' : (Number.isInteger(+t) ? t : fN(t,1)) + '年';
-const TEN_COLORS = ['--q-g','--q-f','--q-c','--fin','--sub','--yc-mo','--corp'];
+const TEN_COLORS = ['--q-g','--q-f','--q-c','--esg-c4','--muted','--yc-mo','--sub'];   // distinct hues (5年 and 20年 used to share one blue)
 $('dl10').innerHTML = ISS && ISS.issuers ? ISS.issuers.map(x=>`<option value="${esc(x[0])}">${esc([x[2], x[1]].filter(Boolean).join('　'))}</option>`).join('') : '';
 
 // latest trade day of a bond in the trade history: {d, y} with y = face-weighted average yield of both markets that day (cached)
@@ -1999,7 +2009,8 @@ function renderT10(){
   noteSet($('q10note'), G ? '公債開標結果（含增額），金額單位：億元，利率單位：%。' : '非公債發行紀錄（含增額），利率為票面利率，金額單位：億元。', G
     ? '公債：中央銀行每期中央政府建設公債開標結果新聞稿（含增額發行），依標售日排列；發行日以櫃買中心實際上櫃發行日為準（遇休市順延時與新聞稿不同）。金額單位：億元，利率單位：%。選擇年期，查看該年期公債過去的得標狀況；圖上的柱狀為發行金額（左軸），點為得標利率（右軸）。'
     : `非公債：輸入發行公司，列出該公司在期間內發行的公司債／金融債（含增額），依發行日排列；資料來自櫃買中心上櫃債券發行月報表${ISS && (ISS.issMonth||ISS.outMonth) ? `（涵蓋至 ${(ISS.issMonth||ISS.outMonth).replace('-','年')}月）` : ''}，之後新發行的債券與月報表未列的票面利率，以櫃買中心債券發行資料（開放資料）補入。利率為票面利率；金額單位：億元。`);
-  const clear = msg => { $('q10info').innerHTML = msg; $('q10ten').innerHTML = ''; $('tb10').innerHTML = ''; $('cb10').style.display = 'none'; if(charts.c10){ charts.c10.destroy(); delete charts.c10; } };
+  const hideExt = () => { $('q10ext').style.display = 'none'; ['c10b','c10c'].forEach(id=>{ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }); };
+  const clear = msg => { $('q10info').innerHTML = msg; $('q10ten').innerHTML = ''; $('tb10').innerHTML = ''; $('cb10').style.display = 'none'; if(charts.c10){ charts.c10.destroy(); delete charts.c10; } hideExt(); };
 
   let rows;
   if(G){
@@ -2116,6 +2127,37 @@ function renderT10(){
             y:{position:rateSide,grace:'25%',title:{display:true,text:'利率 %',color:css('--muted')},ticks:{color:css('--muted')}},
             y2:{position:amtSide,beginAtZero:true,grace:'25%',title:{display:true,text:'億元',color:css('--muted')},ticks:{color:css('--muted')},grid:{display:false}}}}});
 
+  // 公債 only: bid-to-cover and winning share by industry, one mark per auction (same period / tenor as above)
+  if(G){
+    $('q10ext').style.display = '';
+    const A = R.slice().sort((a,b)=>a.ad<b.ad ? -1 : a.ad>b.ad ? 1 : a.tenor-b.tenor);
+    const one = SEL10.tenor!=='all';
+    const aTitle = r => `${r.ad}　${r.code} ${r.name}（${tenorLabel(r.tenor)}，${r.reopen ? '增額' : '新發'}）`;
+    // 投標倍數: x = auction dates; all tenors → one point series per tenor (colors as in the rate chart); one tenor → a line
+    const dts = [...new Set(A.map(r=>r.ad))];
+    const covSets = (one ? [SEL10.tenor] : tens).map(t=>{ const col = css(TEN_COLORS[tens.indexOf(t) % TEN_COLORS.length]);
+      const rs = dts.map(d=>A.find(r=>r.ad===d && r.tenor===t) || null);
+      return {type:'line', label:tenorLabel(t), data:rs.map(r=>r ? r.cov : null), aucs:rs, borderColor:col, backgroundColor:col,
+              showLine:one, spanGaps:true, borderWidth:1.5, pointRadius:4, pointHoverRadius:6}; });
+    const covLabels = {id:'covLabels10', afterDatasetsDraw(ch){   // value next to each point (single tenor only, where they do not crowd)
+      if(!one) return; const c = ch.ctx; c.save(); c.font = '11px sans-serif'; c.fillStyle = css('--muted'); c.textAlign = 'center';
+      ch.getDatasetMeta(0).data.forEach((p,i)=>{ const v = ch.data.datasets[0].data[i]; if(v!=null) c.fillText(fN(v,2), p.x, p.y - 9); }); c.restore(); }};
+    chart('c10b', {type:'line', data:{labels:dts, datasets:covSets}, plugins:[covLabels], options:{
+      layout:{padding:{top:16}},
+      plugins:{legend:{display:!one, position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}},
+        tooltip:{mode:'nearest', intersect:false, callbacks:{title:it=>{ const r = it[0] && it[0].dataset.aucs[it[0].dataIndex]; return r ? aTitle(r) : ''; },
+          label:c=>c.raw==null ? null : `投標倍數：${fN(c.raw,2)}`}}},
+      scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},
+              y:{min:0,grace:'15%',title:{display:true,text:'倍',color:css('--muted')},ticks:{color:css('--muted'),callback:v=>fN(v,1)}}}}});
+    // 得標比重: one 100% stacked bar per auction; tick = auction date + tenor
+    chart('c10c', {type:'bar', data:{labels:A.map(r=>[r.ad, tenorLabel(r.tenor)]),
+      datasets:IND10.map(o=>({label:o.t, data:A.map(r=>r[o.k]), backgroundColor:css(o.c), stack:'s', maxBarThickness:28}))},
+      options:{plugins:{legend:{position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}},
+        tooltip:{mode:'index', intersect:false, callbacks:{title:it=>it[0] ? aTitle(A[it[0].dataIndex]) : '', label:c=>`${c.dataset.label}：${c.raw==null ? '–' : fN(c.raw,2)+'%'}`}}},
+        scales:{x:{stacked:true,ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:12},grid:{display:false}},
+                y:{stacked:true,min:0,max:100,title:{display:true,text:'%',color:css('--muted')},ticks:{color:css('--muted'),stepSize:25}}}}});
+  } else hideExt();
+
   const kindTag = r => r.reopen ? '<span class="tag unk">增額</span>' : '新發';
   // latest trade of each bond (both markets, face-weighted average yield of that day)
   R.forEach(r=>{ const t = lastTrade10(r.code); r.ly = t ? t.y : null; r.ld = t ? t.d : null; r.lr = t ? t.r : false; });
@@ -2123,7 +2165,7 @@ function renderT10(){
   const cols = G
     ? [{k:'ad',t:'標售日',l:1},{k:'d',t:'發行日',l:1},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:(v,r)=>esc(v)+esgTag(r.code)},{k:'tenor',t:'年期',f:tenorLabel},{k:'reopen',t:'新發/增額',l:1,f:(v,r)=>kindTag(r),sv:r=>r.reopen?1:0},
        {k:'amt',t:'發行金額(億)',f:f2},{k:'cpn',t:'票面利率%',f:v=>fN(v)},...lastCols,{k:'wa',t:'加權平均得標利率%',f:v=>fN(v)},{k:'hi',t:'最高得標利率%',f:v=>fN(v)},{k:'lo',t:'最低得標利率%',f:v=>fN(v)},
-       {k:'bid',t:'投標總額(億)',f:f2},{k:'cov',t:'投標倍數',f:v=>fN(v,2)}]
+       {k:'bid',t:'投標總額(億)',f:f2},{k:'cov',t:'投標倍數',f:v=>fN(v,2)},...IND10.map(o=>({k:o.k,t:o.t+'得標%',f:v=>v==null?'–':fN(v,2)}))]
     : [{k:'d',t:'發行日',l:1},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'tenor',t:'年期',f:tenorLabel},{k:'reopen',t:'新發/增額',l:1,f:(v,r)=>kindTag(r),sv:r=>r.reopen?1:0},
        {k:'amt',t:'發行金額(億)',f:f2},{k:'cpn',t:'票面利率%',f:v=>fN(v)},...lastCols,{k:'mat',t:'到期日',l:1},...RATING_COLS,{k:'type',t:'種類',l:1}];
   table($('tb10'), cols, R, {sort: G ? 'ad' : 'd', rowClass:subRow});
