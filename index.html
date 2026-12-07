@@ -197,6 +197,23 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 #q4{min-width:0;width:320px;max-width:100%}
 @media (max-width:1180px){.ribbon{grid-template-columns:repeat(5,minmax(0,1fr))}.ribbon .rl{display:none}.ribbon .rl + .rb{border-left:0}.ribbon .rb{grid-template-areas:"t c" "y y" "s s"}.ribbon .s{justify-self:start}}
 @media (max-width:900px){header{position:static}}
+/* 行事曆 (t12): month grid, one coloured chip per event (--k = the event kind's colour) */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:12px}
+.cal .h{font-size:12px;font-weight:600;color:var(--muted);text-align:center;padding:5px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--accent-soft)}
+.cal .d{min-height:104px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 5px 6px;font-size:12px;min-width:0}
+.cal .d.we{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.cal .d.out{opacity:.4}
+.cal .d.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.cal .n{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.cal .d.today .n{color:var(--accent)}
+.cal .ev{margin-top:3px;padding:2px 5px;border-left:3px solid var(--k);background:color-mix(in srgb,var(--k) 13%,transparent);border-radius:3px;line-height:1.35;overflow-wrap:anywhere}
+.cal .ev.plan{background:transparent;border:1px dashed var(--k);border-left:3px solid var(--k)}
+.cal .ev b{font-weight:600}
+.cal .ev .x{display:block;color:var(--muted);font-size:11.5px}
+.cal .ev .x.r{color:var(--ink);font-weight:600}
+.kchip{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--k);margin-right:5px;vertical-align:-1px}
+#q12kind button .kchip{margin-right:6px}
+@media (max-width:700px){.cal .d{min-height:72px;padding:3px}.cal .ev{font-size:11px;padding:1px 3px}.cal .ev .x{font-size:10.5px}}
 @media (max-width:600px){.ribbon .rb{padding:8px 6px;grid-template-areas:"t t" "y y" "c c" "s s"}.ribbon .y{font-size:17px}.ribbon .c{grid-area:c;justify-self:start;font-size:11.5px}.ribbon .s,.ribbon .s.today{display:block;justify-self:start;font-size:11px;line-height:1.35;margin-top:2px;font-variant-numeric:tabular-nums}.ribbon .sl{display:block;font-size:10.5px}}
 .print-only{display:none}
 #toast{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:min(92vw,560px);padding:10px 16px;border-radius:8px;background:var(--head);color:var(--head-ink);font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -302,6 +319,7 @@ body.pdf-mode .chartbox{height:280px}
     <button data-t="t3">公司債/金融債</button>
     <button data-t="t6">發行/到期概況</button>
     <button data-t="t10">標售紀錄</button>
+    <button data-t="t12">行事曆</button>
     <button data-t="t11">董事會額度</button>
     <button data-t="t4">債券成交查詢</button>
     <button data-t="t8">買賣超統計</button>
@@ -613,14 +631,29 @@ body.pdf-mode .chartbox{height:280px}
       <div class="seg" id="q10ten" style="margin-top:4px"></div>
       <div class="chartbox" id="cb10" style="display:none"><canvas id="c10"></canvas></div>
       <div id="q10ext" style="display:none">
-        <h3 class="sub-h">投標倍數</h3>
-        <p class="note">投標倍數＝投標總額 ÷ 實際發行額（競標部分），取自中央銀行開標結果新聞稿；每個點為一次標售，依標售日排列。</p>
+        <h3 class="sub-h">得標比重（依得標行業別）與投標倍數</h3>
+        <p class="note">每根柱為一次標售，依標售日排列。柱：「依得標行業別」的本期得標比重（%，左軸），只含競標部分、不含中華郵政代售，新聞稿數字四捨五入，加總可能不是剛好 100%；點：投標倍數＝投標總額 ÷ 實際發行額（右軸）。皆取自中央銀行開標結果新聞稿。</p>
         <div class="chartbox"><canvas id="c10b"></canvas></div>
-        <h3 class="sub-h">得標比重（依得標行業別）</h3>
-        <p class="note">取自中央銀行開標結果新聞稿「依得標行業別」的本期比重（%），只含競標部分、不含中華郵政代售；新聞稿數字四捨五入，加總可能不是剛好 100%。每根柱為一次標售。</p>
-        <div class="chartbox"><canvas id="c10c"></canvas></div>
       </div>
       <div class="tw scroll" id="tb10"></div>
+    </div>
+  </section>
+
+  <!-- 12 行事曆 -->
+  <section class="tab" id="t12">
+    <div class="card">
+      <h2>行事曆</h2>
+      <p class="note" id="q12note"></p>
+      <div class="row" style="align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="seg" id="q12nav" style="margin:0"><button data-v="-1">‹ 上個月</button><button data-v="0">本月</button><button data-v="1">下個月 ›</button></div>
+        <b id="q12title" style="font-size:17px;min-width:110px"></b>
+        <div class="seg" id="q12kind" style="margin:0"></div>      </div>
+      <div id="cal12"></div>
+    </div>
+    <div class="card">
+      <h2>未來 30 天</h2>
+      <p class="note" id="q12up"></p>
+      <div class="tw" id="tb12"></div>
     </div>
   </section>
 
@@ -2009,7 +2042,7 @@ function renderT10(){
   noteSet($('q10note'), G ? '公債開標結果（含增額），金額單位：億元，利率單位：%。' : '非公債發行紀錄（含增額），利率為票面利率，金額單位：億元。', G
     ? '公債：中央銀行每期中央政府建設公債開標結果新聞稿（含增額發行），依標售日排列；發行日以櫃買中心實際上櫃發行日為準（遇休市順延時與新聞稿不同）。金額單位：億元，利率單位：%。選擇年期，查看該年期公債過去的得標狀況；圖上的柱狀為發行金額（左軸），點為得標利率（右軸）。'
     : `非公債：輸入發行公司，列出該公司在期間內發行的公司債／金融債（含增額），依發行日排列；資料來自櫃買中心上櫃債券發行月報表${ISS && (ISS.issMonth||ISS.outMonth) ? `（涵蓋至 ${(ISS.issMonth||ISS.outMonth).replace('-','年')}月）` : ''}，之後新發行的債券與月報表未列的票面利率，以櫃買中心債券發行資料（開放資料）補入。利率為票面利率；金額單位：億元。`);
-  const hideExt = () => { $('q10ext').style.display = 'none'; ['c10b','c10c'].forEach(id=>{ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }); };
+  const hideExt = () => { $('q10ext').style.display = 'none'; ['c10b'].forEach(id=>{ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }); };
   const clear = msg => { $('q10info').innerHTML = msg; $('q10ten').innerHTML = ''; $('tb10').innerHTML = ''; $('cb10').style.display = 'none'; if(charts.c10){ charts.c10.destroy(); delete charts.c10; } hideExt(); };
 
   let rows;
@@ -2133,29 +2166,26 @@ function renderT10(){
     const A = R.slice().sort((a,b)=>a.ad<b.ad ? -1 : a.ad>b.ad ? 1 : a.tenor-b.tenor);
     const one = SEL10.tenor!=='all';
     const aTitle = r => `${r.ad}　${r.code} ${r.name}（${tenorLabel(r.tenor)}，${r.reopen ? '增額' : '新發'}）`;
-    // 投標倍數: x = auction dates; all tenors → one point series per tenor (colors as in the rate chart); one tenor → a line
-    const dts = [...new Set(A.map(r=>r.ad))];
-    const covSets = (one ? [SEL10.tenor] : tens).map(t=>{ const col = css(TEN_COLORS[tens.indexOf(t) % TEN_COLORS.length]);
-      const rs = dts.map(d=>A.find(r=>r.ad===d && r.tenor===t) || null);
-      return {type:'line', label:tenorLabel(t), data:rs.map(r=>r ? r.cov : null), aucs:rs, borderColor:col, backgroundColor:col,
-              showLine:one, spanGaps:true, borderWidth:1.5, pointRadius:4, pointHoverRadius:6}; });
-    const covLabels = {id:'covLabels10', afterDatasetsDraw(ch){   // value next to each point (single tenor only, where they do not crowd)
-      if(!one) return; const c = ch.ctx; c.save(); c.font = '11px sans-serif'; c.fillStyle = css('--muted'); c.textAlign = 'center';
-      ch.getDatasetMeta(0).data.forEach((p,i)=>{ const v = ch.data.datasets[0].data[i]; if(v!=null) c.fillText(fN(v,2), p.x, p.y - 9); }); c.restore(); }};
-    chart('c10b', {type:'line', data:{labels:dts, datasets:covSets}, plugins:[covLabels], options:{
+    // one chart: winning share by industry = 100% stacked bar per auction (left axis), bid-to-cover = dark points (right axis;
+    // joined by a line and labelled when one tenor is selected). Tick = auction date + tenor.
+    const ink = css('--ink') || '#222';
+    const covLabels = {id:'covLabels10', afterDatasetsDraw(ch){
+      if(!one) return; const k = ch.data.datasets.findIndex(d=>d.yAxisID==='y2'); if(k<0 || !ch.isDatasetVisible(k)) return;
+      const c = ch.ctx; c.save(); c.font = '600 11px sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = css('--card'); c.fillStyle = ink;
+      ch.getDatasetMeta(k).data.forEach((p,i)=>{ const v = ch.data.datasets[k].data[i]; if(v==null) return; const t = fN(v,2); c.strokeText(t, p.x, p.y - 9); c.fillText(t, p.x, p.y - 9); });
+      c.restore(); }};
+    chart('c10b', {data:{labels:A.map(r=>[r.ad, tenorLabel(r.tenor)]),
+      datasets:[{type:'line', label:'投標倍數（右軸）', data:A.map(r=>r.cov), yAxisID:'y2', borderColor:ink, backgroundColor:ink,
+                 showLine:one, borderWidth:1.5, pointRadius:4, pointHoverRadius:6, order:0}]
+        .concat(IND10.map(o=>({type:'bar', label:o.t+'（左軸）', data:A.map(r=>r[o.k]), backgroundColor:css(o.c), stack:'s', yAxisID:'y', maxBarThickness:28, order:1})))},
+      plugins:[covLabels], options:{
       layout:{padding:{top:16}},
-      plugins:{legend:{display:!one, position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}},
-        tooltip:{mode:'nearest', intersect:false, callbacks:{title:it=>{ const r = it[0] && it[0].dataset.aucs[it[0].dataIndex]; return r ? aTitle(r) : ''; },
-          label:c=>c.raw==null ? null : `投標倍數：${fN(c.raw,2)}`}}},
-      scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},
-              y:{min:0,grace:'15%',title:{display:true,text:'倍',color:css('--muted')},ticks:{color:css('--muted'),callback:v=>fN(v,1)}}}}});
-    // 得標比重: one 100% stacked bar per auction; tick = auction date + tenor
-    chart('c10c', {type:'bar', data:{labels:A.map(r=>[r.ad, tenorLabel(r.tenor)]),
-      datasets:IND10.map(o=>({label:o.t, data:A.map(r=>r[o.k]), backgroundColor:css(o.c), stack:'s', maxBarThickness:28}))},
-      options:{plugins:{legend:{position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}},
-        tooltip:{mode:'index', intersect:false, callbacks:{title:it=>it[0] ? aTitle(A[it[0].dataIndex]) : '', label:c=>`${c.dataset.label}：${c.raw==null ? '–' : fN(c.raw,2)+'%'}`}}},
-        scales:{x:{stacked:true,ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:12},grid:{display:false}},
-                y:{stacked:true,min:0,max:100,title:{display:true,text:'%',color:css('--muted')},ticks:{color:css('--muted'),stepSize:25}}}}});
+      plugins:{legend:{position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}},
+        tooltip:{mode:'index', intersect:false, callbacks:{title:it=>it[0] ? aTitle(A[it[0].dataIndex]) : '',
+          label:c=>c.dataset.yAxisID==='y2' ? `投標倍數：${c.raw==null ? '–' : fN(c.raw,2)+' 倍'}` : `${c.dataset.label.replace('（左軸）','')}得標：${c.raw==null ? '–' : fN(c.raw,2)+'%'}`}}},
+      scales:{x:{stacked:true,ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:12},grid:{display:false}},
+              y:{stacked:true,position:'left',min:0,max:100,title:{display:true,text:'得標比重 %',color:css('--muted')},ticks:{color:css('--muted'),stepSize:25}},
+              y2:{position:'right',min:0,grace:'15%',title:{display:true,text:'投標倍數（倍）',color:css('--muted')},ticks:{color:css('--muted'),callback:v=>fN(v,1)},grid:{display:false}}}}});
   } else hideExt();
 
   const kindTag = r => r.reopen ? '<span class="tag unk">增額</span>' : '新發';
@@ -2298,7 +2328,69 @@ $('q11co').addEventListener('input', ()=>renderT11());
 document.querySelectorAll('#q11per button').forEach(b=>b.onclick=()=>{ SEL11.years = +b.dataset.v; renderT11(); });
 document.querySelectorAll('#q11st button').forEach(b=>b.onclick=()=>{ SEL11.st = b.dataset.v; renderT11(); });
 
-const RENDER = {t1:renderT1, t2:renderT2, t3:renderT3, t4:()=>{ renderT4(); if($('q4i').value.trim()) renderT4i(); }, t5:renderT5, t6:renderT6, t7:renderT7, t8:renderT8, t9:renderT9, t10:renderT10, t11:renderT11};
+// ================= TAB 12 行事曆 =================
+// events: past government bond auctions (DATA.auction: issue, winning rate, bid-to-cover), planned auctions (DATA.aplan, from the
+// Ministry of Finance quarterly schedule), and DATA.cal = [date, kind, title, detail]: E economic data (stat.gov.tw release calendar),
+// F FOMC decision on the Taiwan date, C CBC board meeting, M entries added by hand (data\calendar-manual.tsv)
+const CAL_KIND = {A:{t:'公債標售',c:'--q-g'}, C:{t:'央行理監事會',c:'--corp'}, F:{t:'FOMC',c:'--fin'}, E:{t:'經濟數據',c:'--esg-c4'}, M:{t:'其他',c:'--muted'}};
+const SEL12 = {y:null, m:null, k:new Set(['A','C','F','E'])};
+const aucShort = c => { const m = /^A(\d\d)(\d)(\d\d)$/.exec(c); return m ? `${100 + +m[1]}${m[2]==='1'?'甲':'乙'}${+m[3]}` : c; };
+let CAL_EV = null;
+function calEvents(){
+  if(CAL_EV) return CAL_EV;
+  const ev = [];
+  AUC.forEach(a=>ev.push({d:a.ad, k:'A', t:`${aucShort(a.code)} ${a.tenor}年${a.reopen?' 增額':''}`,
+    x:`得標 ${fN(a.wa)}%｜${fN(a.cov,2)} 倍`, tip:`${a.code} ${aucName(a.code)}（${a.tenor}年期，${a.reopen?'增額':'新發'}）\n發行 ${f2(a.amt)} 億元，加權平均得標利率 ${fN(a.wa)}%（最高 ${fN(a.hi)}%、最低 ${fN(a.lo)}%），投標倍數 ${fN(a.cov,2)}`}));
+  const done = new Set(AUC.map(a=>a.code+'|'+a.ad));
+  (DATA.aplan||[]).forEach(p=>{ const [code, re, ten, ad, id, amt] = p; if(done.has(code+'|'+ad)) return;
+    ev.push({d:ad, k:'A', plan:true, t:`${aucShort(code)} ${ten}年${re?' 增額':''}`, x:`預定標售${amt!=null ? ' '+f2(amt)+' 億元' : ''}`,
+      tip:`${code} ${aucName(code)}（${ten}年期，${re?'增額':'新發'}）預定標售\n發行日 ${id}${amt!=null ? '，發行金額 '+f2(amt)+' 億元' : ''}（財政部國庫署發行明細表）`}); });
+  // economic data: once released, c[4] holds the result (e.g. 年增 +2.33%), shown instead of the release time
+  (DATA.cal||[]).forEach(c=>{ const k = CAL_KIND[c[1]] ? c[1] : 'M', res = c[4] || '';
+    ev.push({d:c[0], k, t:c[2]||'', res, x:res || ((k==='E'||k==='M') ? (c[3]||'') : ''),
+      tip:[c[2], k==='E' ? (res ? '公布結果：'+res+'（'+(c[3]||'')+' 公布）' : (c[3]||'')+' 公布') : c[3]].filter(Boolean).join('\n')}); });
+  const ord = {C:0, F:1, A:2, E:3, M:4};
+  ev.sort((a,b)=>a.d<b.d ? -1 : a.d>b.d ? 1 : ord[a.k]-ord[b.k]);
+  return CAL_EV = ev;
+}
+function renderT12(){
+  const now = new Date(), tdy = todayIso;
+  if(SEL12.y==null){ SEL12.y = now.getFullYear(); SEL12.m = now.getMonth(); }
+  const ev = calEvents().filter(e=>e.k==='M' || SEL12.k.has(e.k));
+  const futurePlan = (DATA.aplan||[]).some(p=>p[3] > tdy);
+  noteSet($('q12note'), '公債標售（含預定）、央行理監事會、美國 FOMC（台灣日期）與台灣重要經濟數據公布日。', '公債標售：已標售者取自中央銀行開標結果新聞稿（期別、年期、加權平均得標利率、投標倍數）；預定者取自財政部國庫署每季「中央公債發行明細表」（虛線框），國庫署約於 3/23、6/23、9/23、12/23 公告下一季明細，日期如有變動以最新公告為準'
+    + (futurePlan ? '' : '（目前尚未公告下一季明細，因此還沒有未來的標售日期）') + '。央行理監事會：中央銀行每年公布的理監事聯席會議預定日期與會後記者會新聞稿。FOMC：聯準會公布的會議日程，標示在台灣日期（美東時間第二天下午 2 點公布決策，約為台灣隔天凌晨 2–3 點）。經濟數據：中華民國統計資訊網「預告發布時間表」，含 GDP（概估、初步／修正）、CPI、PPI、失業率、外銷訂單與景氣對策信號，括號內為資料期間。滑鼠移到事件上可看完整說明。');
+  // kind buttons (multi-select, at least one)
+  $('q12kind').innerHTML = ['A','C','F','E'].map(k=>`<button data-v="${k}"><span class="kchip" style="--k:var(${CAL_KIND[k].c})"></span>${CAL_KIND[k].t}</button>`).join('');
+  $('q12kind').querySelectorAll('button').forEach(b=>{ const k = b.dataset.v; b.classList.toggle('on', SEL12.k.has(k));
+    b.onclick = ()=>{ if(SEL12.k.has(k)){ if(SEL12.k.size>1) SEL12.k.delete(k); } else SEL12.k.add(k); renderT12(); }; });
+  $('q12nav').querySelectorAll('button').forEach(b=>b.onclick = ()=>{ const v = +b.dataset.v;
+    if(v===0){ SEL12.y = now.getFullYear(); SEL12.m = now.getMonth(); } else { const d = new Date(SEL12.y, SEL12.m + v, 1); SEL12.y = d.getFullYear(); SEL12.m = d.getMonth(); }
+    renderT12(); });
+  $('q12title').textContent = `${SEL12.y} 年 ${SEL12.m+1} 月`;
+  const iso = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+  const first = new Date(SEL12.y, SEL12.m, 1), start = new Date(first); start.setDate(1 - first.getDay());
+  const last = new Date(SEL12.y, SEL12.m + 1, 0), end = new Date(last); end.setDate(last.getDate() + (6 - last.getDay()));
+  const byDay = {}; ev.forEach(e=>{ (byDay[e.d] = byDay[e.d] || []).push(e); });
+  // month grid, Sunday first, whole weeks; every event as a chip with its detail line (result / winning rate / release time)
+  const chip = e => `<div class="ev${e.plan?' plan':''}" style="--k:var(${CAL_KIND[e.k].c})" title="${esc(e.tip||e.t)}"><b>${esc(e.t)}</b>${e.x ? `<span class="x${e.res?' r':''}">${esc(e.x)}</span>` : ''}</div>`;
+  let h = WEEK.split('').map(w=>`<div class="h">${w}</div>`).join('');
+  for(const d = new Date(start); d <= end; d.setDate(d.getDate()+1)){
+    const k = iso(d), cls = ['d', d.getMonth()!==SEL12.m ? 'out' : '', (d.getDay()===0||d.getDay()===6) ? 'we' : '', k===tdy ? 'today' : ''].filter(Boolean).join(' ');
+    h += `<div class="${cls}"><div class="n">${d.getDate()}</div>${(byDay[k]||[]).map(chip).join('')}</div>`;
+  }
+  $('cal12').innerHTML = `<div class="cal">${h}</div>`;
+  // next 30 days (today included)
+  const lim = new Date(now); lim.setDate(lim.getDate() + 30); const limIso = iso(lim);
+  const up = ev.filter(e=>e.d >= tdy && e.d <= limIso);
+  $('q12up').textContent = `${tdy} 至 ${limIso}，共 ${up.length} 項（依上方勾選的類別）。`;
+  table($('tb12'), [{k:'d',t:'日期',l:1,f:v=>`${esc(v)}（${WEEK[new Date(v+'T00:00:00').getDay()]}）`},
+    {k:'k',t:'類別',l:1,f:(v,r)=>`<span class="kchip" style="--k:var(${CAL_KIND[v].c})"></span>${CAL_KIND[v].t}${r.plan?'（預定）':''}`},
+    {k:'t',t:'事件',l:1,f:v=>esc(v)}, {k:'tip',t:'說明',l:1,f:(v,r)=>esc((r.k==='E'||r.k==='M') ? r.x : ((v||'').split('\n').slice(1).join('；') || r.x || ''))}],
+    up, {noSort:true});
+}
+
+const RENDER = {t1:renderT1, t2:renderT2, t3:renderT3, t4:()=>{ renderT4(); if($('q4i').value.trim()) renderT4i(); }, t5:renderT5, t6:renderT6, t7:renderT7, t8:renderT8, t9:renderT9, t10:renderT10, t11:renderT11, t12:renderT12};
 const WEEK = '日一二三四五六';
 function updateAsof(){
   const d = selDate.value, wd = WEEK[new Date(d+'T00:00:00').getDay()];
