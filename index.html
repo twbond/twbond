@@ -464,7 +464,14 @@ body.pdf-mode .chartbox{height:280px}
         </div>
       </div>
       <div id="info4i" class="note"></div>
+      <div class="seg" id="seg4iS" style="display:none;margin-top:6px"></div>
       <div class="chartbox" id="cb4i" style="display:none"><canvas id="c4i"></canvas></div>
+      <div id="box4iS" style="display:none">
+        <h3 class="sub-h">各年期成交利差走勢</h3>
+        <p class="note">依債券的發行年期分組（跟著上方所選的主順位或次順位），每點為該組當日所有成交（等殖＋處所）的面額加權平均<span class="tip" data-tip="利差">利差</span>（bp）。年期可複選，預設為區間內成交面額最大的年期；滑鼠移到點上可看當日成交的債券。</p>
+        <div class="seg" id="seg4iT"></div>
+        <div class="chartbox"><canvas id="c4iS"></canvas></div>
+      </div>
       <h3 id="h4iB" style="display:none">各債券成交彙總</h3>
       <div class="tw scroll" id="tb4iB"></div>
       <h3 id="h4iR" style="display:none">所有成交紀錄</h3>
@@ -1486,10 +1493,14 @@ const ISSUER4 = (()=>{
   const traded = new Set(Object.keys(NAMES).filter(c=>map[c]!=null).map(c=>map[c]));
   return {map, guessed, list:[...traded].map(i=>({i, name:I.issuers[i][0], id:I.issuers[i][1]||'', stock:I.issuers[i][2]||''})).sort((a,b)=>a.name.localeCompare(b.name,'zh-TW'))};
 })();
+// issue tenor (years) of each bond, from issue.js; used to group an issuer's bonds for the spread chart
+const TERM4 = (()=>{ const I = window.ISSUE_DATA, m = {}; if(I) (I.issued||[]).concat(I.out||[]).forEach(r=>{ if(r[6]!=null && m[r[0]]==null) m[r[0]] = r[6]; }); return m; })();
+let SEL4T = {issuer:null, set:new Set()};   // 發行公司成交查詢：利差走勢圖的年期選取
+let SEL4S = 'senior';                       // 發行公司成交查詢：'senior' 主順位（預設）或 'sub' 次順位；圖表與表格都跟著篩選
 $('dl4i').innerHTML = ISSUER4.list.map(x=>`<option value="${esc(x.name)}">${esc([x.stock, x.id].filter(Boolean).join('　'))}</option>`).join('');
 function renderT4i(){
   const q = $('q4i').value.trim();
-  const clear = msg => { $('info4i').textContent = msg; ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iB','h4iR'].forEach(id=>$(id).style.display='none'); if(charts.c4i){ charts.c4i.destroy(); delete charts.c4i; } };
+  const clear = msg => { $('info4i').textContent = msg; ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iB','h4iR','box4iS','seg4iS'].forEach(id=>$(id).style.display='none'); ['c4i','c4iS'].forEach(id=>{ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }); };
   if(!q) return clear('請輸入發行公司名稱、統一編號或股票代號。');
   const L = ISSUER4.list;
   // short-name fallback (e.g. 台積電 -> bonds named 台積…): the issuer most of the matching bonds belong to
@@ -1497,16 +1508,54 @@ function renderT4i(){
   const hit = L.find(x=>x.name===q) || L.find(x=>x.stock===q || x.id===q) || L.find(x=>x.name.includes(q)) || L.find(x=>x.name.replace(/股份有限公司|有限公司|公司/g,'').includes(q.replace(/股份有限公司|有限公司|公司/g,''))) || byShort();
   $('q4iFav').querySelectorAll('button').forEach(b=>b.classList.toggle('on', !!hit && b.dataset.q===hit.name));
   if(!hit) return clear('找不到符合的發行公司（僅限有成交紀錄的公司債／金融債發行人）。');
-  const codes = new Set(Object.keys(ISSUER4.map).filter(c=>ISSUER4.map[c]===hit.i));
+  const allCodes = Object.keys(ISSUER4.map).filter(c=>ISSUER4.map[c]===hit.i);
   const days = rangeDays();
-  const rows = days.flatMap(d=>recs(d).filter(r=>codes.has(r.code)));
+  const allRows = days.flatMap(d=>recs(d).filter(r=>ISSUER4.map[r.code]===hit.i));
+  // seniority buttons (subordinated = SUB list); everything below follows the selection
+  const nTr = s => new Set(allRows.filter(r=>s==='sub' ? SUB.has(r.code) : !SUB.has(r.code)).map(r=>r.code)).size;
+  // a newly queried issuer whose trades in the period are all on the other side (e.g. a bank with only subordinated bonds traded)
+  if(SEL4T.issuer!==hit.i){ const other = SEL4S==='sub' ? 'senior' : 'sub'; if(!nTr(SEL4S) && nTr(other)) SEL4S = other; }
+  $('seg4iS').style.display = '';
+  $('seg4iS').innerHTML = [['senior','主順位'],['sub','次順位']].map(([v,t])=>`<button data-v="${v}" class="${SEL4S===v?'on':''}">${t}（區間內 ${nTr(v)} 檔有成交）</button>`).join('');
+  $('seg4iS').querySelectorAll('button').forEach(b=>b.onclick = ()=>{ SEL4S = b.dataset.v; renderT4i(); });
+  const inSel = c => SEL4S==='sub' ? SUB.has(c) : !SUB.has(c);
+  const codes = new Set(allCodes.filter(inSel));
+  const rows = allRows.filter(r=>inSel(r.code));
   const by = {};
   rows.forEach(r=>{ const x = by[r.code] || (by[r.code] = {code:r.code, name:r.name, type:r.type, face:0, count:null, days:new Set(), ys:[], last:'', lastY:null, dy:null}); x.face += r.face||0; if(r.mkt==='O' && r.count!=null){ x.count = (x.count||0) + r.count; } x.days.add(r.d); x.ys.push(r); x.name = r.name; if(r.d >= x.last){ x.last = r.d; x.lastY = r.yAvg; x.dy = r.dy; } });
   const bonds = Object.values(by).map(x=>({code:x.code, name:x.name, type:x.type, n:x.days.size, face:x.face, count:x.count, y:wavg(x.ys,'yAvg'), last:x.last, lastY:x.lastY, dy:x.dy, sub:SUB.has(x.code), subUnknown:!SUB_CHECKED.has(x.code)}));
   const nGuess = [...codes].filter(c=>ISSUER4.guessed.has(c) && by[c]).length;
   $('info4i').innerHTML = `<b>${esc(hit.name)}</b>${hit.stock ? `（股票代號 ${esc(hit.stock)}）` : ''}｜${esc(rangeLabel())}｜共 ${codes.size} 檔債券，區間內有成交 ${bonds.length} 檔、${new Set(rows.map(r=>r.d)).size} 天、${rows.length} 筆紀錄，合計面額 ${fY(sum(rows))} 億元`
     + (nGuess ? `<br><span class="dim">其中 ${nGuess} 檔未列在櫃買發行月報表，發行人依債券代號前 4 碼推定。</span>` : '');
-  if(!rows.length){ ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iB','h4iR'].forEach(id=>$(id).style.display='none'); return; }
+  if(!rows.length){ ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iB','h4iR','box4iS'].forEach(id=>$(id).style.display='none'); return; }
+  // spread trend by issue tenor (subordinated bonds as their own groups); multi-select, default = the tenor with the largest face
+  const grpOf = r => { const t = TERM4[r.code]; return t==null ? '年期不明' : (t>=99 ? '永續' : tenorLabel(t)); };
+  const grpOrd = g => { const m = /^([\d.]+)年/.exec(g); return m ? +m[1] : g.startsWith('永續') ? 999 : 9999; };
+  const sr = rows.filter(r=>r.rp!=null && r.face>0);
+  const gFace = {}; sr.forEach(r=>{ const g = grpOf(r); gFace[g] = (gFace[g]||0) + r.face; });
+  const groups = Object.keys(gFace).sort((a,b)=>grpOrd(a)-grpOrd(b));
+  if(SEL4T.issuer!==hit.i){ SEL4T = {issuer:hit.i, set:new Set()}; }
+  [...SEL4T.set].forEach(g=>{ if(!groups.includes(g)) SEL4T.set.delete(g); });
+  if(!SEL4T.set.size && groups.length) SEL4T.set.add(groups.slice().sort((a,b)=>gFace[b]-gFace[a])[0]);
+  $('box4iS').style.display = groups.length ? '' : 'none';
+  const drawS = () => {
+    $('seg4iT').innerHTML = groups.map(g=>`<button data-g="${esc(g)}" class="${SEL4T.set.has(g)?'on':''}">${esc(g)}</button>`).join('');
+    $('seg4iT').querySelectorAll('button').forEach(b=>b.onclick = ()=>{ const g = b.dataset.g; if(SEL4T.set.has(g)){ if(SEL4T.set.size>1) SEL4T.set.delete(g); } else SEL4T.set.add(g); drawS(); });
+    const sel = groups.filter(g=>SEL4T.set.has(g)), rs = sr.filter(r=>SEL4T.set.has(grpOf(r)));
+    const dl = [...new Set(rs.map(r=>r.d))].sort();
+    const pal = ['--corp','--fin','--q-g','--esg-c4','--muted','--esg-c1','--q-c','--sub'];
+    const ds = sel.map((g,i)=>{ const col = css(pal[groups.indexOf(g) % pal.length]);
+      const per = dl.map(d=>{ const x = rs.filter(r=>r.d===d && grpOf(r)===g); return x.length ? {sp:wavg(x,'rp'), x} : null; });
+      return {label:g, data:per.map(p=>p ? Math.round(p.sp*100)/100 : null), per, borderColor:col, backgroundColor:col, pointRadius:dl.length>120 ? 1.5 : 3, pointHoverRadius:5, borderWidth:1.6, spanGaps:true}; });
+    chart('c4iS', {type:'line', data:{labels:dl, datasets:ds}, options:{
+      plugins:{legend:{position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}},
+        tooltip:{callbacks:{label:c=>{ const p = c.dataset.per[c.dataIndex]; if(!p) return null;
+          const names = [...new Set(p.x.map(r=>r.name))].join('、');
+          return `${c.dataset.label}：${fN(p.sp,2)} bp（${fY(sum(p.x))} 億，${names}）`; }}}},
+      scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:20},grid:{display:false}},
+              y:{title:{display:true,text:'利差 bp',color:css('--muted')},ticks:{color:css('--muted')},grid:{color:css('--line')}}}}});
+  };
+  if(groups.length) drawS();
   ['cb4i','h4iB','h4iR'].forEach(id=>$(id).style.display='');
   const labels = [...new Set(rows.map(r=>r.d))].sort();
   const fOf = (m,d) => sum(rows.filter(r=>r.d===d && r.mkt===m))/YI;
