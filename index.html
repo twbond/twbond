@@ -297,6 +297,7 @@ body.pdf-mode .chartbox{height:280px}
           <option value="1">近 1 個月</option>
           <option value="3">近 3 個月</option>
           <option value="6">近 6 個月</option>
+          <option value="ytd">今年以來</option>
           <option value="12">近 1 年</option>
           <option value="36">近 3 年</option>
           <option value="60">近 5 年</option>
@@ -352,17 +353,15 @@ body.pdf-mode .chartbox{height:280px}
       <p class="note" data-short="各年期指標公債的平均殖利率，並與約 1 週前、1 個月前比較。">曲線為各年期指標公債的平均殖利率（櫃買中心指標利率行情表），並與約 1 週前、1 個月前的曲線比較（選擇多日區間時，另加區間起始日的曲線）。</p>
       <div class="chartbox" style="height:320px"><canvas id="c1y"></canvas></div>
     </div>
-    <div class="grid2">
-      <div class="card">
-        <h2>成交面額最大的 10 檔</h2>
-        <p class="note" data-short="等殖＋處所合計，單位：億元。點選任一檔可展開成交明細。">等殖與處所合計，單位：億元。年期為距到期日的剩餘年限（以期間內最後成交日計）。點選任一檔，會在該列下方展開這檔在區間內的成交明細，再點一次即可收合。</p>
-        <div class="tw" id="tbTop"></div>
-      </div>
-      <div class="card">
-        <h2>近期成交面額</h2>
-        <p class="note">依歷史區間，每日（或每月）成交面額，單位：億元</p>
-        <div class="chartbox"><canvas id="c1"></canvas></div>
-      </div>
+    <div class="card">
+      <h2>成交面額最大的 10 檔</h2>
+      <p class="note" data-short="等殖＋處所合計，單位：億元；殖利率與利差為面額加權平均。點選任一檔可展開成交明細。">等殖與處所合計，成交面額單位：億元。年期為距到期日的剩餘年限、最近成交日為期間內最後一次成交（皆以期間內最後成交日計）。平均殖利率與<span class="tip" data-tip="利差">利差</span>為期間內兩市場成交的面額加權平均，利差只有公司債／金融債。點選任一檔，會在該列下方展開這檔在區間內的成交明細，再點一次即可收合。</p>
+      <div class="tw" id="tbTop"></div>
+    </div>
+    <div class="card">
+      <h2>近期成交面額</h2>
+      <p class="note">依歷史區間，每日（或每月）成交面額，單位：億元</p>
+      <div class="chartbox"><canvas id="c1"></canvas></div>
     </div>
   </section>
 
@@ -413,7 +412,7 @@ body.pdf-mode .chartbox{height:280px}
     <div class="kpis" id="kpi3"></div>
     <div class="card">
       <h2>當日公司債/金融債成交明細</h2>
-      <p class="note" data-short="利差單位 bp，成交面額單位：億元。點欄位名稱可排序。">利差＝處所行情表公布的「與公債殖利率之差異點」（bp）。成交面額單位：億元。評等取自公開資訊觀測站，分兩欄：「債券評等」為債券本身的評等，沒有則顯示「--」；「發行人/保證人評等」對有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。點欄位名稱可依評等高低排序。</p>
+      <p class="note" data-short="利差單位 bp，成交面額單位：億元。點欄位名稱可排序。">利差＝當日成交殖利率 − 對應的公債殖利率（bp）。公債殖利率在 1、2、3、5、10、20、30 年各取一點：該年期（依剩餘年限分組）當日所有央債成交（指標與非指標、等殖與處所）的面額加權平均殖利率；當日該年期無公債成交時，改用櫃買中心公布的公債理論殖利率（零息殖利率曲線，Cubic B-Spline）；再依這檔債券的剩餘年限線性內插（短於 1 年取 1 年、長於 30 年取 30 年；永續債不計算）。成交面額單位：億元。評等取自公開資訊觀測站，分兩欄：「債券評等」為債券本身的評等，沒有則顯示「--」；「發行人/保證人評等」對有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。點欄位名稱可依評等高低排序。</p>
       <p class="legend">標籤：<span class="tip" data-tip="次順位"><span class="tag sub" style="margin-left:0">次順位</span></span>　<span class="tip" data-tip="順位未確認"><span class="tag unk">順位未確認</span></span>　<span class="tip" data-tip="擔保"><span class="tag sec">O銀保</span></span>　<span class="tip" data-tip="ESG"><span class="tag esg">綠色債券</span></span></p>
       <div class="tw scroll" id="tbCorpDay"></div>
     </div>
@@ -426,11 +425,17 @@ body.pdf-mode .chartbox{height:280px}
     </div>
     <div class="card">
       <h2>加權平均殖利率與利差</h2>
-      <p class="note" data-short="殖利率與利差皆為面額加權平均；可選擇項目、&lt;span class=&quot;tip&quot; data-tip=&quot;年期分組&quot;&gt;年期&lt;/span&gt;與&lt;span class=&quot;tip&quot; data-tip=&quot;順位&quot;&gt;順位&lt;/span&gt;。">殖利率：兩市場合計的面額加權平均（%）；利差：處所的面額加權平均（bp）。可點選項目（可複選），點「全部」顯示所有項目。利差會跟著所選的殖利率：選公司債殖利率＋利差 → 公司債利差；選金融債殖利率＋利差 → 金融債利差；兩種殖利率都選（或只選利差）→ 公司債＋金融債合計的利差。年期依成交當時的剩餘年期分組（1年：1.5年以內；2年：1.5–2.5；3年：2.5–4；5年：4–6；7年：6–8.5；10年：8.5–12.5；15年以上：12.5年以上），選定年期後殖利率與利差都只計算該年期的成交。順位預設為「主順位」（非次順位的債券），可切換為「次順位」；殖利率與利差都只計算所選順位的成交，例如公司債殖利率＋5年＋主順位＝5年期主順位公司債的殖利率。</p>
+      <p class="note" data-short="殖利率與利差皆為面額加權平均；可選擇項目、&lt;span class=&quot;tip&quot; data-tip=&quot;年期分組&quot;&gt;年期&lt;/span&gt;與&lt;span class=&quot;tip&quot; data-tip=&quot;順位&quot;&gt;順位&lt;/span&gt;。">殖利率與利差皆為兩市場合計的面額加權平均（殖利率 %、利差 bp）。可點選項目（可複選），點「全部」顯示所有項目。利差會跟著所選的殖利率：選公司債殖利率＋利差 → 公司債利差；選金融債殖利率＋利差 → 金融債利差；兩種殖利率都選（或只選利差）→ 公司債＋金融債合計的利差。年期依成交當時的剩餘年期分組（1年：1.5年以內；2年：1.5–2.5；3年：2.5–4；5年：4–6；7年：6–8.5；10年：8.5–12.5；15年以上：12.5年以上），選定年期後殖利率與利差都只計算該年期的成交。順位預設為「主順位」（非次順位的債券），可切換為「次順位」；殖利率與利差都只計算所選順位的成交，例如公司債殖利率＋5年＋主順位＝5年期主順位公司債的殖利率。</p>
       <div class="seg" id="seg3b"><button class="on" data-v="all">全部</button><button data-v="c">公司債殖利率</button><button data-v="f">金融債殖利率</button><button data-v="rp">利差</button></div>
       <div class="seg" id="seg3t" style="margin-left:8px"><button class="on" data-v="all">全部年期</button><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button data-v="5">5年</button><button data-v="7">7年</button><button data-v="10">10年</button><button data-v="15">15年以上</button></div>
       <div class="seg" id="seg3s" style="margin-left:8px"><button class="on" data-v="senior">主順位</button><button data-v="sub">次順位</button></div>
       <div class="chartbox"><canvas id="c3b"></canvas></div>
+      <p class="note" style="margin-top:6px">點選圖上任一月份（或日期），下方會列出該期間符合目前選項（種類、年期、順位）的成交明細與利差，再點一次即可收合。</p>
+      <div id="p3b" style="display:none">
+        <h3 class="sub-h" id="p3bTitle"></h3>
+        <p class="note" id="p3bSum"></p>
+        <div class="tw scroll" id="tb3b"></div>
+      </div>
     </div>
     <div class="card">
       <h2>區間內成交最活躍 20 檔</h2>
@@ -715,7 +720,7 @@ const GLOSS = {
   '處所': '營業處所議價的成交。',
   '剩餘年限': '距到期日的剩餘年限（以期間內最後成交日計）。',
   '加權殖利率': '依成交面額加權平均的殖利率（%）。',
-  '利差': '處所行情表公布的「與公債殖利率之差異點」，單位 bp；走勢圖為處所的面額加權平均。',
+  '利差': '利差＝當日成交殖利率 − 對應的公債殖利率（bp）。公債殖利率在 1、2、3、5、10、20、30 年各取一點：該年期（依剩餘年限分組）當日所有央債成交（指標與非指標、等殖與處所）的面額加權平均殖利率；當日該年期無公債成交時，改用櫃買中心公布的公債理論殖利率（零息殖利率曲線，Cubic B-Spline）；再依這檔債券的剩餘年限線性內插（短於 1 年取 1 年、長於 30 年取 30 年；永續債不計算）。走勢圖為兩市場合計的面額加權平均。櫃買中心處所行情表原有的「與公債殖利率之差異點」保留在成交明細的 CSV 匯出中。',
   '債券評等': '債券本身的信用評等，取自公開資訊觀測站；沒有則顯示「--」。點欄位名稱可依評等高低排序。',
   '發行人/保證人評等': '有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。取自公開資訊觀測站。',
   '次順位': '底色標示的是次順位債券，依公開資訊觀測站登載的債券全名與擔保情形判斷。',
@@ -868,14 +873,56 @@ const RATING_COLS = [
 const subRow = r => r.sub ? 'subrow' : '';
 const subText = r => (r.type==='公司債'||r.type==='金融債') ? (r.sub ? '是' : r.subUnknown ? '未確認' : '否') : '';
 
+// ---------- spread vs government bonds ----------
+// Reference government yield at a maturity x (years): points at 1/2/3/5/10/20/30 years, each = the face-weighted average yield
+// of that tenor bucket's government bond trades (benchmark or not, both markets; bucket by remaining years), or, when the
+// bucket had no trade, TPEx's theoretical (zero-coupon, Cubic B-Spline) yield at that tenor; linear interpolation in between,
+// flat beyond the ends. Secondary spread = trade yield − reference at the bond's remaining years; primary spread = coupon −
+// reference at the issue tenor, using the trades of the week (Mon–Fri) two months before the issue date.
+const SP_T = [1,2,3,5,10,20,30];
+const lin = (xs, ys, x) => { if(x<=xs[0]) return ys[0]; for(let i=1;i<xs.length;i++) if(x<=xs[i]){ const w=(x-xs[i-1])/(xs[i]-xs[i-1]); return ys[i-1]+(ys[i]-ys[i-1])*w; } return ys[ys.length-1]; };
+const CURVE = DATA.curve || {}, CURVE_T = DATA.curveT || [], CURVE_D = Object.keys(CURVE).sort();
+// theoretical yield on date d at tenor x (the latest curve on or before d)
+function curveAt(d, x){
+  let v = CURVE[d];
+  if(!v){ let lo = 0, hi = CURVE_D.length - 1, k = -1; while(lo<=hi){ const m = (lo+hi)>>1; if(CURVE_D[m] <= d){ k = m; lo = m+1; } else hi = m-1; } if(k<0) return null; v = CURVE[CURVE_D[k]]; }
+  const xs = [], ys = []; CURVE_T.forEach((t,i)=>{ if(v[i]!=null){ xs.push(t); ys.push(v[i]); } });
+  return xs.length ? lin(xs, ys, x) : null;
+}
+// reference curve points from government trades (array of records over one or more days) + the curve on the given dates
+function govRefPts(gov, dates){
+  const acc = {}; gov.forEach(r=>{ if(!(r.yAvg>0) || !(r.face>0) || r.dy==null) return; const k = bucket(r.dy); const a = acc[k] || (acc[k] = {f:0,s:0}); a.f += r.face; a.s += r.face*r.yAvg; });
+  const xs = [], ys = [];
+  SP_T.forEach(t=>{ let y = acc[t] ? acc[t].s/acc[t].f : null;
+    if(y==null){ const c = dates.map(d=>curveAt(d,t)).filter(v=>v!=null); if(c.length) y = c.reduce((a,b)=>a+b,0)/c.length; }
+    if(y!=null){ xs.push(t); ys.push(y); } });
+  return xs.length ? {xs, ys} : null;
+}
+const spreadOf = (pts, y, x) => pts && y>0 && x!=null && x<50 ? Math.round((y - lin(pts.xs, pts.ys, x))*10000)/100 : null;
+// primary spread of a new issue (coupon %, issue date yyyy-mm-dd, tenor in years)
+const PS_CACHE = {};
+function primarySpread(cpn, idate, tenor){
+  if(!(cpn>0) || !(tenor>0) || tenor>=50 || !idate) return null;
+  const [y,m,dd] = idate.split('-').map(Number), tm = new Date(y, m-1-2, 1);
+  const ref = new Date(tm.getFullYear(), tm.getMonth(), Math.min(dd, new Date(tm.getFullYear(), tm.getMonth()+1, 0).getDate()));
+  const mon = new Date(ref); mon.setDate(ref.getDate() - ((ref.getDay()+6)%7)); const fri = new Date(mon); fri.setDate(mon.getDate()+4);
+  const iso = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`, a = iso(mon), b = iso(fri);
+  const key = a; let pts = PS_CACHE[key];
+  if(pts===undefined){ const ds = DAYS.filter(x=>x.d>=a && x.d<=b);
+    pts = PS_CACHE[key] = ds.length ? govRefPts(ds.flatMap(x=>recs(x).filter(r=>r.type==='公債')), ds.map(x=>x.d)) : null; }
+  return pts ? Math.round((cpn - lin(pts.xs, pts.ys, tenor))*10000)/100 : null;
+}
+
 // normalize one day into flat records
+// rp = spread vs government bonds as defined above (bp; corporate / financial bonds, both markets);
+// rpT = TPEx's own "與公債殖利率之差異點" (OTC market only; kept for the CSV export)
 const CACHE = {};
 function recs(day){
   if(CACHE[day.d]) return CACHE[day.d];
   const bench = {}; (day.b||[]).forEach(b=>{ if(b[1]) bench[b[1]] = b[0]; });
   const out = [];
-  (day.e||[]).forEach(r=>out.push({mkt:'E',code:r[0],name:r[1],dur:r[2],dy:r[3],pAvg:r[6],pChg:r[7],yHigh:r[8],yLow:r[9],yAvg:r[10],yChg:r[11],value:r[12],face:r[13],count:null,rp:null}));
-  (day.o||[]).forEach(r=>out.push({mkt:'O',code:r[0],name:r[1],dur:r[3],dy:r[4],pAvg:r[7],pChg:null,yHigh:r[8],yLow:r[9],yAvg:r[10],yChg:r[11],value:r[12],face:r[13],count:r[14],rp:r[15]}));
+  (day.e||[]).forEach(r=>out.push({mkt:'E',code:r[0],name:r[1],dur:r[2],dy:r[3],pAvg:r[6],pChg:r[7],yHigh:r[8],yLow:r[9],yAvg:r[10],yChg:r[11],value:r[12],face:r[13],count:null,rp:null,rpT:null}));
+  (day.o||[]).forEach(r=>out.push({mkt:'O',code:r[0],name:r[1],dur:r[3],dy:r[4],pAvg:r[7],pChg:null,yHigh:r[8],yLow:r[9],yAvg:r[10],yChg:r[11],value:r[12],face:r[13],count:r[14],rp:null,rpT:r[15]}));
   out.forEach(r=>{
     r.d = day.d; r.type = typeOf(r.code);
     if(r.type==='公司債' || r.type==='金融債'){
@@ -887,6 +934,8 @@ function recs(day){
       r.tenor = r.hot ? bench[r.code] : bucket(r.dy);
     }
   });
+  const pts = govRefPts(out.filter(r=>r.type==='公債'), [day.d]);
+  out.forEach(r=>{ if(r.type==='公司債' || r.type==='金融債') r.rp = spreadOf(pts, r.yAvg, r.dy); });
   return CACHE[day.d] = out;
 }
 
@@ -917,6 +966,10 @@ function rangeDays(){
     if(a && b && a > b){ const t = a; a = b; b = t; }
     return DAYS.filter(d=>(!a||d.d>=a) && (!b||d.d<=b));
   }
+  if(v==='ytd'){ // from 1 January of the selected date's year (checked first: 'ytd' also ends with 'd')
+    const start = end.slice(0,4) + '-01-01';
+    return DAYS.filter(d=>d.d>=start && d.d<=end);
+  }
   if(v.endsWith('d')){ // last N trading days up to the selected date
     return DAYS.filter(d=>d.d<=end).slice(-parseInt(v,10));
   }
@@ -927,8 +980,8 @@ function rangeDays(){
 }
 const monthly = () => {
   const v = selRange.value;
-  if(v==='custom'){ const r = rangeDays(); return r.length > 1 && (new Date(r[r.length-1].d) - new Date(r[0].d)) / 864e5 > 190; }
-  return !v.endsWith('d') && Number(v) > 6;
+  if(v==='custom' || v==='ytd'){ const r = rangeDays(); return r.length > 1 && (new Date(r[r.length-1].d) - new Date(r[0].d)) / 864e5 > 190; }
+  return /^\d+$/.test(v) && Number(v) > 6;
 };
 function rangeLabel(){
   const r = rangeDays();
@@ -1087,9 +1140,15 @@ function renderT1(){
             y:{title:{display:true,text:'殖利率 %',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
 
   // dy = remaining years to maturity on the latest trade day in the period (R is in date order)
-  const by = {}; R.forEach(r=>{ const x = by[r.code] || (by[r.code]={code:r.code,name:r.name,type:r.type,face:0,fE:0,fO:0,dy:null}); x.face+=r.face||0; x[r.mkt==='E'?'fE':'fO']+=r.face||0; if(r.dy!=null) x.dy = r.dy; });
-  Object.values(by).forEach(x=>{ if(x.type==='公司債'||x.type==='金融債'){ x.sub=SUB.has(x.code); x.subUnknown=!SUB_CHECKED.has(x.code); } });
-  const top1Cols = [{k:'type',t:'種類',l:1},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'dy',t:'年期(剩餘年)',c:1,f:v=>v==null?'–':fN(v,2)+' 年'},{k:'fE',t:'等殖',f:fY},{k:'fO',t:'處所',f:fY},{k:'face',t:'合計',f:fY},...RATING_COLS];
+  // also face-weighted average yield and spread over the period, and the last trade date
+  const by = {}; R.forEach(r=>{ const x = by[r.code] || (by[r.code]={code:r.code,name:r.name,type:r.type,face:0,fE:0,fO:0,dy:null,yf:0,ys:0,sf:0,ss:0,ld:null}); const f = r.face||0;
+    x.face+=f; x[r.mkt==='E'?'fE':'fO']+=f; if(r.dy!=null) x.dy = r.dy; if(!x.ld || r.d > x.ld) x.ld = r.d;
+    if(r.yAvg>0 && f>0){ x.yf+=f; x.ys+=f*r.yAvg; } if(r.rp!=null && f>0){ x.sf+=f; x.ss+=f*r.rp; } });
+  Object.values(by).forEach(x=>{ x.y = x.yf ? x.ys/x.yf : null; x.sp = x.sf ? x.ss/x.sf : null;
+    if(x.type==='公司債'||x.type==='金融債'){ x.sub=SUB.has(x.code); x.subUnknown=!SUB_CHECKED.has(x.code); } });
+  const top1Cols = [{k:'type',t:'種類',l:1},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'dy',t:'年期(剩餘年)',c:1,f:v=>v==null?'–':fN(v,2)+' 年'},
+    {k:'fE',t:'等殖',f:fY},{k:'fO',t:'處所',f:fY},{k:'face',t:'合計',f:fY},{k:'y',t:'平均殖利率%',f:v=>v==null?'–':fN(v)},{k:'sp',t:'利差(bp)',f:v=>v==null?'–':fN(v,2)},
+    {k:'ld',t:'最近成交日',l:1},...RATING_COLS];
   const top1Rows = Object.values(by);
   // click a bond: its trade records open right under its row (click again to close)
   const drawTop1 = () => table($('tbTop'), top1Cols, top1Rows,
@@ -1233,11 +1292,11 @@ function renderT3(){
   const per = KD.length===1 ? `${KD[0].d}（單日）` : `${KD[0].d} 至 ${KD[KD.length-1].d}（${KD.length} 個交易日）`;
   const kpi = (k,v,u='億元') => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div><div class="d">${esc(per)}</div></div>`;
   const C = RK.filter(r=>r.type==='公司債'), F = RK.filter(r=>r.type==='金融債');
-  const rp = wavg(RK.filter(r=>r.mkt==='O'),'rp');
+  const rp = wavg(RK,'rp');
   $('kpi3').innerHTML = kpi('公司債 成交面額', fY(sum(C))) + kpi('金融債 成交面額', fY(sum(F)))
     + kpi('公司債 等殖／處所', fY(sum(C.filter(r=>r.mkt==='E')))+' / '+fY(sum(C.filter(r=>r.mkt==='O'))))
     + kpi('金融債 等殖／處所', fY(sum(F.filter(r=>r.mkt==='E')))+' / '+fY(sum(F.filter(r=>r.mkt==='O'))))
-    + kpi('處所加權平均利差', rp==null?'–':rp.toFixed(1), 'bp');
+    + kpi('加權平均利差', rp==null?'–':rp.toFixed(1), 'bp');
   table($('tbCorpDay'), [
     {k:'type',t:'種類',l:1},{k:'mkt',t:'市場',l:1,f:mktName},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'face',t:'成交面額(億)',f:fY},{k:'dy',t:'剩餘年限',f:v=>fN(v,2)},
     {k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'yChg',t:'殖利率漲跌(bp)',f:fBp},{k:'rp',t:'利差(bp)',f:v=>fN(v,2)},{k:'pAvg',t:'平均百元價',f:v=>fN(v)},
@@ -1254,7 +1313,7 @@ function renderT3(){
   const grpRR = G.map(g=>g.days.flatMap(d=>recs(d).filter(r=>r.type!=='公債')));
   // 順位：SEL3S = 'senior'（主順位＝非次順位）或 'sub'（次順位）
   const calcYS = ten => grpRR.map(all=>{ const rr = all.filter(r=>(SEL3S==='sub' ? !!r.sub : !r.sub) && (ten==='all' || corpBucket(r.dy)===ten));
-    return {c:wavg(rr.filter(r=>r.type==='公司債'),'yAvg'), f:wavg(rr.filter(r=>r.type==='金融債'),'yAvg'), rp:wavg(rr.filter(r=>r.mkt==='O'),'rp'), rpC:wavg(rr.filter(r=>r.mkt==='O' && r.type==='公司債'),'rp'), rpF:wavg(rr.filter(r=>r.mkt==='O' && r.type==='金融債'),'rp')}; });
+    return {c:wavg(rr.filter(r=>r.type==='公司債'),'yAvg'), f:wavg(rr.filter(r=>r.type==='金融債'),'yAvg'), rp:wavg(rr,'rp'), rpC:wavg(rr.filter(r=>r.type==='公司債'),'rp'), rpF:wavg(rr.filter(r=>r.type==='金融債'),'rp')}; });
   // point markers: 金融債 trade on scattered days, so an isolated day (or a one-day range) is only visible as a point
   const pr = (monthly() || G.length <= 31) ? 2.5 : 0;
   // 項目選取：SEL3B 為空 = 全部；可複選。沒有選到的座標軸會隱藏
@@ -1262,6 +1321,22 @@ function renderT3(){
     {k:'c', ds:{label:'公司債殖利率%', data:[], borderColor:css('--corp'), backgroundColor:css('--corp'), pointRadius:pr, borderWidth:1.8, spanGaps:true, yAxisID:'y'}},
     {k:'f', ds:{label:'金融債殖利率%', data:[], borderColor:css('--fin'), backgroundColor:css('--fin'), pointRadius:2.5, borderWidth:1.8, spanGaps:true, yAxisID:'y'}},
     {k:'rp', ds:{label:'利差 bp（右軸）', data:[], borderColor:css('--muted'), backgroundColor:css('--muted'), borderDash:[4,3], pointRadius:pr, borderWidth:1.5, spanGaps:true, yAxisID:'y2'}}];
+  // trades of the clicked period (month or day), filtered like the chart: type (follows the selected yields), tenor, seniority
+  if(SEL3P!=null && !G.some(g=>g.key===SEL3P)) SEL3P = null;
+  let types3 = ['公司債','金融債'];
+  const drawPeriod = () => {
+    const box = $('p3b'), i = G.findIndex(g=>g.key===SEL3P);
+    if(i<0){ box.style.display = 'none'; return; }
+    const tl = (SEL3T==='all' ? '全部年期' : (SEL3T===15 ? '15年以上' : SEL3T+'年')) + '、' + (SEL3S==='sub' ? '次順位' : '主順位') + '、' + types3.join('＋');
+    const rr = grpRR[i].filter(r=>types3.includes(r.type) && (SEL3S==='sub' ? !!r.sub : !r.sub) && (SEL3T==='all' || corpBucket(r.dy)===SEL3T));
+    box.style.display = '';
+    $('p3bTitle').textContent = `${SEL3P}　成交明細（${tl}）`;
+    const y = wavg(rr,'yAvg'), sp = wavg(rr,'rp');
+    $('p3bSum').textContent = rr.length ? `共 ${rr.length} 筆、${new Set(rr.map(r=>r.code)).size} 檔，成交面額 ${fY(sum(rr))} 億元；面額加權平均殖利率 ${fN(y)}%、平均利差 ${sp==null?'–':fN(sp,2)+' bp'}（即圖上該點）。點欄位名稱可排序。` : '這個期間沒有符合條件的成交。';
+    table($('tb3b'), [{k:'d',t:'成交日期',l:1},{k:'type',t:'種類',l:1},{k:'mkt',t:'市場',l:1,f:mktName},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},
+      {k:'dy',t:'剩餘年限',f:v=>fN(v,2)},{k:'face',t:'成交面額(億)',f:fY},{k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'rp',t:'利差(bp)',f:v=>v==null?'–':fN(v,2)},
+      {k:'pAvg',t:'平均百元價',f:v=>fN(v)},...RATING_COLS,{k:'count',t:'筆數',f:fI}], rr, {sort:'d', sortDir:-1, rowClass:subRow});
+  };
   const drawYS = () => {
     const ys = calcYS(SEL3T), tl = (SEL3T==='all' ? '' : (SEL3T===15 ? '15年以上' : SEL3T+'年')+' ') + (SEL3S==='sub' ? '次順位' : '主順位');
     SERIES3B[0].ds.data = ys.map(x=>x.c); SERIES3B[0].ds.label = tl+'公司債殖利率%';
@@ -1277,8 +1352,12 @@ function renderT3(){
     rpDs.label = tl + (rpKey==='rpC' ? '公司債利差' : rpKey==='rpF' ? '金融債利差' : '公司債＋金融債利差') + ' bp（右軸）';
     rpDs.pointRadius = rpKey==='rpF' || SEL3T!=='all' ? 2.5 : pr;
     const useY = shown.some(s=>s.k!=='rp'), useY2 = shown.some(s=>s.k==='rp');
+    types3 = rpKey==='rpC' ? ['公司債'] : rpKey==='rpF' ? ['金融債'] : ['公司債','金融債'];
     chart('c3b', {type:'line', data:{labels:G.map(g=>g.key), datasets:shown.map(s=>s.ds)},
-      options:{scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},
+      options:{onClick:(e, els, ch)=>{ const hit = ch.getElementsAtEventForMode(e, 'index', {intersect:false}, true); if(!hit.length) return;
+          const k = G[hit[0].index].key; SEL3P = SEL3P===k ? null : k; drawPeriod(); if(SEL3P) $('p3b').scrollIntoView({behavior:'smooth', block:'nearest'}); },
+        onHover:(e, els, ch)=>{ ch.canvas.style.cursor = 'pointer'; },
+        scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},
         y:{display:useY, position:'left',grace:'8%',ticks:{color:css('--muted')},grid:{color:css('--line')}},
         y2:{display:useY2, position:'right',grace:'8%',ticks:{color:css('--muted')},grid:useY ? {display:false} : {color:css('--line')}}}}});
     document.querySelectorAll('#seg3b button').forEach(b=>{
@@ -1289,6 +1368,7 @@ function renderT3(){
         drawYS();
       };
     });
+    drawPeriod();
     document.querySelectorAll('#seg3t button').forEach(b=>{
       const v = b.dataset.v==='all' ? 'all' : +b.dataset.v;
       b.classList.toggle('on', v===SEL3T);
@@ -1321,6 +1401,7 @@ let SEL1 = null;   // bond picked in the 總覽 top-10 table (same drop-down det
 let SEL2 = null;
 let SEL3S = 'senior';      // 公司債/金融債 殖利率與利差圖的順位：'senior' 主順位（預設）或 'sub' 次順位
 let SEL3T = 'all';        // 公司債/金融債 殖利率與利差圖的年期（剩餘年期分組；'all' = 全部年期）
+let SEL3P = null;         // 公司債/金融債 殖利率與利差圖上點選的期間（月份或日期；null = 未選）
 // 公司債/金融債的剩餘年期分組：1、2、3、5、7、10、15（15 = 15 年以上）
 const corpBucket = dy => dy==null ? null : dy<=1.5 ? 1 : dy<=2.5 ? 2 : dy<=4 ? 3 : dy<=6 ? 5 : dy<=8.5 ? 7 : dy<=12.5 ? 10 : 15;
 const SEL3B = new Set();   // 公司債/金融債 殖利率與利差圖的項目選取（空 = 全部）
@@ -1625,9 +1706,9 @@ $('q7').addEventListener('keydown', e=>{ if(e.key==='Enter') renderT7(); });
 ['f5Mkt','f5Type','f5Sub'].forEach(id=>$(id).onchange=renderT5);
 $('f5Q').oninput = renderT5;
 $('b5').onclick = async ()=>{
-  const head = ['日期','市場','種類','指標/非指標','對應年期','代號','名稱','次順位','擔保','ESG類別','存續期間','剩餘年限','最高殖利率','最低殖利率','平均殖利率','殖利率漲跌(bp)','平均百元價','利差(bp)','成交金額(元)','成交面額(元)','筆數'];
+  const head = ['日期','市場','種類','指標/非指標','對應年期','代號','名稱','次順位','擔保','ESG類別','存續期間','剩餘年限','最高殖利率','最低殖利率','平均殖利率','殖利率漲跌(bp)','平均百元價','利差(bp)','櫃買差異點(bp)','成交金額(元)','成交面額(元)','筆數'];
   const v = x => x==null ? '' : x;
-  const lines = [head.join(',')].concat(T5ROWS.map(r=>[r.d,MKT[r.mkt],r.type,r.type==='公債'?(r.hot?'指標券':'非指標券'):'',v(r.tenor),r.code,'"'+String(r.name).replace(/"/g,'""')+'"',subText(r),secText(r),esgText(r.code),v(r.dur),v(r.dy),v(r.yHigh),v(r.yLow),v(r.yAvg),v(toBp(r.yChg)),v(r.pAvg),v(r.rp),v(r.value),v(r.face),v(r.count)].join(',')));
+  const lines = [head.join(',')].concat(T5ROWS.map(r=>[r.d,MKT[r.mkt],r.type,r.type==='公債'?(r.hot?'指標券':'非指標券'):'',v(r.tenor),r.code,'"'+String(r.name).replace(/"/g,'""')+'"',subText(r),secText(r),esgText(r.code),v(r.dur),v(r.dy),v(r.yHigh),v(r.yLow),v(r.yAvg),v(toBp(r.yChg)),v(r.pAvg),v(r.rp),v(r.rpT),v(r.value),v(r.face),v(r.count)].join(',')));
   const text = '﻿'+lines.join('\r\n');
   const rd = rangeDays();
   const filename = rd.length > 1 ? `臺幣債券成交明細_${rd[0].d}_${rd[rd.length-1].d}.csv` : `臺幣債券成交明細_${selDate.value}.csv`;
@@ -2041,7 +2122,7 @@ function renderT10(){
   const per = `${from} 起（近 ${SEL10.years} 年）`;
   noteSet($('q10note'), G ? '公債開標結果（含增額），金額單位：億元，利率單位：%。' : '非公債發行紀錄（含增額），利率為票面利率，金額單位：億元。', G
     ? '公債：中央銀行每期中央政府建設公債開標結果新聞稿（含增額發行），依標售日排列；發行日以櫃買中心實際上櫃發行日為準（遇休市順延時與新聞稿不同）。金額單位：億元，利率單位：%。選擇年期，查看該年期公債過去的得標狀況；圖上的柱狀為發行金額（左軸），點為得標利率（右軸）。'
-    : `非公債：輸入發行公司，列出該公司在期間內發行的公司債／金融債（含增額），依發行日排列；資料來自櫃買中心上櫃債券發行月報表${ISS && (ISS.issMonth||ISS.outMonth) ? `（涵蓋至 ${(ISS.issMonth||ISS.outMonth).replace('-','年')}月）` : ''}，之後新發行的債券與月報表未列的票面利率，以櫃買中心債券發行資料（開放資料）補入。利率為票面利率；金額單位：億元。`);
+    : `非公債：輸入發行公司，列出該公司在期間內發行的公司債／金融債（含增額），依發行日排列；資料來自櫃買中心上櫃債券發行月報表${ISS && (ISS.issMonth||ISS.outMonth) ? `（涵蓋至 ${(ISS.issMonth||ISS.outMonth).replace('-','年')}月）` : ''}，之後新發行的債券與月報表未列的票面利率，以櫃買中心債券發行資料（開放資料）補入。利率為票面利率；金額單位：億元。初級利差（bp）＝票面利率 − 發行日往前兩個月那天所在一週（週一至週五）的公債殖利率：1、2、3、5、10、20、30 年各取一點，為該週該年期所有央債成交的面額加權平均殖利率（該週無成交則用櫃買中心公債理論殖利率的週平均），再依發行年期線性內插；增額發行、浮動利率與零息債券不計算。`);
   const hideExt = () => { $('q10ext').style.display = 'none'; ['c10b'].forEach(id=>{ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }); };
   const clear = msg => { $('q10info').innerHTML = msg; $('q10ten').innerHTML = ''; $('tb10').innerHTML = ''; $('cb10').style.display = 'none'; if(charts.c10){ charts.c10.destroy(); delete charts.c10; } hideExt(); };
 
@@ -2056,7 +2137,7 @@ function renderT10(){
     rows = ISS.issued.concat(ISS.recent||[]).filter(r=>r[1]!=='G' && set.has(r[3]) && r[5] >= from).map(r=>{
       const reopen = /增額/.test(r[2]);
       return {code:r[0], type:TYPE_NAME[r[1]], name:r[2], d:r[5], tenor:r[6], amt:r[7]==null ? null : r[7]/100, cpn:r[4], mat:r[8]||'', reopen,
-              sub:SUB.has(r[0]), subUnknown:false};
+              sub:SUB.has(r[0]), subUnknown:false, ps: reopen ? null : primarySpread(r[4], r[5], r[6])};
     });
   }
   const who = G ? '公債' : [].concat(SEL10.issuer).map(i=>ISS.issuers[i][0]).filter((v,k,a)=>a.indexOf(v)===k).join('、');
@@ -2197,7 +2278,7 @@ function renderT10(){
        {k:'amt',t:'發行金額(億)',f:f2},{k:'cpn',t:'票面利率%',f:v=>fN(v)},...lastCols,{k:'wa',t:'加權平均得標利率%',f:v=>fN(v)},{k:'hi',t:'最高得標利率%',f:v=>fN(v)},{k:'lo',t:'最低得標利率%',f:v=>fN(v)},
        {k:'bid',t:'投標總額(億)',f:f2},{k:'cov',t:'投標倍數',f:v=>fN(v,2)},...IND10.map(o=>({k:o.k,t:o.t+'得標%',f:v=>v==null?'–':fN(v,2)}))]
     : [{k:'d',t:'發行日',l:1},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'tenor',t:'年期',f:tenorLabel},{k:'reopen',t:'新發/增額',l:1,f:(v,r)=>kindTag(r),sv:r=>r.reopen?1:0},
-       {k:'amt',t:'發行金額(億)',f:f2},{k:'cpn',t:'票面利率%',f:v=>fN(v)},...lastCols,{k:'mat',t:'到期日',l:1},...RATING_COLS,{k:'type',t:'種類',l:1}];
+       {k:'amt',t:'發行金額(億)',f:f2},{k:'cpn',t:'票面利率%',f:v=>fN(v)},{k:'ps',t:'初級利差(bp)',f:v=>v==null?'–':fN(v,2)},...lastCols,{k:'mat',t:'到期日',l:1},...RATING_COLS,{k:'type',t:'種類',l:1}];
   table($('tb10'), cols, R, {sort: G ? 'ad' : 'd', rowClass:subRow});
 }
 function query10(){
