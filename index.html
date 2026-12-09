@@ -128,6 +128,14 @@ body.pdf-mode .tip{border:0}
 .kpi .d span{font-weight:600}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+/* IRS valuation curve: change bars in the table cells; curve chart and table side by side */
+.dbar{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.dbar-t{position:relative;display:inline-block;width:72px;height:10px;background:var(--line);border-radius:2px}
+.dbar-t::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted)}
+.dbar-t i{position:absolute;top:0;bottom:0;border-radius:2px}
+
+.irsgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media (max-width:900px){.irsgrid{grid-template-columns:1fr}}
 .grid2 > *{min-width:0}
 #tb9selIss,#tb9selMat{margin-bottom:12px}
 .tw{overflow-x:auto}
@@ -151,6 +159,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 .tag.sub{background:var(--sub-bg);color:var(--sub);border:1px solid var(--sub-line);margin-left:6px}
 .tag.sec{background:var(--sec-bg);color:var(--sec);border:1px solid var(--sec-line);margin-left:6px}
 .tag.esg{background:var(--esg-bg);color:var(--esg);border:1px solid var(--esg-line);margin-left:6px}
+.tag.new{background:var(--hot-bg);color:var(--hot);margin-left:6px}
 /* bond basic-info card */
 .binfo{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
 .binfo div{padding:8px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);min-width:0}
@@ -405,6 +414,35 @@ body.pdf-mode .chartbox{height:280px}
         <div class="chartbox"><canvas id="c2b"></canvas></div>
       </div>
     </div>
+    <div class="card">
+      <h2>新台幣 IRS 評價曲線</h2>
+      <p class="note" data-short="期交所評價曲線（EOD）；變動單位 bp，紅漲綠跌。">取自期交所店頭集中結算「評價曲線」（新臺幣利率交換，固定對 TAIBOR 3 個月，EOD），2022-07-25 起。變動＝資料日期的利率 − 比較日的利率（bp）：1日＝前一個有曲線的交易日；1週＝7 天前（非交易日則往前找最近一日）；1月＝上個月同一天（同上）。紅色為上漲、綠色為下跌。</p>
+
+      <p class="note" id="noteIrsDay"></p>
+      <div id="irsDayWrap" class="irsgrid">
+        <div id="irsCurveBox" class="chartbox"><canvas id="c2ic"></canvas></div>
+        <div class="tw" id="tbIrsDay"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>IRS 利率走勢</h2>
+      <p class="note" data-short="期交所評價曲線（EOD），年期可複選。">期交所評價曲線（EOD）每日數值，2022-07-25 起；年期可複選。切換「IRS－公債利差」時顯示評價曲線利率減同年期公債殖利率（bp）。</p>
+      <div class="seg" id="seg2iv"><button class="on" data-v="r">IRS 利率（%）</button><button data-v="s">IRS－公債利差（bp）</button></div>
+      <div class="seg" id="seg2it"><button class="on" data-v="all">全部</button><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button data-v="5">5年</button><button data-v="7">7年</button><button data-v="10">10年</button></div>
+      <p class="note" id="note2i"></p>
+      <div class="chartbox"><canvas id="c2i"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>IRS 期限利差（bp）</h2>
+      <p class="note" data-short="期交所評價曲線：2年/10年＝10年−2年，2年/5年＝5年−2年；低於 0 代表倒掛。">以期交所評價曲線（EOD）計算：2年/10年利差＝10 年 IRS − 2 年 IRS，2年/5年利差＝5 年 IRS − 2 年 IRS，單位 bp；低於 0 代表曲線倒掛（短天期利率高於長天期）。區間較長時改為月平均。</p>
+      <div class="seg" id="seg2is"><button class="on" data-v="s210">2年/10年</button><button class="on" data-v="s25">2年/5年</button></div>
+      <div class="chartbox"><canvas id="c2is"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>IRS 成交名目本金（依年期）</h2>
+      <p class="note" data-short="櫃買中心交易資訊儲存庫，單位：億元；未滿 3 筆的年期不揭示。">櫃買中心交易資訊儲存庫 IRS 交易行情日報表的新台幣成交名目本金，依契約年期堆疊，單位：億元；當日成交未滿 3 筆的年期不揭示，因此合計會小於市場實際成交。</p>
+      <div class="chartbox"><canvas id="c2iv"></canvas></div>
+    </div>
   </section>
 
   <!-- 3 公司債/金融債 -->
@@ -420,6 +458,7 @@ body.pdf-mode .chartbox{height:280px}
       <h2>成交面額走勢</h2>
       <div class="row">
         <label class="c">市場 <select id="g3Mkt"><option value="all">合計</option><option value="E">等殖</option><option value="O">處所</option></select></label>
+        <div class="seg" id="seg3an"><button class="on" data-v="all">全部</button><button data-v="old">排除新發行</button></div>
       </div>
       <div class="chartbox"><canvas id="c3a"></canvas></div>
     </div>
@@ -440,6 +479,7 @@ body.pdf-mode .chartbox{height:280px}
     <div class="card">
       <h2>區間內成交最活躍 20 檔</h2>
       <p class="note" data-short="點選任一檔可展開成交明細。">點選任一檔，會在該列下方直接展開這檔在區間內的成交明細（藍色底區塊；等殖、處所以不同顏色標示），再點一次即可收合。</p>
+      <div class="seg" id="seg3n"><button class="on" data-v="all">全部</button><button data-v="old">排除新發行</button></div>
       <div class="tw" id="tbCorpTop"></div>
     </div>
   </section>
@@ -924,6 +964,7 @@ function primarySpread(cpn, idate, tenor){
 // rp = spread vs government bonds as defined above (bp; corporate / financial bonds, both markets);
 // rpT = TPEx's own "與公債殖利率之差異點" (OTC market only; kept for the CSV export)
 const CACHE = {};
+const GPTS = {};   // date -> government reference points {xs, ys} (set by recs; used for the corporate spread and IRS − 公債)
 function recs(day){
   if(CACHE[day.d]) return CACHE[day.d];
   const bench = {}; (day.b||[]).forEach(b=>{ if(b[1]) bench[b[1]] = b[0]; });
@@ -942,6 +983,7 @@ function recs(day){
     }
   });
   const pts = govRefPts(out.filter(r=>r.type==='公債'), [day.d]);
+  GPTS[day.d] = pts;
   out.forEach(r=>{ if(r.type==='公司債' || r.type==='金融債') r.rp = spreadOf(pts, r.yAvg, r.dy); });
   return CACHE[day.d] = out;
 }
@@ -1288,6 +1330,103 @@ function renderT2(){
     });
   };
   drawTrend();
+  renderIrs(days);
+}
+
+// ---------- 新台幣 IRS (公債 tab) ----------
+// DATA.irsC  : {date: [EOD valuation rate % at IRS_CT]}  (TAIFEX, from 2022-07-25)
+// DATA.irsT  : [[date, term, notional (thousand TWD), trades, lowest, highest, average %]]  (TPEx trade repository; next-day; < 3 trades not shown)
+const IRS_CT = DATA.irsCT || [], IRS_C = DATA.irsC || {};
+const termYears = t => { const m = /^(\d+)([WMY])$/.exec(t||''); return !m ? null : m[2]==='Y' ? +m[1] : m[2]==='M' ? +m[1]/12 : +m[1]/52; };
+const IRS_X = IRS_CT.map(termYears);
+const IRS_T_BY = (()=>{ const m = {}; (DATA.irsT||[]).forEach(r=>{ (m[r[0]] = m[r[0]] || []).push(r); }); return m; })();
+const IRS_TENORS = [1,2,3,5,7,10];
+const irsAt = (d, x) => { const v = IRS_C[d]; if(!v) return null; const i = IRS_X.indexOf(x); if(i>=0) return v[i]; const xs = [], ys = []; IRS_X.forEach((t,k)=>{ if(v[k]!=null){ xs.push(t); ys.push(v[k]); } }); return xs.length && x>=xs[0] && x<=xs[xs.length-1] ? lin(xs, ys, x) : null; };
+// government yield at tenor x on day d: the same reference points as the corporate spread
+const govAt = (d, x) => { const day = BY_DATE[d]; if(day){ recs(day); const p = GPTS[d]; if(p) return lin(p.xs, p.ys, x); } return curveAt(d, x); };
+const irsSpread = (d, x) => { const a = irsAt(d, x), g = govAt(d, x); return a!=null && g!=null ? Math.round((a - g)*10000)/100 : null; };
+const IRS_PAL = () => ({1:css('--c-mkt-o'), 2:css('--q-g'), 3:css('--esg-c1'), 5:css('--fin'), 7:css('--yc-mo'), 10:css('--corp'), 15:css('--esg-c4')});
+const SEL2IT = new Set();               // IRS 利率走勢：年期（空 = 全部）
+let SEL2IV = 'r';                       // 'r' IRS 利率、's' IRS − 公債
+const SEL2IS = new Set(['s210','s25']); // 期限利差：至少一項
+
+const IRS_D = Object.keys(IRS_C).sort();
+function renderIrs(days){
+  const d0 = curDay().d;
+  // --- 1. valuation curve on the selected day, with 1-day / 1-week / 1-month changes (bp) ---
+  const onOrBefore = t => { let lo = 0, hi = IRS_D.length - 1, k = -1; while(lo<=hi){ const m = (lo+hi)>>1; if(IRS_D[m] <= t){ k = m; lo = m+1; } else hi = m-1; } return k<0 ? null : IRS_D[k]; };
+  const cur = onOrBefore(d0) === d0 ? d0 : null;
+  const i0 = cur ? IRS_D.indexOf(cur) : -1;
+  const dW = new Date(d0 + 'T00:00:00Z'); dW.setUTCDate(dW.getUTCDate() - 7);
+  const ref = {d1: i0 > 0 ? IRS_D[i0-1] : null, w1: cur ? onOrBefore(dW.toISOString().slice(0,10)) : null, m1: cur ? onOrBefore(addMonthsIso(d0, -1)) : null};
+  const ROWS_T = [1,2,3,4,5,7,10];
+  const rows = cur ? ROWS_T.map(x=>{ const c = irsAt(cur, x); const ch = d => { if(!d) return null; const p = irsAt(d, x); return c!=null && p!=null ? Math.round((c - p)*1000)/10 : null; };
+    return {ten:x, c, d1:ch(ref.d1), w1:ch(ref.w1), m1:ch(ref.m1)}; }) : [];
+  const md = d => d ? d.slice(5).replace('-','/') : '–';
+  $('noteIrsDay').textContent = cur ? `${d0}｜比較基準：1日 ${md(ref.d1)}、1週 ${md(ref.w1)}、1月 ${md(ref.m1)}` : `${d0}｜期交所當日評價曲線尚未公布（或該日無資料）。`;
+  // curve chart (today / 1 day / 1 week / 1 month ago) beside the table; change cells carry a bar centred on 0 (same scale per column)
+  const maxAbs = k => Math.max(0.5, ...rows.map(r=>Math.abs(r[k]||0)));
+  const MX = {d1:maxAbs('d1'), w1:maxAbs('w1'), m1:maxAbs('m1')};
+  const sgn = v => v==null ? '–' : (v>0 ? '+' : v<0 ? '−' : '') + Math.abs(v).toFixed(1);
+  const clr = v => v>0 ? 'var(--up)' : v<0 ? 'var(--down)' : 'var(--muted)';
+  const chgCell = k => (v)=>{
+    if(v==null) return '–';
+    const num = `<span style="color:${clr(v)};font-weight:600">${sgn(v)}</span>`;
+    const w = Math.min(50, Math.abs(v)/MX[k]*50);
+    return `<span class="dbar">${num}<span class="dbar-t"><i style="${v>=0 ? 'left:50%' : 'right:50%'};width:${w}%;background:${clr(v)}"></i></span></span>`; };
+  table($('tbIrsDay'), [{k:'ten',t:'年期',f:v=>v+' 年'},{k:'c',t:'評價曲線%',f:v=>fN(v)},{k:'d1',t:'1日變動(bp)',f:chgCell('d1')},{k:'w1',t:'1週變動(bp)',f:chgCell('w1')},{k:'m1',t:'1月變動(bp)',f:chgCell('m1')}], rows, {sort:'ten', sortDir:1});
+  {   // drawn even without a curve on this day (empty), so an older chart does not stay on screen
+    const CX = [0.25,0.5,1,2,3,4,5,7,10];
+    const line = (d, label, color, dash, w) => ({label:`${label}（${md(d)}）`, data:d ? CX.map(x=>({x, y:irsAt(d, x)})) : [], borderColor:color, backgroundColor:color, borderDash:dash, borderWidth:w, pointRadius:w>2 ? 3 : 0, tension:0.25});
+    chart('c2ic', {type:'line', data:{datasets:[line(cur,'今日',css('--accent'),[],2.6), line(ref.d1,'1日前',css('--corp'),[2,3],1.5), line(ref.w1,'1週前',css('--fin'),[6,4],1.5), line(ref.m1,'1月前',css('--esg-c4'),[10,4],1.5)]},
+      options:{parsing:false, scales:{x:{type:'linear',min:0,max:10,title:{display:true,text:'年期（年）',color:css('--muted')},ticks:{color:css('--muted'),stepSize:1},grid:{display:false}},
+        y:{title:{display:true,text:'%',color:css('--muted')},ticks:{color:css('--muted'),callback:v=>fN(v,2)},grid:{color:css('--line')}}},
+        plugins:{tooltip:{mode:'index',intersect:false,callbacks:{title:c=>{ const x = c[0].parsed.x; return x<1 ? Math.round(x*12)+' 個月' : x+' 年'; }, label:c=>c.dataset.label+'：'+fN(c.parsed.y)+'%'}}}}});
+  }
+
+
+  // --- 2. rate / spread trend (daily) ---
+  const cd = days.filter(d=>IRS_C[d.d]);
+  const pal = IRS_PAL();
+  const drawRate = () => {
+    const tens = IRS_TENORS.filter(t=>!SEL2IT.size || SEL2IT.has(t));
+    const ds = tens.map(t=>({label:t+'年 '+(SEL2IV==='r' ? 'IRS' : 'IRS－公債'), data:cd.map(d=>SEL2IV==='r' ? irsAt(d.d, t) : irsSpread(d.d, t)), borderColor:pal[t], backgroundColor:pal[t], pointRadius:cd.length<=5 ? 3 : 0, borderWidth:1.6, spanGaps:true}));
+    chart('c2i', {type:'line', data:{labels:cd.map(d=>d.d), datasets:ds},
+      options:{scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:24},grid:{display:false}},
+        y:{title:{display:true,text:SEL2IV==='r' ? '%' : 'bp',color:css('--muted')},ticks:{color:css('--muted'),callback:v=>SEL2IV==='r' ? fN(v,2) : v},grid:{color:c=>c.tick && c.tick.value===0 && SEL2IV==='s' ? css('--muted') : css('--line')}}},
+        plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+'：'+(c.parsed.y==null ? '–' : SEL2IV==='r' ? fN(c.parsed.y)+'%' : c.parsed.y.toFixed(1)+' bp')}}}}});
+    $('note2i').textContent = cd.length ? '' : '所選區間沒有期交所評價曲線資料（2022-07-25 起提供）。';
+    document.querySelectorAll('#seg2iv button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===SEL2IV); b.onclick = ()=>{ SEL2IV = b.dataset.v; drawRate(); }; });
+    document.querySelectorAll('#seg2it button').forEach(b=>{
+      b.classList.toggle('on', b.dataset.v==='all' ? !SEL2IT.size : SEL2IT.has(+b.dataset.v));
+      b.onclick = ()=>{ if(b.dataset.v==='all') SEL2IT.clear(); else { const v = +b.dataset.v; SEL2IT.has(v) ? SEL2IT.delete(v) : SEL2IT.add(v); if(SEL2IT.size===IRS_TENORS.length) SEL2IT.clear(); } drawRate(); };
+    });
+  };
+  drawRate();
+
+  // --- 3. term spreads 2s10s / 1s5s (monthly average on long ranges) ---
+  const GI = groupKeys(cd);
+  const avgOf = (g, f) => { const v = g.days.map(d=>f(d.d)).filter(x=>x!=null); return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100 : null; };
+  const SPR = [{k:'s210',t:'2年/10年（10年−2年）',f:d=>{ const a = irsAt(d,10), b = irsAt(d,2); return a!=null && b!=null ? (a-b)*100 : null; },c:css('--corp')},
+               {k:'s25',t:'2年/5年（5年−2年）',f:d=>{ const a = irsAt(d,5), b = irsAt(d,2); return a!=null && b!=null ? (a-b)*100 : null; },c:css('--q-g')}];
+  const drawSpr = () => {
+    chart('c2is', {type:'line', data:{labels:GI.map(g=>g.key), datasets:SPR.filter(s=>SEL2IS.has(s.k)).map(s=>({label:s.t, data:GI.map(g=>avgOf(g, s.f)), borderColor:s.c, backgroundColor:s.c, pointRadius:GI.length>60 ? 0 : 2, borderWidth:1.8, spanGaps:true}))},
+      options:{scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:24},grid:{display:false}},
+        y:{title:{display:true,text:'bp',color:css('--muted')},ticks:{color:css('--muted')},grid:{color:c=>c.tick && c.tick.value===0 ? css('--muted') : css('--line'), lineWidth:c=>c.tick && c.tick.value===0 ? 1.5 : 1}}},
+        plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+'：'+(c.parsed.y==null ? '–' : c.parsed.y.toFixed(1)+' bp')}}}}});
+    document.querySelectorAll('#seg2is button').forEach(b=>{ b.classList.toggle('on', SEL2IS.has(b.dataset.v));
+      b.onclick = ()=>{ const v = b.dataset.v; if(SEL2IS.has(v)){ if(SEL2IS.size>1) SEL2IS.delete(v); } else SEL2IS.add(v); drawSpr(); }; });
+  };
+  drawSpr();
+
+  // --- 4. disclosed notional by term (TPEx trade repository) ---
+  const G = groupKeys(days);
+  const TV = [['1Y','1年'],['2Y','2年'],['3Y','3年'],['4Y','4年'],['5Y','5年'],['7Y','7年'],['10Y','10年'],['oth','其他年期']];
+  const tvColor = {'1Y':pal[1],'2Y':pal[2],'3Y':pal[3],'4Y':css('--muted'),'5Y':pal[5],'7Y':pal[7],'10Y':pal[10],'oth':pal[15]};
+  const known = new Set(TV.map(x=>x[0]));
+  chart('c2iv', {type:'bar', plugins:[stackTotals], data:{labels:G.map(g=>g.key), datasets:TV.map(([k,t])=>({label:t, stack:'s', backgroundColor:tvColor[k],
+      data:G.map(g=>g.days.reduce((a,d)=>a + (IRS_T_BY[d.d]||[]).filter(r=>k==='oth' ? !known.has(r[1]) : r[1]===k).reduce((s,r)=>s + r[2]*1000, 0), 0)/YI)}))},
+    options:{layout:{padding:{top:20}}, plugins:{stackTotals:{digits:'auto'}}, scales:{x:{stacked:true,ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},y:{stacked:true,grace:'8%',title:{display:true,text:'億元',color:css('--muted')},ticks:{color:css('--muted')},grid:{color:css('--line')}}}}});
 }
 
 // ================= TAB 3 =================
@@ -1310,7 +1449,17 @@ function renderT3(){
     ...RATING_COLS,{k:'count',t:'筆數',f:fI}], R, {sort:'face', rowClass:subRow});
 
   const days = rangeDays(), G = groupKeys(days), mSel = $('g3Mkt').value;
-  const filt = r => r.type!=='公債' && (mSel==='all' || r.mkt===mSel);
+  // 新發行: the bond's first issue date (ISSUE_DATA, earliest tranche) falls inside the history range
+  const IDATE = issueDates(), rFrom = days.length ? days[0].d : '', rTo = days.length ? days[days.length-1].d : '';
+  const isNew3 = code => { const i = IDATE[code]; return !!(i && i >= rFrom && i <= rTo); };
+  // 成交面額走勢: optionally leave out bonds first issued inside the range
+  const newIn3 = new Set(); days.forEach(d=>recs(d).forEach(r=>{ if(r.type!=='公債' && isNew3(r.code)) newIn3.add(r.code); }));
+  document.querySelectorAll('#seg3an button').forEach(b=>{
+    if(b.dataset.v==='old') b.textContent = `排除新發行（區間內 ${newIn3.size} 檔）`;
+    b.classList.toggle('on', b.dataset.v===SEL3AN);
+    b.onclick = ()=>{ SEL3AN = b.dataset.v; renderT3(); };
+  });
+  const filt = r => r.type!=='公債' && (mSel==='all' || r.mkt===mSel) && !(SEL3AN==='old' && newIn3.has(r.code));
   chart('c3a', {type:'bar', plugins:[stackTotals], data:{labels:G.map(g=>g.key), datasets:[
     {label:'公司債', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&r.type==='公司債')),0)/YI), backgroundColor:css('--corp'), stack:'s'},
     {label:'金融債', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&r.type==='金融債')),0)/YI), backgroundColor:css('--fin'), stack:'s'}]},
@@ -1393,16 +1542,38 @@ function renderT3(){
   // remaining years = as of the bond's latest trade in the period
   const lastDy = ys => { let d = '', v = null; ys.forEach(r=>{ if(r.dy!=null && r.d >= d){ d = r.d; v = r.dy; } }); return v; };
   const top = Object.values(by).map(x=>({code:x.code,name:x.name,type:x.type,face:x.face,n:x.days.size,y:wavg(x.ys,'yAvg'),dy:lastDy(x.ys),sub:SUB.has(x.code),subUnknown:!SUB_CHECKED.has(x.code)}));
-  const topCols = [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'face',t:'面額(億)',f:fY},{k:'dy',t:'剩餘年期',f:v=>v==null?'–':fN(v,2)+' 年'},{k:'y',t:'加權殖利率%',f:v=>fN(v)},...RATING_COLS,{k:'type',t:'種類',l:1},{k:'n',t:'成交天數',f:fI}];
-  const drawTop = () => table($('tbCorpTop'), topCols, top,
-    {sort:'face', limit:20, rowClass:r=>[subRow(r), r.code===SEL3?'sel':''].join(' ').trim(),
-     onClick:r=>{ SEL3 = SEL3===r.code ? null : r.code; drawTop(); },
-     after:(el)=>openRec3(el, days, topCols.length)});
+  top.forEach(x=>{ x.isNew = isNew3(x.code); x.idate = IDATE[x.code] || null; });
+  const topName = (v,r) => nameCell(v,r) + (r.isNew ? `<span class="tag new" title="${esc('發行日 ' + r.idate + '，在目前歷史區間內')}">新發行</span>` : '');
+  const topCols = [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:topName},{k:'face',t:'面額(億)',f:fY},{k:'dy',t:'剩餘年期',f:v=>v==null?'–':fN(v,2)+' 年'},{k:'y',t:'加權殖利率%',f:v=>fN(v)},...RATING_COLS,{k:'type',t:'種類',l:1},{k:'n',t:'成交天數',f:fI}];
+  // 排除新發行: drop bonds first issued inside the range, then take the 20 largest of the rest
+  const nNew = top.filter(x=>x.isNew).length;
+  const drawTop = () => {
+    const list = SEL3N==='old' ? top.filter(x=>!x.isNew) : top;
+    if(SEL3 && SEL3N==='old' && !list.some(x=>x.code===SEL3)) SEL3 = null;
+    document.querySelectorAll('#seg3n button').forEach(b=>{
+      if(b.dataset.v==='old') b.textContent = `排除新發行（區間內 ${nNew} 檔）`;
+      b.classList.toggle('on', b.dataset.v===SEL3N);
+      b.onclick = ()=>{ SEL3N = b.dataset.v; drawTop(); };
+    });
+    table($('tbCorpTop'), topCols, list,
+      {sort:'face', limit:20, rowClass:r=>[subRow(r), r.code===SEL3?'sel':''].join(' ').trim(),
+       onClick:r=>{ SEL3 = SEL3===r.code ? null : r.code; drawTop(); },
+       after:(el)=>openRec3(el, days, topCols.length)});
+  };
   drawTop();
 }
 
 // trade records of the bond picked in the top-20 table: opened right under its row (follows the history range; newest first)
 let SEL3 = null;
+let SEL3N = 'all';   // top-20 table: 'all' or 'old' (exclude bonds first issued inside the range)
+let SEL3AN = 'all';  // 成交面額走勢 chart: same choice, kept apart from the table
+// bond code -> first issue date (earliest tranche) from ISSUE_DATA, incl. bonds issued after the last monthly report
+let IDATE_CACHE = null;
+function issueDates(){
+  if(IDATE_CACHE) return IDATE_CACHE;
+  const m = {}; if(ISS) (ISS.issued||[]).concat(ISS.out||[], ISS.recent||[]).forEach(r=>{ if(r[5] && (!m[r[0]] || r[5] < m[r[0]])) m[r[0]] = r[5]; });
+  return IDATE_CACHE = m;
+}
 let SEL1 = null;   // bond picked in the 總覽 top-10 table (same drop-down detail)
 // government-bond trades of the tenor picked in the per-tenor summary: opened right under its row (newest first)
 let SEL2 = null;
@@ -1485,7 +1656,7 @@ $('q4').addEventListener('keydown', e=>{ if(e.key==='Enter') renderT4(); });
 const ISSUER4 = (()=>{
   const I = window.ISSUE_DATA, map = {};
   if(!I || !I.issuers) return {map, list:[]};
-  (I.issued||[]).concat(I.out||[]).forEach(r=>{ if(r[3]!=null) map[r[0]] = r[3]; });
+  (I.issued||[]).concat(I.out||[], I.recent||[]).forEach(r=>{ if(r[3]!=null) map[r[0]] = r[3]; });
   const pre = {};
   Object.entries(map).forEach(([c,i])=>{ const p = c.slice(0,4); (pre[p] = pre[p] || new Set()).add(i); });
   const guessed = new Set();
@@ -1494,7 +1665,7 @@ const ISSUER4 = (()=>{
   return {map, guessed, list:[...traded].map(i=>({i, name:I.issuers[i][0], id:I.issuers[i][1]||'', stock:I.issuers[i][2]||''})).sort((a,b)=>a.name.localeCompare(b.name,'zh-TW'))};
 })();
 // issue tenor (years) of each bond, from issue.js; used to group an issuer's bonds for the spread chart
-const TERM4 = (()=>{ const I = window.ISSUE_DATA, m = {}; if(I) (I.issued||[]).concat(I.out||[]).forEach(r=>{ if(r[6]!=null && m[r[0]]==null) m[r[0]] = r[6]; }); return m; })();
+const TERM4 = (()=>{ const I = window.ISSUE_DATA, m = {}; if(I) (I.issued||[]).concat(I.out||[], I.recent||[]).forEach(r=>{ if(r[6]!=null && m[r[0]]==null) m[r[0]] = r[6]; }); return m; })();
 let SEL4T = {issuer:null, set:new Set()};   // 發行公司成交查詢：利差走勢圖的年期選取
 let SEL4S = 'senior';                       // 發行公司成交查詢：'senior' 主順位（預設）或 'sub' 次順位；圖表與表格都跟著篩選
 $('dl4i').innerHTML = ISSUER4.list.map(x=>`<option value="${esc(x.name)}">${esc([x.stock, x.id].filter(Boolean).join('　'))}</option>`).join('');
