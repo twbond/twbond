@@ -31,7 +31,7 @@
   --sec:#4d5795; --sec-bg:#eceef7; --sec-line:#bfc4e0;
   --esg:#3d7a3a; --esg-bg:#e7f1e4; --esg-line:#afd0a8;
   --q-g:#007f62; --q-f:#535eb8; --q-c:#ba7f14;
-  --c-mkt-e:#196c5e; --c-mkt-o:#88beb1; --esg-c1:#428731; --esg-c4:#984780; --tm1:#8fbcb1; --tm2:#72a89b; --tm3:#549486; --tm4:#338171; --tm5:#006e5e; --tm6:#005a4a; --tm7:#004638; --tm8:#003326; --tm-oth:#c0bdb7; --tm-none:#88867f;
+  --c-mkt-e:#196c5e; --c-mkt-o:#88beb1; --esg-c1:#428731; --esg-c4:#984780; --c-iss:#c2532b; --tm1:#8fbcb1; --tm2:#72a89b; --tm3:#549486; --tm4:#338171; --tm5:#006e5e; --tm6:#005a4a; --tm7:#004638; --tm8:#003326; --tm-oth:#c0bdb7; --tm-none:#88867f;
   --rec-bg:#e4ede9; --mkt-e-bg:#f1f6f3; --mkt-o-bg:#f6f3e9; --mkt-o-tag:#ece4cc;
 }
 @media (prefers-color-scheme: dark){
@@ -45,7 +45,7 @@
     --corp:#c0851f; --fin:#7684da; --up:#ff7a6b; --down:#6fcf8e; --sub:#e2b75a; --sub-bg:rgba(226,183,90,.10);
     --th-bg:#1e2724; --zebra:#1b2321;
     --hot-bg:#1d2e2a; --cold-bg:#232b28; --sub-line:#6e5a2c;
-    --sec:#a4acdf; --sec-bg:rgba(164,172,223,.12); --sec-line:#424a7a; --q-g:#1f9b82; --q-f:#7684da; --q-c:#c0851f; --c-mkt-e:#79baab; --c-mkt-o:#2f7063; --esg-c1:#60a750; --esg-c4:#bf6aa5; --tm1:#005f4e; --tm2:#007262; --tm3:#338676; --tm4:#539a8b; --tm5:#70aea0; --tm6:#8cc3b6; --tm7:#a8d8cc; --tm8:#c5ede3; --tm-oth:#6b6963; --tm-none:#9a978f;
+    --sec:#a4acdf; --sec-bg:rgba(164,172,223,.12); --sec-line:#424a7a; --q-g:#1f9b82; --c-iss:#e8875a; --q-f:#7684da; --q-c:#c0851f; --c-mkt-e:#79baab; --c-mkt-o:#2f7063; --esg-c1:#60a750; --esg-c4:#bf6aa5; --tm1:#005f4e; --tm2:#007262; --tm3:#338676; --tm4:#539a8b; --tm5:#70aea0; --tm6:#8cc3b6; --tm7:#a8d8cc; --tm8:#c5ede3; --tm-oth:#6b6963; --tm-none:#9a978f;
     --esg:#8fd08a; --esg-bg:rgba(143,208,138,.12); --esg-line:#355f32;
     --rec-bg:#1a2926; --mkt-e-bg:#192421; --mkt-o-bg:#1f2420; --mkt-o-tag:#2e2a1d;
   }
@@ -60,7 +60,7 @@
   --corp:#c0851f; --fin:#7684da; --up:#ff7a6b; --down:#6fcf8e; --sub:#e2b75a; --sub-bg:rgba(226,183,90,.10);
   --th-bg:#1e2724; --zebra:#1b2321;
   --hot-bg:#1d2e2a; --cold-bg:#232b28; --sub-line:#6e5a2c;
-  --sec:#a4acdf; --sec-bg:rgba(164,172,223,.12); --sec-line:#424a7a; --q-g:#1f9b82; --q-f:#7684da; --q-c:#c0851f; --c-mkt-e:#79baab; --c-mkt-o:#2f7063; --esg-c1:#60a750; --esg-c4:#bf6aa5; --tm1:#005f4e; --tm2:#007262; --tm3:#338676; --tm4:#539a8b; --tm5:#70aea0; --tm6:#8cc3b6; --tm7:#a8d8cc; --tm8:#c5ede3; --tm-oth:#6b6963; --tm-none:#9a978f;
+  --sec:#a4acdf; --sec-bg:rgba(164,172,223,.12); --sec-line:#424a7a; --q-g:#1f9b82; --c-iss:#e8875a; --q-f:#7684da; --q-c:#c0851f; --c-mkt-e:#79baab; --c-mkt-o:#2f7063; --esg-c1:#60a750; --esg-c4:#bf6aa5; --tm1:#005f4e; --tm2:#007262; --tm3:#338676; --tm4:#539a8b; --tm5:#70aea0; --tm6:#8cc3b6; --tm7:#a8d8cc; --tm8:#c5ede3; --tm-oth:#6b6963; --tm-none:#9a978f;
   --esg:#8fd08a; --esg-bg:rgba(143,208,138,.12); --esg-line:#355f32;
   --rec-bg:#1a2926; --mkt-e-bg:#192421; --mkt-o-bg:#1f2420; --mkt-o-tag:#2e2a1d;
 }
@@ -220,6 +220,13 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 .cal .ev b{font-weight:600}
 .cal .ev .x{display:block;color:var(--muted);font-size:11.5px}
 .cal .ev .x.r{color:var(--ink);font-weight:600}
+.cal .ev.bi{cursor:pointer}
+.cal .ev.bi:hover,.cal .ev.bi.on{outline:2px solid var(--k);outline-offset:-1px}
+#cal12d .issbox{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c-iss);border-radius:6px}
+#cal12d .issbox h3{margin:0 0 6px;font-size:16px}
+#cal12d dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0 0;font-size:13px}
+#cal12d dt{color:var(--muted)}
+#cal12d dd{margin:0}
 .kchip{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--k);margin-right:5px;vertical-align:-1px}
 #q12kind button .kchip{margin-right:6px}
 @media (max-width:700px){.cal .d{min-height:72px;padding:3px}.cal .ev{font-size:11px;padding:1px 3px}.cal .ev .x{font-size:10.5px}}
@@ -383,7 +390,7 @@ body.pdf-mode .chartbox{height:280px}
     </div>
     <div class="card">
       <h2>當日公債成交明細</h2>
-      <p class="note" data-short="先列等殖＋處所合計，再分列等殖與處所。點欄位名稱可改變排序。">先列等殖＋處所合計（同一檔債券合併為一列，殖利率與百元價依成交面額加權平均），再分別列出等殖與處所；依年期由短到長排列，同一年期內指標券在前，再依成交面額由大到小。點欄位名稱可改變排序。</p>
+      <p class="note" data-short="先列等殖＋處所合計，再分列等殖與處所。點欄位名稱可改變排序。">先列等殖＋處所合計（同一檔債券合併為一列，殖利率依成交面額加權平均；殖利率成交區間為當日最低至最高成交殖利率），再分別列出等殖與處所；依年期由短到長排列，同一年期內指標券在前，再依成交面額由大到小。點欄位名稱可改變排序。</p>
       <h3 class="sub-h" id="govListA">等殖＋處所</h3>
       <div class="tw scroll" id="tbGovListA"></div>
       <h3 class="sub-h" id="govListE">等殖</h3>
@@ -701,6 +708,7 @@ body.pdf-mode .chartbox{height:280px}
         <b id="q12title" style="font-size:17px;min-width:110px"></b>
         <div class="seg" id="q12kind" style="margin:0"></div>      </div>
       <div id="cal12"></div>
+      <div id="cal12d"></div>
     </div>
     <div class="card">
       <h2>未來 30 天</h2>
@@ -854,6 +862,13 @@ const fChg = (v,d=4) => v==null ? '–' : `<span class="${v>0?'up':v<0?'down':''
 // yield change: TPEx files give it in percentage points; shown in basis points (1bp = 0.01%)
 const toBp = v => v==null || isNaN(v) ? null : Math.round(v*100*100)/100;
 const fBp = v => fChg(toBp(v), 2);
+// yield trading range: lowest to highest traded yield (one record, or a group of records)
+const yRange = rows => { let lo = null, hi = null;
+  rows.forEach(r=>{ if(r.yLow>0 && (lo==null || r.yLow<lo)) lo = r.yLow; if(r.yHigh>0 && (hi==null || r.yHigh>hi)) hi = r.yHigh; });
+  return lo==null && hi==null ? null : [lo==null?hi:lo, hi==null?lo:hi]; };
+const yRangeOf = r => r.yR !== undefined ? r.yR : yRange([r]);
+const fRange = v => !v ? '–' : v[0]===v[1] ? fN(v[0]) : `${fN(v[0])}–${fN(v[1])}`;
+const Y_RANGE_COL = {k:'yR',t:'殖利率成交區間%',c:1,f:(v,r)=>fRange(yRangeOf(r)),sv:r=>{ const v = yRangeOf(r); return v ? v[0] : null; }};
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function wavg(rows, key, wkey='face'){ let s=0,w=0; rows.forEach(r=>{ if(r[key]!=null && r[wkey]){ s+=r[key]*r[wkey]; w+=r[wkey]; } }); return w? s/w : null; }
 const sum = (rows,key='face') => rows.reduce((a,r)=>a+(r[key]||0),0);
@@ -1162,15 +1177,15 @@ function renderT1(){
     let chg = b[4];
     if(!single){ const p0 = benchOf(prevDay,t); chg = (p0 && p0[2]!=null && b[2]!=null) ? (b[2]-p0[2])*100 : null; }
     return {t:t+'年期', code:codes.join(' → ')||'–', name:[...new Set(codes.map(c=>NAMES[c]||''))].join(' → '), fE:sum(ge), fO:sum(go), cO:sum(go,'count'), f:sum(g),
-      days:new Set(g.map(r=>r.d)).size, y:b[2], chg, p:b[3], last:b[6]||'', traded:g.length>0};
+      days:new Set(g.map(r=>r.d)).size, yR:yRange(g), y:b[2], chg, last:b[6]||'', traded:g.length>0};
   });
-  brows.push({_sum:true,t:'合計',code:'',name:'',fE:sum(brows,'fE'),fO:sum(brows,'fO'),cO:sum(brows,'cO'),f:sum(brows,'f'),days:null,y:null,chg:null,p:null,last:''});
+  brows.push({_sum:true,t:'合計',code:'',name:'',fE:sum(brows,'fE'),fO:sum(brows,'fO'),cO:sum(brows,'cO'),f:sum(brows,'f'),days:null,yR:null,y:null,chg:null,last:''});
   const noTrade = single ? '當日無成交' : '區間無成交';
   const bcols = [
     {k:'t',t:'年期',l:1},{k:'code',t:'指標公債',l:1},{k:'name',t:'名稱',l:1},
     {k:'fE',t:'等殖 面額',f:fY},{k:'fO',t:'處所 面額',f:fY},{k:'cO',t:'處所 筆數',f:fI},{k:'f',t:'合計面額',f:fY}];
   if(!single) bcols.push({k:'days',t:'有成交天數',f:v=>v==null?'':fI(v)});
-  bcols.push({k:'y',t:single?'平均殖利率%':`殖利率%（${day.d.slice(5)}）`,f:v=>fN(v)},{k:'chg',t:single?'漲跌(bp)':'區間漲跌(bp)',f:v=>fChg(v,2)},{k:'p',t:'平均百元價',f:v=>fN(v)},
+  bcols.push(Y_RANGE_COL,{k:'y',t:single?'平均殖利率%':`殖利率%（${day.d.slice(5)}）`,f:v=>fN(v)},{k:'chg',t:single?'漲跌(bp)':'區間漲跌(bp)',f:v=>fChg(v,2)},
     {k:'last',t:'最近成交日',l:1,f:(v,r)=>r._sum?'':esc(v)+(r.traded?'':` <span class="tag unk" style="margin-left:4px">${noTrade}</span>`)});
   table($('tbBench1'), bcols, brows, {noSort:true});
 
@@ -1239,16 +1254,16 @@ function renderT2(){
   const govCols = [
     {k:'tenor',t:'年期',f:v=>v+'年',sv:r=>r.tenor*1e15 + (r.hot?0:1e14) - (r.face||0)},{k:'hot',t:'指標/非指標',l:1,f:(v,r)=>tag(r),sv:r=>r.hot?1:0},
     {k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1},{k:'dy',t:'剩餘年限',f:v=>fN(v,2)},
-    {k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'yChg',t:'殖利率漲跌(bp)',f:fBp},{k:'pAvg',t:'平均百元價',f:v=>fN(v)},
+    Y_RANGE_COL,{k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'yChg',t:'殖利率漲跌(bp)',f:fBp},
     {k:'face',t:'成交面額(億)',f:fY}];
   const RE = R.filter(r=>r.mkt==='E'), RO = R.filter(r=>r.mkt==='O');
   // 等殖＋處所: one row per bond; yield and price are face-weighted across both markets
   const byA = {};
   R.forEach(r=>{ const x = byA[r.code] || (byA[r.code] = {code:r.code, name:r.name, tenor:r.tenor, hot:r.hot, dy:r.dy, rows:[], fE:0, fO:0, count:null}); x.rows.push(r); if(r.mkt==='E') x.fE += r.face||0; else { x.fO += r.face||0; if(r.count!=null) x.count = (x.count||0) + r.count; } });
-  const RA = Object.values(byA).map(x=>({...x, face:x.fE+x.fO, yAvg:wavg(x.rows,'yAvg'), pAvg:wavg(x.rows,'pAvg')}));
+  const RA = Object.values(byA).map(x=>({...x, face:x.fE+x.fO, yAvg:wavg(x.rows,'yAvg'), yR:yRange(x.rows)}));
   $('govListA').textContent = `等殖＋處所（${RA.length} 檔，${fY(sum(RA))} 億元）`;
   table($('tbGovListA'), [govCols[0], govCols[1], govCols[2], govCols[3], govCols[4],
-    {k:'yAvg',t:'加權平均殖利率%',f:v=>fN(v)},{k:'pAvg',t:'加權平均百元價',f:v=>fN(v)},
+    Y_RANGE_COL,{k:'yAvg',t:'加權平均殖利率%',f:v=>fN(v)},
     {k:'fE',t:'等殖面額(億)',f:v=>v?fY(v):'–'},{k:'fO',t:'處所面額(億)',f:v=>v?fY(v):'–'},{k:'face',t:'合計面額(億)',f:fY},{k:'count',t:'處所筆數',f:fI}], RA, {sort:'tenor', sortDir:1});
   $('govListE').textContent = `等殖（${RE.length} 筆，${fY(sum(RE))} 億元）`;
   $('govListO').textContent = `處所（${RO.length} 筆，${fY(sum(RO))} 億元）`;
@@ -1445,7 +1460,7 @@ function renderT3(){
     + kpi('加權平均利差', rp==null?'–':rp.toFixed(1), 'bp');
   table($('tbCorpDay'), [
     {k:'type',t:'種類',l:1},{k:'mkt',t:'市場',l:1,f:mktName},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'face',t:'成交面額(億)',f:fY},{k:'dy',t:'剩餘年限',f:v=>fN(v,2)},
-    {k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'yChg',t:'殖利率漲跌(bp)',f:fBp},{k:'rp',t:'利差(bp)',f:v=>fN(v,2)},{k:'pAvg',t:'平均百元價',f:v=>fN(v)},
+    Y_RANGE_COL,{k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'yChg',t:'殖利率漲跌(bp)',f:fBp},{k:'rp',t:'利差(bp)',f:v=>fN(v,2)},
     ...RATING_COLS,{k:'count',t:'筆數',f:fI}], R, {sort:'face', rowClass:subRow});
 
   const days = rangeDays(), G = groupKeys(days), mSel = $('g3Mkt').value;
@@ -1490,8 +1505,8 @@ function renderT3(){
     const y = wavg(rr,'yAvg'), sp = wavg(rr,'rp');
     $('p3bSum').textContent = rr.length ? `共 ${rr.length} 筆、${new Set(rr.map(r=>r.code)).size} 檔，成交面額 ${fY(sum(rr))} 億元；面額加權平均殖利率 ${fN(y)}%、平均利差 ${sp==null?'–':fN(sp,2)+' bp'}（即圖上該點）。點欄位名稱可排序。` : '這個期間沒有符合條件的成交。';
     table($('tb3b'), [{k:'d',t:'成交日期',l:1},{k:'type',t:'種類',l:1},{k:'mkt',t:'市場',l:1,f:mktName},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},
-      {k:'dy',t:'剩餘年限',f:v=>fN(v,2)},{k:'face',t:'成交面額(億)',f:fY},{k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'rp',t:'利差(bp)',f:v=>v==null?'–':fN(v,2)},
-      {k:'pAvg',t:'平均百元價',f:v=>fN(v)},...RATING_COLS,{k:'count',t:'筆數',f:fI}], rr, {sort:'d', sortDir:-1, rowClass:subRow});
+      {k:'dy',t:'剩餘年限',f:v=>fN(v,2)},{k:'face',t:'成交面額(億)',f:fY},Y_RANGE_COL,{k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'rp',t:'利差(bp)',f:v=>v==null?'–':fN(v,2)},
+      ...RATING_COLS,{k:'count',t:'筆數',f:fI}], rr, {sort:'d', sortDir:-1, rowClass:subRow});
   };
   const drawYS = () => {
     const ys = calcYS(SEL3T), tl = (SEL3T==='all' ? '' : (SEL3T===15 ? '15年以上' : SEL3T+'年')+' ') + (SEL3S==='sub' ? '次順位' : '主順位');
@@ -2633,8 +2648,26 @@ document.querySelectorAll('#q11st button').forEach(b=>b.onclick=()=>{ SEL11.st =
 // events: past government bond auctions (DATA.auction: issue, winning rate, bid-to-cover), planned auctions (DATA.aplan, from the
 // Ministry of Finance quarterly schedule), and DATA.cal = [date, kind, title, detail]: E economic data (stat.gov.tw release calendar),
 // F FOMC decision on the Taiwan date, C CBC board meeting, M entries added by hand (data\calendar-manual.tsv)
-const CAL_KIND = {A:{t:'公債標售',c:'--q-g'}, C:{t:'央行理監事會',c:'--corp'}, F:{t:'FOMC',c:'--fin'}, E:{t:'經濟數據',c:'--esg-c4'}, M:{t:'其他',c:'--muted'}};
-const SEL12 = {y:null, m:null, k:new Set(['A','C','F','E'])};
+const CAL_KIND = {A:{t:'公債標售',c:'--q-g'}, B:{t:'公司債／金融債發行',c:'--c-iss'}, C:{t:'央行理監事會',c:'--corp'}, F:{t:'FOMC',c:'--fin'}, E:{t:'經濟數據',c:'--esg-c4'}, M:{t:'其他',c:'--muted'}};
+const SEL12 = {y:null, m:null, k:new Set(['A','B','C','F','E']), b:null};
+// corporate / financial bond issues (ISSUE_DATA.cal, TPEx open data; one event per issuer and issue date):
+//   [code, type C/F, issuer code, issuer short name, series, tranche, issue date, maturity, amount (100m), coupon, tenor years, tenor months,
+//    guarantee code, guarantee text, bond rating agency, rating, issuer rating agency, rating, guarantor rating agency, rating,
+//    underwriter, trustee, repayment code, repayment text, short name]
+const ISS_CAL = (ISS && ISS.cal || []).map(r=>({code:r[0]||'', t:r[1], cid:r[2]||'', iss:r[3]||'', ser:r[4]||'', tr:r[5]||'', d:r[6], mat:r[7]||'', amt:r[8], cpn:r[9],
+  ty:r[10], tm:r[11], g:r[12]||'', gd:r[13]||'', rb:[r[14],r[15]], ri:[r[16],r[17]], rg:[r[18],r[19]], uw:r[20]||'', tru:r[21]||'', rp:r[22]||'', rpd:r[23]||'', sn:r[24]||''}));
+// MOPS supplement announcements with the issue terms: [company id, announce date, short name, amount (100m), shelf, subject, tenor, coupon,
+//   use of proceeds, offering method, trustee, underwriter, guarantor, bond name]
+const ISS_TERMS = (ISS && ISS.terms || []).map(r=>({cid:r[0], ad:r[1], abbr:r[2], amt:r[3], shelf:r[4], subj:r[5]||'', ten:r[6]||'', cpn:r[7]||'', use:r[8]||'', how:r[9]||'', tru:r[10]||'', uw:r[11]||'', guar:r[12]||'', name:r[13]||''}));
+const GUAR12 = {'1':'銀行保證', '2':'無擔保', '4':'有擔保（擔保品）', '5':'次順位', '6':'銀行聯合保證'};
+const uwName = s => String(s||'').replace(/&?#(\d+);/g, (m,n)=>String.fromCharCode(+n)).replace(/^[0-9A-Z]{3}T/, '');
+const tenorTxt = x => x.ty >= 99 ? '永續' : (x.ty ? x.ty+'年' : '') + (x.tm ? x.tm+'個月' : '') || '–';
+const amtTxt = v => (Math.round(v*100)/100).toString();
+// the MOPS terms announcement of one issue: same company, same total amount, announced within 90 days before the issue date
+function issTerms(g){
+  const lo = new Date(g.d+'T00:00:00'); lo.setDate(lo.getDate()-90); const from = lo.toISOString().slice(0,10);
+  return ISS_TERMS.filter(t=>t.cid===g.cid && t.ad<=g.d && t.ad>=from && t.amt!=null && Math.abs(t.amt-g.amt)<0.005).sort((a,b)=>a.ad<b.ad?1:-1)[0] || null;
+}
 const aucShort = c => { const m = /^A(\d\d)(\d)(\d\d)$/.exec(c); return m ? `${100 + +m[1]}${m[2]==='1'?'甲':'乙'}${+m[3]}` : c; };
 let CAL_EV = null;
 function calEvents(){
@@ -2649,20 +2682,56 @@ function calEvents(){
   // economic data: once released, c[4] holds the result (e.g. 年增 +2.33%), shown instead of the release time
   (DATA.cal||[]).forEach(c=>{ const k = CAL_KIND[c[1]] ? c[1] : 'M', res = c[4] || '';
     ev.push({d:c[0], k, t:c[2]||'', res, x:res || ((k==='E'||k==='M') ? (c[3]||'') : ''),
-      tip:[c[2], k==='E' ? (res ? '公布結果：'+res+'（'+(c[3]||'')+' 公布）' : (c[3]||'')+' 公布') : c[3]].filter(Boolean).join('\n')}); });
-  const ord = {C:0, F:1, A:2, E:3, M:4};
-  ev.sort((a,b)=>a.d<b.d ? -1 : a.d>b.d ? 1 : ord[a.k]-ord[b.k]);
+      tip:[c[2], k==='E' ? (res ? '公布結果：'+res+'（'+(c[3]||'')+' 公布）' : (c[3]||'')+' 公布') : k==='C' && res ? '決議：'+res+'\n'+(c[3]||'') : c[3]].filter(Boolean).join('\n')}); });
+  // bond issues: one event per issuer and issue date (tranches added up); no bond code yet = not issued yet (dashed, like planned auctions)
+  const grp = {};
+  ISS_CAL.forEach(r=>{ const key = r.d+'|'+r.t+'|'+(r.cid||r.iss); const g = grp[key] || (grp[key] = {key, d:r.d, t:r.t, cid:r.cid, iss:r.iss, amt:0, rows:[]}); g.amt += r.amt||0; g.rows.push(r); });
+  Object.values(grp).forEach(g=>{
+    g.rows.sort((a,b)=>a.mat<b.mat ? -1 : a.mat>b.mat ? 1 : 0);   // shorter tenor first
+    const one = g.rows.length===1 ? g.rows[0] : null, sub = g.rows.some(r=>r.g==='5'), plan = g.rows.some(r=>!r.code);
+    const x = (g.t==='F' ? '金融債' : '公司債') + (sub ? '・次順位' : '') + (one ? `｜${tenorTxt(one)} ${fN(one.cpn,2)}%` : `｜${g.rows.length} 券`);
+    ev.push({d:g.d, k:'B', plan, bkey:g.key, g, t:`${g.iss} ${amtTxt(g.amt)}億`, x,
+      tip:`${g.iss} ${g.t==='F'?'金融債':'公司債'}${plan?'（預定發行）':''}，合計 ${amtTxt(g.amt)} 億元\n` + g.rows.map(r=>`${r.code||'代號未定'} ${r.tr?r.tr+'券 ':''}${tenorTxt(r)} ${fN(r.cpn,2)}% ${amtTxt(r.amt)}億`).join('；') + '\n點一下看發行資訊'});
+  });
+  const ord = {C:0, F:1, A:2, B:3, E:4, M:5};
+  ev.sort((a,b)=>a.d<b.d ? -1 : a.d>b.d ? 1 : (ord[a.k]-ord[b.k]) || ((b.g ? b.g.amt : 0) - (a.g ? a.g.amt : 0)));
   return CAL_EV = ev;
+}
+// issue details of the clicked bond issue event (TPEx open data per tranche, plus the matching MOPS terms announcement)
+function renderIssue12(e){
+  const box = $('cal12d');
+  if(!e){ box.innerHTML = ''; return; }
+  const g = e.g, typ = g.t==='F' ? '金融債' : '公司債', t = issTerms(g);
+  const rt = r => r && r[1] ? `${esc(r[1])}<span class="dim">（${esc(r[0]||'')}）</span>` : '–';
+  const dd = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+  box.innerHTML = `<div class="issbox"><h3>${esc(g.iss)}　${typ}發行資訊</h3>`
+    + `<p class="note">發行日 <b>${esc(g.d)}</b>（週${WEEK[new Date(g.d+'T00:00:00').getDay()]}），${g.rows.length} 券，合計 <b>${amtTxt(g.amt)}</b> 億元`
+    + (e.plan ? '｜<span class="tag unk">尚未發行，債券代號未定</span>' : '') + '｜再點一次行事曆上的該事件即可收合</p>'
+    + `<div class="tw scroll" id="tb12d"></div>`
+    + (t ? `<h3 class="sub-h" style="margin-top:12px">公開資訊觀測站 發行條件公告（${esc(t.ad)}）</h3><dl>`
+        + dd('主旨', t.subj) + dd('債券名稱', t.name) + dd('發行總額', amtTxt(t.amt)+' 億元') + dd('總括申報', t.shelf==='Y'?'是':t.shelf==='N'?'否':'')
+        + dd('發行期間', t.ten) + dd('發行利率', t.cpn) + dd('募得價款用途', t.use) + dd('承銷方式', t.how) + dd('承銷機構', t.uw)
+        + dd('公司債受託人', t.tru) + dd('發行保證人', t.guar) + '</dl>'
+      : `<p class="note" style="margin-top:10px">公開資訊觀測站：沒有找到對應的發行條件公告（未上市櫃的發行公司〔如台電〕不在觀測站公告；金融債、由母公司代為公告，或公告金額與實際發行金額不同時，也會對不上）。</p>`)
+    + `<p class="note">資料來源：櫃買中心「債券發行資料」開放資料（每券一列）${t ? '；公開資訊觀測站重大訊息（公司代號 '+esc(t.cid)+'，'+esc(t.ad)+' 發布），原文可在 <a href="https://mops.twse.com.tw/mops/#/web/t05st01" target="_blank" rel="noopener">歷史重大訊息查詢</a> 依公司代號與日期查閱' : ''}。</p></div>`;
+  table($('tb12d'), [
+    {k:'code',t:'債券代號',l:1,f:v=>v ? esc(v) : '<span class="dim">未定</span>'},{k:'sn',t:'簡稱',l:1,f:v=>esc(v||'–')},
+    {k:'ser',t:'期別',l:1,f:(v,r)=>esc(v + (r.tr ? ' '+r.tr+'券' : ''))},{k:'mat',t:'到期日',l:1},{k:'ty',t:'年期',f:(v,r)=>tenorTxt(r)},
+    {k:'cpn',t:'票面利率%',f:v=>fN(v,4)},{k:'amt',t:'發行金額(億)',f:v=>amtTxt(v)},
+    {k:'g',t:'擔保／順位',l:1,f:(v,r)=>esc(GUAR12[v]||'–') + (r.gd ? `<div class="dim" style="font-size:12px;max-width:260px;white-space:normal">${esc(r.gd)}</div>` : '')},
+    {k:'rb',t:'債券評等',l:1,f:rt},{k:'ri',t:'發行人評等',l:1,f:rt},{k:'rg',t:'保證人評等',l:1,f:rt},
+    {k:'uw',t:'承銷商',l:1,f:v=>esc(uwName(v)||'–')},{k:'tru',t:'受託人',l:1,f:v=>esc(v && v!=='無' ? v : '–')},
+    {k:'rp',t:'還本方式',l:1,f:(v,r)=>v==='1' ? '到期一次還本' : esc(r.rpd || '其他')}], g.rows, {noSort:true});
 }
 function renderT12(){
   const now = new Date(), tdy = todayIso;
   if(SEL12.y==null){ SEL12.y = now.getFullYear(); SEL12.m = now.getMonth(); }
   const ev = calEvents().filter(e=>e.k==='M' || SEL12.k.has(e.k));
   const futurePlan = (DATA.aplan||[]).some(p=>p[3] > tdy);
-  noteSet($('q12note'), '公債標售（含預定）、央行理監事會、美國 FOMC（台灣日期）與台灣重要經濟數據公布日。', '公債標售：已標售者取自中央銀行開標結果新聞稿（期別、年期、加權平均得標利率、投標倍數）；預定者取自財政部國庫署每季「中央公債發行明細表」（虛線框），國庫署約於 3/23、6/23、9/23、12/23 公告下一季明細，日期如有變動以最新公告為準'
-    + (futurePlan ? '' : '（目前尚未公告下一季明細，因此還沒有未來的標售日期）') + '。央行理監事會：中央銀行每年公布的理監事聯席會議預定日期與會後記者會新聞稿。FOMC：聯準會公布的會議日程，標示在台灣日期（美東時間第二天下午 2 點公布決策，約為台灣隔天凌晨 2–3 點）。經濟數據：中華民國統計資訊網「預告發布時間表」，含 GDP（概估、初步／修正）、CPI、PPI、失業率、外銷訂單與景氣對策信號，括號內為資料期間。滑鼠移到事件上可看完整說明。');
+  noteSet($('q12note'), '公債標售（含預定）、公司債／金融債發行、央行理監事會、美國 FOMC（台灣日期）與台灣重要經濟數據公布日。點公司債／金融債發行事件可看發行資訊。', '公債標售：已標售者取自中央銀行開標結果新聞稿（期別、年期、加權平均得標利率、投標倍數）；預定者取自財政部國庫署每季「中央公債發行明細表」（虛線框），國庫署約於 3/23、6/23、9/23、12/23 公告下一季明細，日期如有變動以最新公告為準'
+    + (futurePlan ? '' : '（目前尚未公告下一季明細，因此還沒有未來的標售日期）') + '。公司債／金融債發行：櫃買中心「債券發行資料」開放資料（近 3 年已發行者，以及約一週內即將發行、尚未取得債券代號者〔虛線框〕），同一發行公司同一天的各券合併為一項，顯示合計發行金額；不含私募與可轉換公司債。點事件後於下方列出各券條件，並附上公開資訊觀測站對應的「發行條件」重大訊息（同公司、同金額、發行日前 90 天內公告者）。央行理監事會：中央銀行每年公布的理監事聯席會議預定日期與會後記者會新聞稿；會議後標示決議結果（取自「中央銀行理監事聯席會議決議新聞稿」：利率升降〔1 碼＝0.25 個百分點〕與重貼現率，以及存款準備率、選擇性信用管制的調整）。FOMC：聯準會公布的會議日程，標示在台灣日期（美東時間第二天下午 2 點公布決策，約為台灣隔天凌晨 2–3 點）。經濟數據：中華民國統計資訊網「預告發布時間表」，含 GDP（概估、初步／修正）、CPI、PPI、失業率、外銷訂單與景氣對策信號，括號內為資料期間。滑鼠移到事件上可看完整說明。');
   // kind buttons (multi-select, at least one)
-  $('q12kind').innerHTML = ['A','C','F','E'].map(k=>`<button data-v="${k}"><span class="kchip" style="--k:var(${CAL_KIND[k].c})"></span>${CAL_KIND[k].t}</button>`).join('');
+  $('q12kind').innerHTML = ['A','B','C','F','E'].map(k=>`<button data-v="${k}"><span class="kchip" style="--k:var(${CAL_KIND[k].c})"></span>${CAL_KIND[k].t}</button>`).join('');
   $('q12kind').querySelectorAll('button').forEach(b=>{ const k = b.dataset.v; b.classList.toggle('on', SEL12.k.has(k));
     b.onclick = ()=>{ if(SEL12.k.has(k)){ if(SEL12.k.size>1) SEL12.k.delete(k); } else SEL12.k.add(k); renderT12(); }; });
   $('q12nav').querySelectorAll('button').forEach(b=>b.onclick = ()=>{ const v = +b.dataset.v;
@@ -2674,13 +2743,16 @@ function renderT12(){
   const last = new Date(SEL12.y, SEL12.m + 1, 0), end = new Date(last); end.setDate(last.getDate() + (6 - last.getDay()));
   const byDay = {}; ev.forEach(e=>{ (byDay[e.d] = byDay[e.d] || []).push(e); });
   // month grid, Sunday first, whole weeks; every event as a chip with its detail line (result / winning rate / release time)
-  const chip = e => `<div class="ev${e.plan?' plan':''}" style="--k:var(${CAL_KIND[e.k].c})" title="${esc(e.tip||e.t)}"><b>${esc(e.t)}</b>${e.x ? `<span class="x${e.res?' r':''}">${esc(e.x)}</span>` : ''}</div>`;
+  const chip = e => `<div class="ev${e.plan?' plan':''}${e.bkey?' bi':''}${e.bkey && e.bkey===SEL12.b?' on':''}"${e.bkey?` data-b="${esc(e.bkey)}"`:''} style="--k:var(${CAL_KIND[e.k].c})" title="${esc(e.tip||e.t)}"><b>${esc(e.t)}</b>${e.x ? `<span class="x${e.res?' r':''}">${esc(e.x)}</span>` : ''}</div>`;
   let h = WEEK.split('').map(w=>`<div class="h">${w}</div>`).join('');
   for(const d = new Date(start); d <= end; d.setDate(d.getDate()+1)){
     const k = iso(d), cls = ['d', d.getMonth()!==SEL12.m ? 'out' : '', (d.getDay()===0||d.getDay()===6) ? 'we' : '', k===tdy ? 'today' : ''].filter(Boolean).join(' ');
     h += `<div class="${cls}"><div class="n">${d.getDate()}</div>${(byDay[k]||[]).map(chip).join('')}</div>`;
   }
   $('cal12').innerHTML = `<div class="cal">${h}</div>`;
+  // bond issue chips: click shows the issue details under the calendar (click again to close)
+  $('cal12').querySelectorAll('.ev.bi').forEach(el=>el.onclick = ()=>{ SEL12.b = SEL12.b===el.dataset.b ? null : el.dataset.b; renderT12(); if(SEL12.b) $('cal12d').scrollIntoView({behavior:'smooth', block:'nearest'}); });
+  renderIssue12(ev.find(e=>e.bkey && e.bkey===SEL12.b));
   // next 30 days (today included)
   const lim = new Date(now); lim.setDate(lim.getDate() + 30); const limIso = iso(lim);
   const up = ev.filter(e=>e.d >= tdy && e.d <= limIso);
