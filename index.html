@@ -227,6 +227,15 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 #cal12d dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0 0;font-size:13px}
 #cal12d dt{color:var(--muted)}
 #cal12d dd{margin:0}
+#cal12d .issbox.cbc{border-left-color:var(--corp)}
+#cal12d .cbcdoc{font-size:14px;line-height:1.75;max-width:60em}
+#cal12d .cbcdoc p{margin:0 0 8px}
+#cal12d .cbcdoc p.cbch{font-weight:700;margin-top:14px}
+#cal12d table.cbct{font-size:13px;margin:4px 0 10px;width:auto;min-width:0}
+#cal12d table.cbct td{padding:3px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:normal;min-width:0}
+#cal12d table.cbct td.num{text-align:right;white-space:nowrap}
+#cal12d table.cbct td.grp{font-weight:700;background:var(--bg2,transparent)}
+#cal12d table.cbct tr:first-child td{font-weight:700}
 .kchip{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--k);margin-right:5px;vertical-align:-1px}
 #q12kind button .kchip{margin-right:6px}
 @media (max-width:700px){.cal .d{min-height:72px;padding:3px}.cal .ev{font-size:11px;padding:1px 3px}.cal .ev .x{font-size:10.5px}}
@@ -2680,9 +2689,10 @@ function calEvents(){
     ev.push({d:ad, k:'A', plan:true, t:`${aucShort(code)} ${ten}年${re?' 增額':''}`, x:`預定標售${amt!=null ? ' '+f2(amt)+' 億元' : ''}`,
       tip:`${code} ${aucName(code)}（${ten}年期，${re?'增額':'新發'}）預定標售\n發行日 ${id}${amt!=null ? '，發行金額 '+f2(amt)+' 億元' : ''}（財政部國庫署發行明細表）`}); });
   // economic data: once released, c[4] holds the result (e.g. 年增 +2.33%), shown instead of the release time
-  (DATA.cal||[]).forEach(c=>{ const k = CAL_KIND[c[1]] ? c[1] : 'M', res = c[4] || '';
-    ev.push({d:c[0], k, t:c[2]||'', res, x:res || ((k==='E'||k==='M') ? (c[3]||'') : ''),
-      tip:[c[2], k==='E' ? (res ? '公布結果：'+res+'（'+(c[3]||'')+' 公布）' : (c[3]||'')+' 公布') : k==='C' && res ? '決議：'+res+'\n'+(c[3]||'') : c[3]].filter(Boolean).join('\n')}); });
+  // a held CBC meeting also carries the decision press release: c[5] its URL, c[6] its text (lines joined by backslash + n); click shows it
+  (DATA.cal||[]).forEach(c=>{ const k = CAL_KIND[c[1]] ? c[1] : 'M', res = c[4] || '', doc = k==='C' && c[6] ? c[6] : null;
+    ev.push({d:c[0], k, t:c[2]||'', res, x:res || ((k==='E'||k==='M') ? (c[3]||'') : ''), ...(doc ? {bkey:'C|'+c[0], url:c[5]||'', doc} : {}),
+      tip:[c[2], k==='E' ? (res ? '公布結果：'+res+'（'+(c[3]||'')+' 公布）' : (c[3]||'')+' 公布') : k==='C' && res ? '決議：'+res+'\n'+(c[3]||'') : c[3], doc ? '點一下看決議新聞稿' : ''].filter(Boolean).join('\n')}); });
   // bond issues: one event per issuer and issue date (tranches added up); no bond code yet = not issued yet (dashed, like planned auctions)
   const grp = {};
   ISS_CAL.forEach(r=>{ const key = r.d+'|'+r.t+'|'+(r.cid||r.iss); const g = grp[key] || (grp[key] = {key, d:r.d, t:r.t, cid:r.cid, iss:r.iss, amt:0, rows:[]}); g.amt += r.amt||0; g.rows.push(r); });
@@ -2701,6 +2711,7 @@ function calEvents(){
 function renderIssue12(e){
   const box = $('cal12d');
   if(!e){ box.innerHTML = ''; return; }
+  if(e.k==='C'){ renderCbc12(e); return; }
   const g = e.g, typ = g.t==='F' ? '金融債' : '公司債', t = issTerms(g);
   const rt = r => r && r[1] ? `${esc(r[1])}<span class="dim">（${esc(r[0]||'')}）</span>` : '–';
   const dd = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
@@ -2723,13 +2734,40 @@ function renderIssue12(e){
     {k:'uw',t:'承銷商',l:1,f:v=>esc(uwName(v)||'–')},{k:'tru',t:'受託人',l:1,f:v=>esc(v && v!=='無' ? v : '–')},
     {k:'rp',t:'還本方式',l:1,f:(v,r)=>v==='1' ? '到期一次還本' : esc(r.rpd || '其他')}], g.rows, {noSort:true});
 }
+// CBC board decision press release of the clicked meeting: headings (一、二、…) in bold, table rows (cells joined by ｜) as tables
+function renderCbc12(e){
+  const lines = String(e.doc||'').split('\\n');
+  let h = '', tbl = [];
+  // a row with more cells than usual starts with a merged group label (國內機構／國外機構): show it as its own row
+  const flush = () => { if(!tbl.length) return;
+    const rows = tbl.map(r=>r.split(' ｜ ')), cnt = {};
+    rows.forEach(r=>cnt[r.length]=(cnt[r.length]||0)+1);
+    const n = +Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+    h += '<div class="tw scroll"><table class="cbct"><tbody>' + rows.map(r=>{
+      let g = '';
+      if(r.length > n){ g = `<tr><td colspan="${n}" class="grp">${esc(r[0])}</td></tr>`; r = r.slice(1); }
+      return g + '<tr>' + r.map((c,i)=>`<td${i && /^[-\d.,*%（）()]+$/.test(c) ? ' class="num"' : ''}>${esc(c)}</td>`).join('') + '</tr>';
+    }).join('') + '</tbody></table></div>'; tbl = []; };
+  lines.forEach((l,i)=>{
+    if(l.includes(' ｜ ')){ tbl.push(l); return; }
+    flush();
+    if(i < 3) return;                                   // masthead: 中央銀行新聞稿 / 發布日 / 發布號 (shown in the header instead)
+    const head = (/^[一二三四五六七八九十]+、/.test(l) && l.length <= 40) || /^附(表|件)/.test(l) || l==='中央銀行理監事聯席會議決議';
+    h += head ? `<p class="cbch">${esc(l)}</p>` : `<p>${esc(l)}</p>`;
+  });
+  flush();
+  $('cal12d').innerHTML = `<div class="issbox cbc"><h3>中央銀行理監事聯席會議決議新聞稿（${esc(e.d)}）</h3>`
+    + `<p class="note">${e.res ? '決議：<b>'+esc(e.res)+'</b>｜' : ''}${esc(lines.slice(0,2).join('　'))}｜`
+    + `${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">中央銀行網站原文</a>｜` : ''}再點一次行事曆上的該事件即可收合</p>`
+    + `<div class="cbcdoc">${h}</div></div>`;
+}
 function renderT12(){
   const now = new Date(), tdy = todayIso;
   if(SEL12.y==null){ SEL12.y = now.getFullYear(); SEL12.m = now.getMonth(); }
   const ev = calEvents().filter(e=>e.k==='M' || SEL12.k.has(e.k));
   const futurePlan = (DATA.aplan||[]).some(p=>p[3] > tdy);
-  noteSet($('q12note'), '公債標售（含預定）、公司債／金融債發行、央行理監事會、美國 FOMC（台灣日期）與台灣重要經濟數據公布日。點公司債／金融債發行事件可看發行資訊。', '公債標售：已標售者取自中央銀行開標結果新聞稿（期別、年期、加權平均得標利率、投標倍數）；預定者取自財政部國庫署每季「中央公債發行明細表」（虛線框），國庫署約於 3/23、6/23、9/23、12/23 公告下一季明細，日期如有變動以最新公告為準'
-    + (futurePlan ? '' : '（目前尚未公告下一季明細，因此還沒有未來的標售日期）') + '。公司債／金融債發行：櫃買中心「債券發行資料」開放資料（近 3 年已發行者，以及約一週內即將發行、尚未取得債券代號者〔虛線框〕），同一發行公司同一天的各券合併為一項，顯示合計發行金額；不含私募與可轉換公司債。點事件後於下方列出各券條件，並附上公開資訊觀測站對應的「發行條件」重大訊息（同公司、同金額、發行日前 90 天內公告者）。央行理監事會：中央銀行每年公布的理監事聯席會議預定日期與會後記者會新聞稿；會議後標示決議結果（取自「中央銀行理監事聯席會議決議新聞稿」：利率升降〔1 碼＝0.25 個百分點〕與重貼現率，以及存款準備率、選擇性信用管制的調整）。FOMC：聯準會公布的會議日程，標示在台灣日期（美東時間第二天下午 2 點公布決策，約為台灣隔天凌晨 2–3 點）。經濟數據：中華民國統計資訊網「預告發布時間表」，含 GDP（概估、初步／修正）、CPI、PPI、失業率、外銷訂單與景氣對策信號，括號內為資料期間。滑鼠移到事件上可看完整說明。');
+  noteSet($('q12note'), '公債標售（含預定）、公司債／金融債發行、央行理監事會、美國 FOMC（台灣日期）與台灣重要經濟數據公布日。點公司債／金融債發行事件可看發行資訊，點央行理監事會事件可看決議新聞稿。', '公債標售：已標售者取自中央銀行開標結果新聞稿（期別、年期、加權平均得標利率、投標倍數）；預定者取自財政部國庫署每季「中央公債發行明細表」（虛線框），國庫署約於 3/23、6/23、9/23、12/23 公告下一季明細，日期如有變動以最新公告為準'
+    + (futurePlan ? '' : '（目前尚未公告下一季明細，因此還沒有未來的標售日期）') + '。公司債／金融債發行：櫃買中心「債券發行資料」開放資料（近 3 年已發行者，以及約一週內即將發行、尚未取得債券代號者〔虛線框〕），同一發行公司同一天的各券合併為一項，顯示合計發行金額；不含私募與可轉換公司債。點事件後於下方列出各券條件，並附上公開資訊觀測站對應的「發行條件」重大訊息（同公司、同金額、發行日前 90 天內公告者）。央行理監事會：中央銀行每年公布的理監事聯席會議預定日期與會後記者會新聞稿；會議後標示決議結果（取自「中央銀行理監事聯席會議決議新聞稿」：利率升降〔1 碼＝0.25 個百分點〕與重貼現率，以及存款準備率、選擇性信用管制的調整），點事件可在下方閱讀該次決議新聞稿全文（2024 年起），並附中央銀行網站原文連結。FOMC：聯準會公布的會議日程，標示在台灣日期（美東時間第二天下午 2 點公布決策，約為台灣隔天凌晨 2–3 點）。經濟數據：中華民國統計資訊網「預告發布時間表」，含 GDP（概估、初步／修正）、CPI、PPI、失業率、外銷訂單與景氣對策信號，括號內為資料期間。滑鼠移到事件上可看完整說明。');
   // kind buttons (multi-select, at least one)
   $('q12kind').innerHTML = ['A','B','C','F','E'].map(k=>`<button data-v="${k}"><span class="kchip" style="--k:var(${CAL_KIND[k].c})"></span>${CAL_KIND[k].t}</button>`).join('');
   $('q12kind').querySelectorAll('button').forEach(b=>{ const k = b.dataset.v; b.classList.toggle('on', SEL12.k.has(k));
