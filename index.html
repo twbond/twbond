@@ -614,13 +614,12 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
     </div>
     <div class="card">
       <h2>公司債信評殖利率曲線</h2>
-      <p class="note" data-short="櫃買中心公司債參考利率：18 家交易商報價，去掉最高、最低後平均；單位 %，利差單位 bp。">資料來源：櫃買中心「公司債參考利率」（債券 › 殖利率曲線 › 公司債參考利率，每個營業日公布）。由 18 家銀行、票券及證券商依信用評等 twAAA、twAA、twA、twBBB 報價，以一年付息一次、平價發行的虛擬債券為報價依據，各年期取去掉最高與最低報價後的平均值；櫃買中心公布 1、3、6 個月與 1 至 10 年各年期。曲線為資料日期（選擇多日區間時為區間結束日）的參考利率，灰色虛線為同日櫃買中心公債理論殖利率（零息殖利率曲線，Cubic B-Spline）作為對照；可加上較早日期的曲線比較（約 1 週前、約 1 個月前或區間起始日，以虛線表示）。下方表格為各年期參考利率（%），小字為較前一個公布日的變動（bp）。下方走勢圖為所選年期的參考利率或與公債理論殖利率的利差（bp，參考利率 − 公債理論殖利率；兩者計算基礎不同，一為平價債券殖利率、一為零息殖利率，僅供比較參考），區間超過約半年時為月平均。</p>
+      <p class="note" data-short="櫃買中心公司債參考利率：18 家交易商報價，去掉最高、最低後平均；單位 %，利差單位 bp。">資料來源：櫃買中心「公司債參考利率」（債券 › 殖利率曲線 › 公司債參考利率，每個營業日公布）。由 18 家銀行、票券及證券商依信用評等 twAAA、twAA、twA、twBBB 報價，以一年付息一次、平價發行的虛擬債券為報價依據，各年期取去掉最高與最低報價後的平均值；櫃買中心公布 1、3、6 個月與 1 至 10 年各年期。曲線為資料日期（選擇多日區間時為區間結束日）的參考利率，灰色虛線為同日櫃買中心公債理論殖利率（零息殖利率曲線，Cubic B-Spline）作為對照；可加上較早日期的曲線比較（約 1 週前、約 1 個月前或區間起始日，以虛線表示）。下方走勢圖為所選年期的參考利率或與公債理論殖利率的利差（bp，參考利率 − 公債理論殖利率；兩者計算基礎不同，一為平價債券殖利率、一為零息殖利率，僅供比較參考），區間超過約半年時為月平均。</p>
       <p class="note" id="note3r"></p>
       <div class="row">
         <div class="seg" id="seg3rc"><button class="on" data-v="none">當日</button><button data-v="wk">比1週前</button><button data-v="mo">比1月前</button><button data-v="start">比區間起</button></div>
       </div>
       <div class="chartbox" style="height:340px"><canvas id="c3r"></canvas></div>
-      <div class="tw scroll" id="tb3r" style="margin-top:10px"></div>
       <h3 class="sub-h">信評殖利率走勢</h3>
       <div class="row">
         <div class="seg" id="seg3rt"><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button class="on" data-v="5">5年</button><button data-v="7">7年</button><button data-v="10">10年</button></div>
@@ -1777,7 +1776,6 @@ function drawCoCurve(){
   if(!d0){ $('note3r').textContent = `${end} 以前沒有公司債參考利率資料。`; return; }
   const before = (n, unit) => { const dt = new Date(d0); if(unit==='d') dt.setDate(dt.getDate()-n); else dt.setMonth(dt.getMonth()-n); return coDate(dt.toISOString().slice(0,10)); };
   const cmp = SEL3RC==='wk' ? before(7,'d') : SEL3RC==='mo' ? before(1,'m') : SEL3RC==='start' && RD.length>1 ? coDate(RD[0].d) : null;
-  const prev = CO_D[CO_D.indexOf(d0)-1] || null;
   const md = d => d.slice(5).replace('-','/');
   $('note3r').textContent = `資料日期 ${d0}` + (d0!==end ? `（${end} 櫃買中心尚未公布或無資料，改用最近一日）` : '') + (cmp ? `；比較日 ${cmp}` : SEL3RC==='start' && RD.length<2 ? '；只選一天時沒有區間起始日可比較' : '');
   const col = CO_COL();
@@ -1798,13 +1796,6 @@ function drawCoCurve(){
     scales:{x:{type:'linear', min:0, max:10.3, title:{display:true,text:'年期',color:css('--muted')}, ticks:{color:css('--muted'), callback:v=>Number.isInteger(v) && v>0 ? v+'年' : ''}, afterBuildTicks:a=>{ a.ticks=[1,2,3,4,5,6,7,8,9,10].map(v=>({value:v})); }, grid:{color:css('--line')}},
             y:{title:{display:true,text:'殖利率 %',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
   document.querySelectorAll('#seg3rc button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===SEL3RC); b.onclick = ()=>{ SEL3RC = b.dataset.v; drawCoCurve(); }; });
-
-  // table: yields of the data date, change in bp vs the previous published day underneath
-  const cell = (y, p) => { if(y==null) return '–'; if(p==null) return y.toFixed(4); const c = Math.round((y-p)*1000)/10;
-    return `${y.toFixed(4)}<br><small class="${c>0?'up':c<0?'down':'dim'}">${c>0?'+':''}${c.toFixed(1)}</small>`; };
-  const rows = CO_G.map((g,gi)=>{ const r = {g:`<span style="color:${col[gi]};font-weight:600">${g}</span>`}; CO_T.forEach((t,i)=>{ r['t'+i] = cell(CO[d0][gi][i], prev ? CO[prev][gi][i] : null); }); return r; });
-  const gr = {g:'公債理論殖利率'}; CO_T.forEach((t,i)=>{ const y = curveAt(d0, t), p = prev ? curveAt(prev, t) : null; gr['t'+i] = cell(y, p); }); rows.push(gr);
-  table($('tb3r'), [{k:'g',t:'信評',l:1,f:v=>v}].concat(CO_T.map((t,i)=>({k:'t'+i, t:CO_TL[i], f:v=>v}))), rows, {noSort:true});
 
   // trend of one tenor over the range (monthly average when the range is long)
   const ti = CO_T.indexOf(SEL3RT);
