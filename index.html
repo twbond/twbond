@@ -613,6 +613,22 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       </div>
     </div>
     <div class="card">
+      <h2>公司債信評殖利率曲線</h2>
+      <p class="note" data-short="櫃買中心公司債參考利率：18 家交易商報價，去掉最高、最低後平均；單位 %，利差單位 bp。">資料來源：櫃買中心「公司債參考利率」（債券 › 殖利率曲線 › 公司債參考利率，每個營業日公布）。由 18 家銀行、票券及證券商依信用評等 twAAA、twAA、twA、twBBB 報價，以一年付息一次、平價發行的虛擬債券為報價依據，各年期取去掉最高與最低報價後的平均值；櫃買中心公布 1、3、6 個月與 1 至 10 年各年期。曲線為資料日期（選擇多日區間時為區間結束日）的參考利率，灰色虛線為同日櫃買中心公債理論殖利率（零息殖利率曲線，Cubic B-Spline）作為對照；可加上較早日期的曲線比較（約 1 週前、約 1 個月前或區間起始日，以虛線表示）。下方表格為各年期參考利率（%），小字為較前一個公布日的變動（bp）。下方走勢圖為所選年期的參考利率或與公債理論殖利率的利差（bp，參考利率 − 公債理論殖利率；兩者計算基礎不同，一為平價債券殖利率、一為零息殖利率，僅供比較參考），區間超過約半年時為月平均。</p>
+      <p class="note" id="note3r"></p>
+      <div class="row">
+        <div class="seg" id="seg3rc"><button class="on" data-v="none">當日</button><button data-v="wk">比1週前</button><button data-v="mo">比1月前</button><button data-v="start">比區間起</button></div>
+      </div>
+      <div class="chartbox" style="height:340px"><canvas id="c3r"></canvas></div>
+      <div class="tw scroll" id="tb3r" style="margin-top:10px"></div>
+      <h3 class="sub-h">信評殖利率走勢</h3>
+      <div class="row">
+        <div class="seg" id="seg3rt"><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button class="on" data-v="5">5年</button><button data-v="7">7年</button><button data-v="10">10年</button></div>
+        <div class="seg" id="seg3rm"><button class="on" data-v="y">參考利率</button><button data-v="sp">與公債利差</button></div>
+      </div>
+      <div class="chartbox"><canvas id="c3r2"></canvas></div>
+    </div>
+    <div class="card">
       <h2>區間內成交最活躍 20 檔</h2>
       <p class="note" data-short="點選任一檔可展開成交明細。">點選任一檔，會在該列下方直接展開這檔在區間內的成交明細（藍色底區塊；等殖、處所以不同顏色標示），再點一次即可收合。</p>
       <div class="seg" id="seg3n"><button class="on" data-v="all">全部</button><button data-v="old">排除新發行</button></div>
@@ -1218,7 +1234,7 @@ const mktName = v => MKT[v];
 // ---------- charts ----------
 const charts = {};
 const SHORT_IDS = ['c1','c2a','c2iv','c3a'];   // daily volume charts: horizontal bars when the range has 1 to 3 dates
-const END_LABEL_IDS = ['c1y','c2ic'];          // yield curves: line names at the right end
+const END_LABEL_IDS = ['c1y','c2ic','c3r'];          // yield curves: line names at the right end
 if(window.Chart){ Chart.defaults.font.family = '"IBM Plex Sans Condensed","IBM Plex Sans","PingFang TC","Microsoft JhengHei",sans-serif'; Chart.defaults.font.size = 12; }
 const endLabels = {id:'endLabels', afterDatasetsDraw(ch){
   const {ctx, chartArea:a} = ch, items = [];
@@ -1742,6 +1758,69 @@ function renderT3(){
        after:(el)=>openRec3(el, days, topCols.length)});
   };
   drawTop();
+  drawCoCurve();
+}
+
+// 公司債信評殖利率曲線: TPEx corporate bond reference yields by rating (DATA.co, update-cocurve.ps1)
+const CO = DATA.co || {}, CO_T = DATA.coT || [], CO_D = Object.keys(CO).sort();
+const CO_G = ['twAAA','twAA','twA','twBBB'];
+const CO_TL = ['1個月','3個月','6個月','1年','2年','3年','4年','5年','6年','7年','8年','9年','10年'];
+const CO_COL = () => [css('--q-g'), css('--fin'), css('--corp'), css('--esg-c4')];
+let SEL3RC = 'none', SEL3RT = 5, SEL3RM = 'y';
+// latest date with reference yields on or before d
+function coDate(d){ let lo = 0, hi = CO_D.length - 1, k = -1; while(lo<=hi){ const m = (lo+hi)>>1; if(CO_D[m] <= d){ k = m; lo = m+1; } else hi = m-1; } return k<0 ? null : CO_D[k]; }
+function drawCoCurve(){
+  const card = $('c3r') && $('c3r').closest('.card'); if(!card) return;
+  if(!CO_D.length){ $('note3r').textContent = '尚無公司債參考利率資料（下次資料更新後會出現）。'; return; }
+  let RD = rangeDays(); if(!RD.length) RD = [curDay()];
+  const end = RD[RD.length-1].d, d0 = coDate(end);
+  if(!d0){ $('note3r').textContent = `${end} 以前沒有公司債參考利率資料。`; return; }
+  const before = (n, unit) => { const dt = new Date(d0); if(unit==='d') dt.setDate(dt.getDate()-n); else dt.setMonth(dt.getMonth()-n); return coDate(dt.toISOString().slice(0,10)); };
+  const cmp = SEL3RC==='wk' ? before(7,'d') : SEL3RC==='mo' ? before(1,'m') : SEL3RC==='start' && RD.length>1 ? coDate(RD[0].d) : null;
+  const prev = CO_D[CO_D.indexOf(d0)-1] || null;
+  const md = d => d.slice(5).replace('-','/');
+  $('note3r').textContent = `資料日期 ${d0}` + (d0!==end ? `（${end} 櫃買中心尚未公布或無資料，改用最近一日）` : '') + (cmp ? `；比較日 ${cmp}` : SEL3RC==='start' && RD.length<2 ? '；只選一天時沒有區間起始日可比較' : '');
+  const col = CO_COL();
+  const pts = (d, g) => CO[d][g].map((y,i)=>y==null ? null : {x:CO_T[i], y, i}).filter(Boolean);
+  const ds = [];
+  CO_G.forEach((g,gi)=>{
+    ds.push({type:'line', label:`${g}（${d0}）`, endLabel:g, data:pts(d0,gi), borderColor:col[gi], backgroundColor:col[gi], borderWidth:2.6, pointRadius:3, tension:0.25, _g:gi});
+    if(cmp && cmp!==d0) ds.push({type:'line', label:`${g}（${cmp}）`, endLabel:`${g} ${md(cmp)}`, data:pts(cmp,gi), borderColor:col[gi], backgroundColor:col[gi], borderWidth:1.4, borderDash:[4,3], pointRadius:0, tension:0.25, _g:gi, _cmp:1});
+  });
+  const gx = [0.0833,0.25,0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10];
+  const gov = gx.map(x=>{ const y = curveAt(d0, x); return y==null ? null : {x, y}; }).filter(Boolean);
+  if(gov.length) ds.push({type:'line', label:`公債理論殖利率（${d0}）`, endLabel:'公債', data:gov, borderColor:css('--muted'), backgroundColor:css('--muted'), borderWidth:1.4, borderDash:[2,3], pointRadius:0, tension:0.25, _gov:1});
+  chart('c3r', {data:{datasets:ds}, options:{
+    interaction:{mode:'nearest', intersect:false, axis:'x'},
+    plugins:{tooltip:{filter:it=>!it.dataset._gov, callbacks:{
+      title:its=>its.length ? CO_TL[its[0].raw.i] : '',
+      label:c=>{ const p = c.raw, g = curveAt(c.dataset._cmp ? cmp : d0, p.x); return `${c.dataset.label}：${p.y.toFixed(4)}%` + (g!=null ? `（與公債利差 ${Math.round((p.y-g)*100)} bp）` : ''); }}}},
+    scales:{x:{type:'linear', min:0, max:10.3, title:{display:true,text:'年期',color:css('--muted')}, ticks:{color:css('--muted'), callback:v=>Number.isInteger(v) && v>0 ? v+'年' : ''}, afterBuildTicks:a=>{ a.ticks=[1,2,3,4,5,6,7,8,9,10].map(v=>({value:v})); }, grid:{color:css('--line')}},
+            y:{title:{display:true,text:'殖利率 %',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
+  document.querySelectorAll('#seg3rc button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===SEL3RC); b.onclick = ()=>{ SEL3RC = b.dataset.v; drawCoCurve(); }; });
+
+  // table: yields of the data date, change in bp vs the previous published day underneath
+  const cell = (y, p) => { if(y==null) return '–'; if(p==null) return y.toFixed(4); const c = Math.round((y-p)*1000)/10;
+    return `${y.toFixed(4)}<br><small class="${c>0?'up':c<0?'down':'dim'}">${c>0?'+':''}${c.toFixed(1)}</small>`; };
+  const rows = CO_G.map((g,gi)=>{ const r = {g:`<span style="color:${col[gi]};font-weight:600">${g}</span>`}; CO_T.forEach((t,i)=>{ r['t'+i] = cell(CO[d0][gi][i], prev ? CO[prev][gi][i] : null); }); return r; });
+  const gr = {g:'公債理論殖利率'}; CO_T.forEach((t,i)=>{ const y = curveAt(d0, t), p = prev ? curveAt(prev, t) : null; gr['t'+i] = cell(y, p); }); rows.push(gr);
+  table($('tb3r'), [{k:'g',t:'信評',l:1,f:v=>v}].concat(CO_T.map((t,i)=>({k:'t'+i, t:CO_TL[i], f:v=>v}))), rows, {noSort:true});
+
+  // trend of one tenor over the range (monthly average when the range is long)
+  const ti = CO_T.indexOf(SEL3RT);
+  const G = groupKeys(RD);
+  const val = (d, gi) => { const v = CO[d] && CO[d][gi][ti]; if(v==null) return null; if(SEL3RM==='y') return v; const g = curveAt(d, SEL3RT); return g==null ? null : (v-g)*100; };
+  const ser = CO_G.map((g,gi)=>({label:g, data:G.map(k=>{ const v = k.days.map(x=>val(x.d, gi)).filter(v=>v!=null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; }),
+    borderColor:col[gi], backgroundColor:col[gi], borderWidth:2, pointRadius:G.length>40?0:2.5, tension:0.2, spanGaps:true}));
+  if(SEL3RM==='y') ser.push({label:'公債理論殖利率', data:G.map(k=>{ const v = k.days.map(x=>CO[x.d] ? curveAt(x.d, SEL3RT) : null).filter(v=>v!=null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; }),
+    borderColor:css('--muted'), backgroundColor:css('--muted'), borderWidth:1.4, borderDash:[2,3], pointRadius:0, tension:0.2, spanGaps:true});
+  const unit = SEL3RM==='y' ? '%' : 'bp';
+  chart('c3r2', {type:'line', data:{labels:G.map(g=>g.key), datasets:ser}, options:{
+    plugins:{tooltip:{callbacks:{label:c=>c.raw==null ? null : `${c.dataset.label} ${SEL3RT}年：${SEL3RM==='y' ? c.raw.toFixed(4)+'%' : c.raw.toFixed(1)+' bp'}`}}},
+    scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},
+            y:{grace:'5%', title:{display:true,text:SEL3RM==='y' ? '殖利率 %' : '利差 bp',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
+  document.querySelectorAll('#seg3rt button').forEach(b=>{ b.classList.toggle('on', +b.dataset.v===SEL3RT); b.onclick = ()=>{ SEL3RT = +b.dataset.v; drawCoCurve(); }; });
+  document.querySelectorAll('#seg3rm button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===SEL3RM); b.onclick = ()=>{ SEL3RM = b.dataset.v; drawCoCurve(); }; });
 }
 
 // trade records of the bond picked in the top-20 table: opened right under its row (follows the history range; newest first)
