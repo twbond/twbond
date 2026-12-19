@@ -2848,7 +2848,7 @@ function renderIssue12(e){
     {k:'code',t:'債券代號',l:1,f:v=>v ? esc(v) : '<span class="dim">未定</span>'},{k:'sn',t:'簡稱',l:1,f:v=>esc(v||'–')},
     {k:'ser',t:'期別',l:1,f:(v,r)=>esc(v + (r.tr ? ' '+r.tr+'券' : ''))},{k:'mat',t:'到期日',l:1},{k:'ty',t:'年期',f:(v,r)=>tenorTxt(r)},
     {k:'cpn',t:'票面利率%',f:v=>fN(v,4)},{k:'amt',t:'發行金額(億)',f:v=>amtTxt(v)},
-    {k:'g',t:'擔保／順位',l:1,f:(v,r)=>esc(GUAR12[v]||'–') + (r.gd ? `<div class="dim" style="font-size:12px;max-width:260px;white-space:normal">${esc(r.gd)}</div>` : '')},
+    {k:'g',t:'擔保／順位',l:1,f:(v,r)=>esc(GUAR12[v]||'–') + (r.gd ? `<div class="dim" style="font-size:12px;min-width:15em;max-width:22em;white-space:normal;line-height:1.5">${esc(r.gd)}</div>` : '')},
     {k:'rb',t:'債券評等',l:1,f:rt},{k:'ri',t:'發行人評等',l:1,f:rt},{k:'rg',t:'保證人評等',l:1,f:rt},
     {k:'uw',t:'承銷商',l:1,f:v=>esc(uwName(v)||'–')},{k:'tru',t:'受託人',l:1,f:v=>esc(v && v!=='無' ? v : '–')},
     {k:'rp',t:'還本方式',l:1,f:(v,r)=>v==='1' ? '到期一次還本' : esc(r.rpd || '其他')}], g.rows, {noSort:true});
