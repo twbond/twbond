@@ -15,7 +15,7 @@
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{
   /* ledger green (header) + brass (today's rates, the one highlight) + ledger teal (interaction, main series) on a cool sage paper; red/green only for changes (Taiwan convention: red = up) */
@@ -301,6 +301,86 @@ body.pdf-mode .chartbox img.pimg{display:none}
 body.pdf-mode .grid2{display:block}
 body.pdf-mode .chartbox{height:280px}
 @media (max-width:600px){header,main{padding-left:16px;padding-right:16px}header{position:static}.kpi .v{font-size:19px}.kpis{grid-template-columns:1fr 1fr}}
+
+/* ===== redesign (A 墨綠帳簿) =====
+   type scale: 12 / 13.5 / 15 / 18 / 24; figures in IBM Plex Sans Condensed; one standout: the yield-curve ribbon.
+   sections: the first section of each tab is a white panel (.lead); the rest sit on the paper with their tables on a white sheet.
+   controls: one height (32px), one radius (6px); filled = the one main action (列印/PDF), outline = secondary, .seg = choices. */
+:root{--bg:#edf0eb; --card:#fbfcfa; --line:#dfe4de; --line-strong:#c6cec7; --th-bg:#e8ece6; --zebra:#f5f7f3; --muted:#59645f;
+  --yc-wk:#7f8b85; --yc-mo:#b3bcb6; --radius:6px; --hh:0px;
+  --f-fig:"IBM Plex Sans Condensed","IBM Plex Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bg:#101614; --card:#17201d; --line:#25302c; --line-strong:#36433e; --th-bg:#1c2623; --zebra:#1a2320; --yc-wk:#87958f; --yc-mo:#55625c} }
+:root[data-theme="dark"]{--bg:#101614; --card:#17201d; --line:#25302c; --line-strong:#36433e; --th-bg:#1c2623; --zebra:#1a2320; --yc-wk:#87958f; --yc-mo:#55625c}
+html{scroll-padding-top:calc(var(--hh) + 12px)}
+body{font-family:"IBM Plex Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:15px}
+td,.kpi .v,.ribbon .y,.ribbon .c{font-family:var(--f-fig)}
+table{font-size:13.5px}
+th{font-size:12px;letter-spacing:.01em}
+th,td{padding:7px 10px}
+.sub,.kpi .k,.kpi .d,.kpi .u,.tag,.legend{font-size:12px}
+.card .note{font-size:13.5px;line-height:1.7;max-width:72ch}
+.kpi .v{font-size:24px;font-weight:500}
+h1{font-size:24px}
+.card h2{font-size:18px;margin:0}
+h3.sub-h{font-size:15px}
+/* sections */
+.card{background:transparent;border:0;border-top:1px solid var(--line-strong);border-radius:0;padding:20px 0 6px;margin:0 0 8px}
+.card .chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 6px}
+.card .chead .seg{margin:0}
+.card > h2{margin-bottom:6px}
+.card:not(.lead) .tw{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.card:not(.lead) .tw > table tbody tr:last-child td{border-bottom:0}
+.card.lead{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px 22px 14px;margin:0 0 28px}
+.grid2 > .card{border-top:1px solid var(--line-strong)}
+.kpis{border-radius:8px;margin-bottom:24px}
+/* controls */
+select,input[type=text],input[type=date]{height:32px;padding:0 10px;border-radius:var(--radius);font-size:13.5px}
+.btn{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:var(--radius);font-size:13.5px;font-weight:500}
+.seg{border-radius:var(--radius)}
+.seg button{height:30px;padding:0 13px;font-size:13.5px}
+.seg button.on{font-weight:600}
+main :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* header: dark fields, brass main action */
+header select,header input[type=date]{background:rgba(255,255,255,.07);color:var(--head-ink);border:1px solid var(--head-line);color-scheme:dark}
+header select:hover,header input[type=date]:hover{border-color:rgba(243,241,232,.4)}
+header select option{color:#1b2422;background:#fbfcfa}
+header #bPrint{background:var(--brass);border-color:var(--brass);color:#1d2a26;font-weight:600}
+header #bPrint:hover{background:#d8b864}
+/* tab groups: 市場 | 日程 | 查詢 */
+nav .ngap{width:1px;align-self:stretch;margin:9px 8px;background:var(--head-line)}
+nav button{padding:11px 13px 10px}
+/* yield-curve ribbon */
+.ribbon{grid-template-columns:auto minmax(0,1fr)}
+.ribbon .rcv{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.ribbon .rcv > svg{position:absolute;left:0;top:5px;width:100%;height:30px;overflow:visible;pointer-events:none}
+.ribbon .rb{padding-top:36px}
+header{padding-top:12px}
+.hrow{flex-wrap:nowrap;align-items:center}
+.hrow > div:first-child{flex:1 1 320px;min-width:0}
+.hrow .sub,.hrow .asof{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .ctrls{flex:0 1 auto;justify-content:flex-end}
+@media (max-width:1100px){.hrow{flex-wrap:wrap}.hrow .ctrls{justify-content:flex-start}}
+@media (max-width:900px){nav .ngap{display:none}}
+.ribbon .rb:first-child{border-left:0}
+/* compact header after scrolling (wide screens): yields and tabs only */
+@media (min-width:901px){
+  header{position:fixed;left:0;right:0;top:0;transition:box-shadow .2s}
+  body{padding-top:var(--hh)}
+  header.compact{padding-top:0;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  header.compact .hrow{display:none}
+  header.compact .ribbon{margin-top:0;border-top:0}
+  header.compact .ribbon .rl,header.compact .ribbon .rcv > svg,header.compact .ribbon .s{display:none}
+  header.compact .ribbon .rb{padding:5px 14px;grid-template-columns:auto auto auto;justify-content:start;grid-template-areas:"t y c";column-gap:8px;align-items:baseline}
+  header.compact .ribbon .c{justify-self:start}
+  header.compact .ribbon .y{font-size:17px}
+  header.compact nav button{padding:8px 13px 7px}
+}
+@media (max-width:1180px){.ribbon{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.ribbon .rb{padding-top:40px}}
+body.pdf-mode{padding-top:0!important}
+body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-radius:4px;padding:10px 12px}
+body.pdf-mode .card:not(.lead) .tw{border:0}
+@media print{body{padding-top:0!important}.card:not(.lead) .tw{border:0}}
 </style>
 </head>
 <body>
@@ -344,9 +424,11 @@ body.pdf-mode .chartbox{height:280px}
     <button data-t="t2">公債</button>
     <button data-t="t3">公司債/金融債</button>
     <button data-t="t6">發行/到期概況</button>
+    <span class="ngap" aria-hidden="true"></span>
     <button data-t="t10">標售紀錄</button>
     <button data-t="t12">行事曆</button>
     <button data-t="t11">董事會額度</button>
+    <span class="ngap" aria-hidden="true"></span>
     <button data-t="t4">債券成交查詢</button>
     <button data-t="t8">買賣超統計</button>
     <button data-t="t5">成交明細</button>
@@ -593,20 +675,6 @@ body.pdf-mode .chartbox{height:280px}
   <!-- 6 查詢：發行 / 到期 / 發行公司 / 保證銀行 -->
   <section class="tab" id="t6">
     <div class="card">
-      <h2>市場發行金額（過去 5 年）</h2>
-      <p class="note" id="q6issNote" data-short="新台幣計價，單位：億元。">依櫃買中心「上櫃債券發行金額月報表」逐檔加總（新台幣計價），單位：億元。點選公債、金融債或公司債時，直條改依原發行年期分段。</p>
-      <div class="seg" data-for="iss"><button class="on" data-v="all">全部</button><button data-v="G">公債</button><button data-v="F">金融債</button><button data-v="C">公司債</button></div>
-      <div class="chartbox"><canvas id="c6iss"></canvas></div>
-      <div class="tw" id="tb6iss"></div>
-    </div>
-    <div class="card">
-      <h2>市場到期金額（未來 5 年）</h2>
-      <p class="note" id="q6matNote">依櫃買中心「流通在外餘額月報表」計算，單位：億元。以流通在外餘額計，分期還本的債券依還本方式拆到各年度；無到期日的債券不列入。</p>
-      <div class="seg" data-for="mat"><button class="on" data-v="all">全部</button><button data-v="G">公債</button><button data-v="F">金融債</button><button data-v="C">公司債</button></div>
-      <div class="chartbox"><canvas id="c6mat"></canvas></div>
-      <div class="tw" id="tb6mat"></div>
-    </div>
-    <div class="card">
       <h2>發行公司查詢</h2>
       <p class="note" data-short="輸入統一編號、公司名稱或股票代號，查詢過去 5 年發行與未來 5 年到期金額。">輸入發行公司的統一編號（也可輸入公司名稱或股票代號），查詢過去 5 年發行金額與未來 5 年到期金額。點選圖上的年度，下方會列出該年度的債券與發行條件。統一編號取自經濟部商工登記資料。</p>
       <div class="row">
@@ -623,8 +691,8 @@ body.pdf-mode .chartbox{height:280px}
       <div id="q6coInfo" class="note"></div>
       <div id="q6coBody" style="display:none">
         <div class="grid2">
-          <div><h3 class="sub-h">過去 5 年發行金額（億元，依發行年期）</h3><div class="chartbox" style="height:290px"><canvas id="c6coIss"></canvas></div></div>
-          <div><h3 class="sub-h">未來 5 年到期金額（億元，依發行年期）</h3><div class="chartbox" style="height:290px"><canvas id="c6coMat"></canvas></div></div>
+          <div><h3 class="sub-h">過去 5 年發行金額（億元，依發行年期）</h3><div class="chartbox" style="height:300px"><canvas id="c6coIss"></canvas></div></div>
+          <div><h3 class="sub-h">未來 5 年到期金額（億元，依發行年期）</h3><div class="chartbox" style="height:300px"><canvas id="c6coMat"></canvas></div></div>
         </div>
         <h3 class="sub-h" id="q6coSelTitle">點選上方圖表的年度，查看該年度的債券</h3>
         <div class="tw scroll" id="tb6co"></div>
@@ -636,6 +704,20 @@ body.pdf-mode .chartbox{height:280px}
       <div class="row"><label class="c">保證銀行 <select id="q6bank"><option value="">請選擇…</option></select></label></div>
       <div id="q6bankInfo" class="note"></div>
       <div class="tw scroll" id="tb6bank"></div>
+    </div>
+    <div class="card">
+      <h2>市場發行金額（過去 5 年）</h2>
+      <p class="note" id="q6issNote" data-short="新台幣計價，單位：億元。">依櫃買中心「上櫃債券發行金額月報表」逐檔加總（新台幣計價），單位：億元。點選公債、金融債或公司債時，直條改依原發行年期分段。</p>
+      <div class="seg" data-for="iss"><button class="on" data-v="all">全部</button><button data-v="G">公債</button><button data-v="F">金融債</button><button data-v="C">公司債</button></div>
+      <div class="chartbox"><canvas id="c6iss"></canvas></div>
+      <div class="tw" id="tb6iss"></div>
+    </div>
+    <div class="card">
+      <h2>市場到期金額（未來 5 年）</h2>
+      <p class="note" id="q6matNote">依櫃買中心「流通在外餘額月報表」計算，單位：億元。以流通在外餘額計，分期還本的債券依還本方式拆到各年度；無到期日的債券不列入。</p>
+      <div class="seg" data-for="mat"><button class="on" data-v="all">全部</button><button data-v="G">公債</button><button data-v="F">金融債</button><button data-v="C">公司債</button></div>
+      <div class="chartbox"><canvas id="c6mat"></canvas></div>
+      <div class="tw" id="tb6mat"></div>
     </div>
   </section>
 
@@ -1096,6 +1178,18 @@ const mktName = v => MKT[v];
 
 // ---------- charts ----------
 const charts = {};
+const SHORT_IDS = ['c1','c2a','c2iv','c3a'];   // daily volume charts: horizontal bars when the range has 1 to 3 dates
+const END_LABEL_IDS = ['c1y','c2ic'];          // yield curves: line names at the right end
+if(window.Chart){ Chart.defaults.font.family = '"IBM Plex Sans Condensed","IBM Plex Sans","PingFang TC","Microsoft JhengHei",sans-serif'; Chart.defaults.font.size = 12; }
+const endLabels = {id:'endLabels', afterDatasetsDraw(ch){
+  const {ctx, chartArea:a} = ch, items = [];
+  ch.data.datasets.forEach((d,i)=>{ if(!ch.isDatasetVisible(i)) return; const pts = ch.getDatasetMeta(i).data.filter(p=>!p.skip && Number.isFinite(p.y)); if(!pts.length) return;
+    const p = pts[pts.length-1]; items.push({t:d.endLabel || d.label, c:d.borderColor, x:p.x, y:p.y, w:(d.borderWidth||1) > 2}); });
+  items.sort((u,v)=>u.y-v.y);
+  for(let k=1;k<items.length;k++) if(items[k].y - items[k-1].y < 14) items[k].y = items[k-1].y + 14;   // keep labels apart
+  ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  items.forEach(it=>{ ctx.font = (it.w ? '600 ' : '') + '12px "IBM Plex Sans","PingFang TC","Microsoft JhengHei",sans-serif'; ctx.fillStyle = it.c; ctx.fillText(it.t, Math.min(it.x, a.right) + 8, it.y); });
+  ctx.restore(); }};
 function chart(id, cfg){
   if(!window.Chart) return;
   if(charts[id]) charts[id].destroy();
@@ -1110,6 +1204,25 @@ function chart(id, cfg){
     else if(k!=='x') s.grid = Object.assign({color:line, drawTicks:false}, s.grid && s.grid.display===false ? {display:false} : {});
     s.ticks = Object.assign({padding:6}, s.ticks||{});
   });
+  cfg.options.plugins = cfg.options.plugins || {};
+  cfg.options.plugins.tooltip = Object.assign({backgroundColor:css('--card'), titleColor:css('--ink'), bodyColor:css('--ink'), footerColor:css('--muted'),
+    borderColor:css('--line-strong'), borderWidth:1, padding:10, cornerRadius:6, boxPadding:4, usePointStyle:true}, cfg.options.plugins.tooltip||{});
+  // yield curves: name each line at its right end instead of a legend
+  if(END_LABEL_IDS.includes(id)){
+    cfg.options.plugins.legend = Object.assign({}, cfg.options.plugins.legend||{}, {display:false});
+    cfg.options.layout = Object.assign({}, cfg.options.layout||{}, {padding:{right:92, top:8}});
+    cfg.plugins = (cfg.plugins||[]).concat([endLabels]);
+  }
+  // 1 to 3 dates in a volume chart: one horizontal bar per date instead of a few fat columns
+  const box = $(id) && $(id).parentElement;
+  const horiz = SHORT_IDS.includes(id) && (cfg.data.labels||[]).length > 0 && cfg.data.labels.length <= 3;
+  if(box && SHORT_IDS.includes(id)){ if(!('h' in box.dataset)) box.dataset.h = box.style.height || ''; box.style.height = horiz ? (72 + 40*cfg.data.labels.length) + 'px' : box.dataset.h; }
+  if(horiz){
+    const sc = cfg.options.scales || {}, x = sc.x || {}, y = sc.y || {};
+    cfg.options.indexAxis = 'y';
+    cfg.options.scales = {x:Object.assign({}, y, {grid:{color:css('--line'), drawTicks:false}}), y:Object.assign({}, x, {grid:{display:false}})};
+    cfg.options.layout = Object.assign({}, cfg.options.layout||{}, {padding:{top:4, right:56}});
+  }
   cfg.options.plugins.legend = Object.assign({position:'top', align:'end'}, cfg.options.plugins.legend||{});
   cfg.options.plugins.legend.labels = Object.assign({usePointStyle:true, pointStyle:'rectRounded', boxWidth:10, boxHeight:10}, cfg.options.plugins.legend.labels||{});
   // only one to three dates (e.g. a single-day range): keep bars slim instead of filling the whole chart width
@@ -1130,8 +1243,8 @@ function chart(id, cfg){
   (cfg.data.datasets||[]).forEach(d=>{
     if((d.type || cfg.type) !== 'bar') return;
     if(d.borderColor == null) d.borderColor = gap;
-    if(d.borderWidth == null) d.borderWidth = d.stack ? {top:2} : 0;
-    if(d.borderRadius == null) d.borderRadius = c => { const r = outerEnd(c); return r ? {topLeft:r, topRight:r, bottomLeft:0, bottomRight:0} : 0; };
+    if(d.borderWidth == null) d.borderWidth = d.stack ? (horiz ? {right:2} : {top:2}) : 0;
+    if(d.borderRadius == null) d.borderRadius = c => { const r = outerEnd(c); return r ? (horiz ? {topRight:r, bottomRight:r, topLeft:0, bottomLeft:0} : {topLeft:r, topRight:r, bottomLeft:0, bottomRight:0}) : 0; };
     if(d.borderSkipped == null) d.borderSkipped = 'start';
   });
   charts[id] = new Chart($(id), cfg);
@@ -1202,10 +1315,10 @@ function renderT1(){
   const dayBefore = (n, unit) => { const dt = new Date(day.d); if(unit==='d') dt.setDate(dt.getDate()-n); else dt.setMonth(dt.getMonth()-n); const s = dt.toISOString().slice(0,10); const c = DAYS.filter(x=>x.d<=s); return c[c.length-1]; };
   const curvePts = dd => dd ? TENORS.map(t=>{ const b=(dd.b||[]).find(x=>x[0]===t); return b && b[2]!=null ? {x:t, y:b[2], code:b[1]} : null; }).filter(Boolean) : [];
   const wk = dayBefore(7,'d'), mo = dayBefore(1,'m');
-  const ds = [{type:'line', label:`${day.d}（${single?'資料日期':'區間結束日'}）`, data:curvePts(day), borderColor:css('--yc-now'), backgroundColor:css('--yc-now'), borderWidth:2.6, pointRadius:4, tension:0.25}];
-  if(!single && RD[0]!==wk && RD[0]!==mo) ds.push({type:'line', label:`${RD[0].d}（區間起始日）`, data:curvePts(RD[0]), borderColor:css('--yc-start'), backgroundColor:css('--yc-start'), borderWidth:1.8, pointRadius:3, tension:0.25});
-  if(wk) ds.push({type:'line', label:`${wk.d}（約 1 週前）`, data:curvePts(wk), borderColor:css('--yc-wk'), backgroundColor:css('--yc-wk'), borderWidth:2, borderDash:[5,3], pointRadius:3, tension:0.25});
-  if(mo) ds.push({type:'line', label:`${mo.d}（約 1 個月前）`, data:curvePts(mo), borderColor:css('--yc-mo'), backgroundColor:css('--yc-mo'), borderWidth:2, borderDash:[2,3], pointRadius:3, tension:0.25});
+  const ds = [{type:'line', label:`${day.d}（${single?'資料日期':'區間結束日'}）`, endLabel:day.d.slice(5).replace('-','/'), data:curvePts(day), borderColor:css('--yc-now'), backgroundColor:css('--yc-now'), borderWidth:2.6, pointRadius:4, tension:0.25}];
+  if(!single && RD[0]!==wk && RD[0]!==mo) ds.push({type:'line', label:`${RD[0].d}（區間起始日）`, endLabel:'起始 '+RD[0].d.slice(5).replace('-','/'), data:curvePts(RD[0]), borderColor:css('--yc-start'), backgroundColor:css('--yc-start'), borderWidth:1.8, pointRadius:3, tension:0.25});
+  if(wk) ds.push({type:'line', label:`${wk.d}（約 1 週前）`, endLabel:'約 1 週前', data:curvePts(wk), borderColor:css('--yc-wk'), backgroundColor:css('--yc-wk'), borderWidth:2, borderDash:[5,3], pointRadius:3, tension:0.25});
+  if(mo) ds.push({type:'line', label:`${mo.d}（約 1 個月前）`, endLabel:'約 1 個月前', data:curvePts(mo), borderColor:css('--yc-mo'), backgroundColor:css('--yc-mo'), borderWidth:2, borderDash:[2,3], pointRadius:3, tension:0.25});
   chart('c1y', {data:{datasets:ds}, options:{
     interaction:{mode:'nearest', intersect:true},
     plugins:{legend:{labels:{color:css('--muted'),boxWidth:12}}, tooltip:{callbacks:{label:c=>{ const p=c.raw; return p.name ? `${p.code} ${p.name}（${p.mkt}）剩餘 ${p.x} 年：${p.y.toFixed(4)}%` : `${c.dataset.label} ${p.x} 年期 ${p.code||''}：${p.y.toFixed(4)}%`; }}}},
@@ -1401,7 +1514,7 @@ function renderIrs(days){
   table($('tbIrsDay'), [{k:'ten',t:'年期',f:v=>v+' 年'},{k:'c',t:'評價曲線%',f:v=>fN(v)},{k:'d1',t:'1日變動(bp)',f:chgCell('d1')},{k:'w1',t:'1週變動(bp)',f:chgCell('w1')},{k:'m1',t:'1月變動(bp)',f:chgCell('m1')}], rows, {sort:'ten', sortDir:1});
   {   // drawn even without a curve on this day (empty), so an older chart does not stay on screen
     const CX = [0.25,0.5,1,2,3,4,5,7,10];
-    const line = (d, label, color, dash, w) => ({label:`${label}（${md(d)}）`, data:d ? CX.map(x=>({x, y:irsAt(d, x)})) : [], borderColor:color, backgroundColor:color, borderDash:dash, borderWidth:w, pointRadius:w>2 ? 3 : 0, tension:0.25});
+    const line = (d, label, color, dash, w) => ({label:`${label}（${md(d)}）`, endLabel:label, data:d ? CX.map(x=>({x, y:irsAt(d, x)})) : [], borderColor:color, backgroundColor:color, borderDash:dash, borderWidth:w, pointRadius:w>2 ? 3 : 0, tension:0.25});
     chart('c2ic', {type:'line', data:{datasets:[line(cur,'今日',css('--accent'),[],2.6), line(ref.d1,'1日前',css('--corp'),[2,3],1.5), line(ref.w1,'1週前',css('--fin'),[6,4],1.5), line(ref.m1,'1月前',css('--esg-c4'),[10,4],1.5)]},
       options:{parsing:false, scales:{x:{type:'linear',min:0,max:10,title:{display:true,text:'年期（年）',color:css('--muted')},ticks:{color:css('--muted'),stepSize:1},grid:{display:false}},
         y:{title:{display:true,text:'%',color:css('--muted')},ticks:{color:css('--muted'),callback:v=>fN(v,2)},grid:{color:css('--line')}}},
@@ -2057,13 +2170,14 @@ const stackTotals = {id:'stackTotals', afterDatasetsDraw(ch){
   const tots = ch.data.labels.map((_,i)=>vis.reduce((s,k)=>s+(+ch.data.datasets[k].data[i]||0),0));
   const mx = Math.max(0, ...tots);
   const dg = opt.digits==='auto' ? (mx < 100 ? 2 : mx < 1000 ? 1 : 0) : (opt.digits || 0);
-  ctx.save(); ctx.font = '600 12px "IBM Plex Sans","Segoe UI","Microsoft JhengHei",sans-serif'; ctx.fillStyle = css('--ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.save(); ctx.font = '600 12px "IBM Plex Sans Condensed","IBM Plex Sans","Microsoft JhengHei",sans-serif'; ctx.fillStyle = css('--ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   const idx = tots.map((t,i)=>i).filter(i=>tots[i]);
   const last = idx.length ? idx[idx.length-1] : -1;
   idx.sort((a,b)=> a===last ? -1 : b===last ? 1 : tots[b]-tots[a]);
   const placed = [];
   idx.forEach(i=>{
     const txt = tots[i].toLocaleString('zh-TW',{minimumFractionDigits:dg,maximumFractionDigits:dg});
+    if(ch.options.indexAxis === 'y'){ ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, Math.max(...vis.map(k=>ch.getDatasetMeta(k).data[i].x)) + 6, ch.getDatasetMeta(vis[0]).data[i].y); return; }
     const x = ch.getDatasetMeta(vis[0]).data[i].x, w = ctx.measureText(txt).width, l = x - w/2 - 2, r = x + w/2 + 2;
     if(placed.some(p=>l < p[1] && r > p[0])) return;
     placed.push([l, r]);
@@ -2813,7 +2927,17 @@ function renderRibbon(d){
   const el = $('ribbon'); if(!el) return;
   const i = DAYS.findIndex(x=>x.d===d), day = DAYS[i], prev = i>0 ? DAYS[i-1] : null;
   const get = (dd,t) => (dd && dd.b || []).find(x=>x[0]===t);
-  el.innerHTML = '<div class="rl">指標公債<br>殖利率 %</div>' + TENORS.map(t=>{
+  const yOf = (dd,t) => { const b = get(dd,t); return b && b[2]!=null ? b[2] : null; };
+  const ys = TENORS.map(t=>yOf(day,t)), ps = TENORS.map(t=>yOf(prev,t));
+  const all = ys.concat(ps).filter(v=>v!=null), lo = Math.min(...all), hi = Math.max(...all), span = (hi-lo) || 1;
+  const pt = (v,i) => `${((i+0.5)/TENORS.length*100).toFixed(2)},${(31 - (v-lo)/span*28).toFixed(2)}`;   // higher yield = higher on screen
+  const path = vs => vs.map((v,i)=>v==null ? null : pt(v,i)).filter(Boolean).join(' ');
+  const svg = all.length ? `<svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">`
+    + (ps.some(v=>v!=null) ? `<polyline points="${path(ps)}" fill="none" stroke="var(--head-muted)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" opacity=".6"/>` : '')
+    + `<polyline points="${path(ys)}" fill="none" stroke="var(--brass)" stroke-width="2" vector-effect="non-scaling-stroke"/>`
+    + ys.map((v,i)=>v==null ? '' : `<path d="M${pt(v,i)}l0 0" stroke="var(--brass)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('')
+    + `</svg>` : '';
+  el.innerHTML = '<div class="rl">指標公債<br>殖利率 %<br><span style="opacity:.75">虛線：前一交易日</span></div><div class="rcv">' + svg + TENORS.map(t=>{
     const b = get(day,t), y = b && b[2]!=null ? b[2] : null, p = get(prev,t);
     const ch = y!=null && p && p[2]!=null ? Math.round((y-p[2])*1000)/10 : null;
     const cls = ch==null ? 'flat' : ch>0 ? 'up' : ch<0 ? 'down' : 'flat';
@@ -2822,9 +2946,29 @@ function renderRibbon(d){
     const md = last ? last.slice(5).replace('-','/') : '', isToday = last===d;   // 手機版一律顯示成交日；桌機只在當日無成交時顯示
     return `<div class="rb" title="${esc(t+'年期指標公債 '+(b?b[1]:''))}"><span class="t">${t}年</span><span class="c ${cls}">${chTxt}</span>`
       + `<span class="y">${y==null?'—':y.toFixed(4)}</span><span class="s${isToday?' today':''}">${md ? '<span class="sl">'+(isToday?'當日成交':'最近成交')+' </span>'+md : ''}</span></div>`;
-  }).join('');
+  }).join('') + '</div>';
 }
 Object.keys(RENDER).forEach(k=>{ const f = RENDER[k]; RENDER[k] = ()=>{ updateAsof(); f(); }; });
+// ---------- layout (redesign) ----------
+// first section of each tab = the white "lead" panel; a segmented control placed right after a section's title/note moves up beside the title
+document.querySelectorAll('.tab').forEach(t=>{ const c = t.querySelector(':scope > .card'); if(c) c.classList.add('lead'); });
+document.querySelectorAll('.card > h2').forEach(h=>{
+  let n = h.nextElementSibling;
+  while(n && n.matches('p.note, p.legend')) n = n.nextElementSibling;
+  if(!n || !n.matches('.seg')) return;
+  const w = document.createElement('div'); w.className = 'chead';
+  h.parentNode.insertBefore(w, h); w.appendChild(h); w.appendChild(n);
+});
+// wide screens: the header is fixed; the page keeps room for its full height, and after scrolling it shrinks to the yields and tabs
+(function(){
+  const hd = document.querySelector('header'), wide = matchMedia('(min-width:901px)');
+  const fit = () => { if(!hd.classList.contains('compact')) document.documentElement.style.setProperty('--hh', (wide.matches ? hd.offsetHeight : 0) + 'px'); };
+  const onScroll = () => { const y = window.scrollY, c = hd.classList.contains('compact');
+    if(wide.matches && !c && y > 140) hd.classList.add('compact'); else if(c && (y < 24 || !wide.matches)) { hd.classList.remove('compact'); fit(); } };
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(hd);
+  addEventListener('resize', ()=>{ fit(); onScroll(); }); addEventListener('scroll', onScroll, {passive:true});
+  fit();
+})();
 let cur = 't1';
 try{ const s = localStorage.getItem('tpexTab'); if(s && RENDER[s]) cur = s; }catch(e){}
 function show(t){
