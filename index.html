@@ -380,6 +380,12 @@ select,input[type=text],input[type=date]{height:32px;padding:0 10px;border-radiu
 .seg{border-radius:var(--radius)}
 .seg button{height:30px;padding:0 13px;font-size:13.5px}
 .seg button.on{font-weight:600}
+/* collapsible sub-section title: ▸ closed, ▾ open */
+button.fold{font:inherit;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.fold::before{content:'▸';color:var(--accent);font-size:13px;width:12px}
+button.fold[aria-expanded="true"]::before{content:'▾'}
+button.fold .dim{font-weight:400;font-size:13px}
+button.fold:hover{color:var(--accent)}
 /* phones: a button group that does not fit on one line wraps onto the next line (each choice keeps its own outline) instead of squeezing its labels */
 @media (max-width:640px){
   .seg{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;border:0;border-radius:0;overflow:visible;background:none}
@@ -583,8 +589,8 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
         <div class="seg" id="seg2sk"><button class="on" data-v="364">NCD 364 天期</button><button data-v="2y">NCD 2 年期</button></div>
       </div>
       <div class="chartbox"><canvas id="c2s"></canvas></div>
-      <h3 class="sub-h">每次標售明細</h3>
-      <div class="tw scroll" id="tb2s"></div>
+      <h3 class="sub-h"><button type="button" class="fold" id="f2s" aria-expanded="false" aria-controls="tb2s">每次標售明細</button></h3>
+      <div class="tw scroll" id="tb2s" hidden></div>
     </div>
     <div class="card">
       <h2>央行 NCD 標售利率走勢</h2>
@@ -1556,7 +1562,7 @@ function drawNcd(){
 //   auctioned on or before that day (NCD auction date from the calendar's NCD events, issue date before 2024-02)
 const NCD_AD = {};
 (DATA.cal||[]).forEach(c=>{ if(c[1]!=='N') return; const m = /發行日 (\d{4}-\d\d-\d\d)/.exec(c[3]||''); if(m) NCD_AD[(/364/.test(c[2]) ? '364' : '2y') + '|' + m[1]] = c[0]; });
-let SEL2ST = new Set([2,5,10]), SEL2SK = new Set(['364']);
+let SEL2ST = new Set([2,5,10]), SEL2SK = new Set(['364']), OPEN2S = false;
 function drawAucNcd(){
   if(!$('c2s')) return;
   const multi = (sel, id, conv, redraw) => document.querySelectorAll(`#${id} button`).forEach(b=>{ const v = conv(b.dataset.v); b.classList.toggle('on', sel.has(v));
@@ -1590,7 +1596,13 @@ function drawAucNcd(){
     {k:'hi',t:'最高得標利率%',f:v=>fN(v)},{k:'wa',t:'加權平均得標利率%',f:v=>fN(v)}];
   NCD_K.forEach(n=>{ if(!SEL2SK.has(n.k)) return;
     cols.push({k:'n'+n.k,t:`NCD ${n.t} 開標日`,l:1,f:v=>v ? v[0] : '–'}, {k:'n'+n.k,t:`NCD ${n.t} 利率%`,f:v=>v ? fN(v[2],3) : '–'}, {k:'s'+n.k,t:`利差(bp)`,f:sp}); });
-  table($('tb2s'), cols, rows.filter(r=>SEL2ST.has(r.tenor)).slice().reverse(), {noSort:true});
+  const shown = rows.filter(r=>SEL2ST.has(r.tenor));
+  table($('tb2s'), cols, shown.slice().reverse(), {noSort:true});
+  // the detail table is folded by default: the title button opens / closes it (kept while switching the buttons above)
+  const fb = $('f2s');
+  const fold = () => { fb.setAttribute('aria-expanded', OPEN2S); $('tb2s').hidden = !OPEN2S;
+    fb.innerHTML = `每次標售明細<span class="dim">（${shown.length} 次，點一下${OPEN2S ? '收合' : '展開'}）</span>`; };
+  fold(); fb.onclick = ()=>{ OPEN2S = !OPEN2S; fold(); };
 }
 function renderT2(){
   drawYieldCurve();
