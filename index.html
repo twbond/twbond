@@ -215,21 +215,21 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 .cal .d.today{box-shadow:inset 0 0 0 2px var(--accent)}
 .cal .n{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:2px}
 .cal .d.today .n{color:var(--accent)}
-.cal .ev{margin-top:3px;padding:2px 5px;border-left:3px solid var(--k);background:color-mix(in srgb,var(--k) 13%,transparent);border-radius:3px;line-height:1.35;overflow-wrap:anywhere}
+.cal .ev{margin-top:3px;padding:2px 5px;border-left:3px solid var(--k);background:color-mix(in srgb,var(--k) var(--cal-tint,13%),transparent);border-radius:3px;line-height:1.35;overflow-wrap:anywhere}
 .cal .ev.plan{background:transparent;border:1px dashed var(--k);border-left:3px solid var(--k)}
 .cal .ev b{font-weight:600}
 .cal .ev .x{display:block;color:var(--muted);font-size:11.5px}
 .cal .ev .x.r{color:var(--ink);font-weight:600}
 .cal .ev.bi{cursor:pointer}
 .cal .ev.bi:hover,.cal .ev.bi.on{outline:2px solid var(--k);outline-offset:-1px}
-#cal12d .issbox{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c-iss);border-radius:6px}
+#cal12d .issbox{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--cal-b);border-radius:6px}
 #cal12d .issbox h3{margin:0 0 6px;font-size:16px}
 #cal12d dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0 0;font-size:13px}
 #cal12d dt{color:var(--muted)}
 #cal12d dd{margin:0}
-#cal12d .issbox.cbc{border-left-color:var(--corp)}
-#cal12d .issbox.fomc{border-left-color:var(--fin)}
-#cal12d .issbox.auc{border-left-color:var(--q-g)}
+#cal12d .issbox.cbc{border-left-color:var(--cal-c)}
+#cal12d .issbox.fomc{border-left-color:var(--cal-f)}
+#cal12d .issbox.auc{border-left-color:var(--cal-a)}
 #cal12d .cbcdoc{font-size:14px;line-height:1.75;max-width:60em}
 #cal12d .cbcdoc p{margin:0 0 8px}
 #cal12d .cbcdoc p.cbch{font-weight:700;margin-top:14px}
@@ -240,6 +240,7 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 #cal12d table.cbct tr:first-child td{font-weight:700}
 .kchip{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--k);margin-right:5px;vertical-align:-1px}
 #q12kind button .kchip{margin-right:6px}
+#q12kind button.on .kchip{box-shadow:0 0 0 1.5px var(--card)}
 @media (max-width:700px){.cal .d{min-height:72px;padding:3px}.cal .ev{font-size:11px;padding:1px 3px}.cal .ev .x{font-size:10.5px}}
 .cal .dots{display:none}
 #cal12ag{display:none}
@@ -345,6 +346,9 @@ body.pdf-mode .chartbox{height:280px}
   --f-fig:"IBM Plex Sans Condensed","IBM Plex Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bg:#101614; --card:#17201d; --line:#25302c; --line-strong:#36433e; --th-bg:#1c2623; --zebra:#1a2320; --yc-wk:#87958f; --yc-mo:#55625c} }
 :root[data-theme="dark"]{--bg:#101614; --card:#17201d; --line:#25302c; --line-strong:#36433e; --th-bg:#1c2623; --zebra:#1a2320; --yc-wk:#87958f; --yc-mo:#55625c}
+:root{--cal-a:#0a8f5a; --cal-b:#c98a00; --cal-c:#d12f45; --cal-f:#2563d6; --cal-e:#8b4fd1; --cal-tint:18%}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--cal-a:#3fc18a; --cal-b:#e8b43a; --cal-c:#f0647a; --cal-f:#6c9ff5; --cal-e:#b48cf0; --cal-tint:20%} }
+:root[data-theme="dark"]{--cal-a:#3fc18a; --cal-b:#e8b43a; --cal-c:#f0647a; --cal-f:#6c9ff5; --cal-e:#b48cf0; --cal-tint:20%}
 html{scroll-padding-top:calc(var(--hh) + 12px)}
 body{font-family:"IBM Plex Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:15px}
 td,.kpi .v,.ribbon .y,.ribbon .c{font-family:var(--f-fig)}
@@ -2885,7 +2889,7 @@ document.querySelectorAll('#q11st button').forEach(b=>b.onclick=()=>{ SEL11.st =
 // events: past government bond auctions (DATA.auction: issue, winning rate, bid-to-cover), planned auctions (DATA.aplan, from the
 // Ministry of Finance quarterly schedule), and DATA.cal = [date, kind, title, detail]: E economic data (stat.gov.tw release calendar),
 // F FOMC decision on the Taiwan date, C CBC board meeting, M entries added by hand (data\calendar-manual.tsv)
-const CAL_KIND = {A:{t:'公債標售',c:'--q-g'}, B:{t:'公司債／金融債發行',c:'--c-iss'}, C:{t:'央行理監事會',c:'--corp'}, F:{t:'FOMC',c:'--fin'}, E:{t:'經濟數據',c:'--esg-c4'}, M:{t:'其他',c:'--muted'}};
+const CAL_KIND = {A:{t:'公債標售',c:'--cal-a'}, B:{t:'公司債／金融債發行',c:'--cal-b'}, C:{t:'央行理監事會',c:'--cal-c'}, F:{t:'FOMC',c:'--cal-f'}, E:{t:'經濟數據',c:'--cal-e'}, M:{t:'其他',c:'--muted'}};
 const SEL12 = {y:null, m:null, k:new Set(['A','B','C','F','E']), b:null};
 // corporate / financial bond issues (ISSUE_DATA.cal, TPEx open data; one event per issuer and issue date):
 //   [code, type C/F, issuer code, issuer short name, series, tranche, issue date, maturity, amount (100m), coupon, tenor years, tenor months,
