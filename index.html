@@ -327,6 +327,8 @@ h3.sub-h{font-size:15px}
 .card{background:transparent;border:0;border-top:1px solid var(--line-strong);border-radius:0;padding:20px 0 6px;margin:0 0 8px}
 .card .chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 6px}
 .card .chead .seg{margin:0}
+.row .seg{margin:0}
+.row > label.c{min-height:32px}
 .card > h2{margin-bottom:6px}
 .card:not(.lead) .tw{background:var(--card);border:1px solid var(--line);border-radius:8px}
 .card:not(.lead) .tw > table tbody tr:last-child td{border-bottom:0}
@@ -563,9 +565,11 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
     <div class="card">
       <h2>加權平均殖利率與利差</h2>
       <p class="note" data-short="殖利率與利差皆為面額加權平均；可選擇項目、&lt;span class=&quot;tip&quot; data-tip=&quot;年期分組&quot;&gt;年期&lt;/span&gt;與&lt;span class=&quot;tip&quot; data-tip=&quot;順位&quot;&gt;順位&lt;/span&gt;。">殖利率與利差皆為兩市場合計的面額加權平均（殖利率 %、利差 bp）。可點選項目（可複選），點「全部」顯示所有項目。利差會跟著所選的殖利率：選公司債殖利率＋利差 → 公司債利差；選金融債殖利率＋利差 → 金融債利差；兩種殖利率都選（或只選利差）→ 公司債＋金融債合計的利差。年期依成交當時的剩餘年期分組（1年：1.5年以內；2年：1.5–2.5；3年：2.5–4；5年：4–6；7年：6–8.5；10年：8.5–12.5；15年以上：12.5年以上），選定年期後殖利率與利差都只計算該年期的成交。順位預設為「主順位」（非次順位的債券），可切換為「次順位」；殖利率與利差都只計算所選順位的成交，例如公司債殖利率＋5年＋主順位＝5年期主順位公司債的殖利率。</p>
-      <div class="seg" id="seg3b"><button class="on" data-v="all">全部</button><button data-v="c">公司債殖利率</button><button data-v="f">金融債殖利率</button><button data-v="rp">利差</button></div>
-      <div class="seg" id="seg3t" style="margin-left:8px"><button class="on" data-v="all">全部年期</button><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button data-v="5">5年</button><button data-v="7">7年</button><button data-v="10">10年</button><button data-v="15">15年以上</button></div>
-      <div class="seg" id="seg3s" style="margin-left:8px"><button class="on" data-v="senior">主順位</button><button data-v="sub">次順位</button></div>
+      <div class="row">
+        <div class="seg" id="seg3t"><button class="on" data-v="all">全部年期</button><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button data-v="5">5年</button><button data-v="7">7年</button><button data-v="10">10年</button><button data-v="15">15年以上</button></div>
+        <div class="seg" id="seg3s"><button class="on" data-v="senior">主順位</button><button data-v="sub">次順位</button></div>
+        <div class="seg" id="seg3b"><button class="on" data-v="all">全部</button><button data-v="c">公司債殖利率</button><button data-v="f">金融債殖利率</button><button data-v="rp">利差</button></div>
+      </div>
       <div class="chartbox"><canvas id="c3b"></canvas></div>
       <p class="note" style="margin-top:6px">點選圖上任一月份（或日期），下方會列出該期間符合目前選項（種類、年期、順位）的成交明細與利差，再點一次即可收合。</p>
       <div id="p3b" style="display:none">
