@@ -456,11 +456,6 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       <div class="tw" id="tbBench1"></div>
     </div>
     <div class="card">
-      <h2>公債殖利率曲線</h2>
-      <p class="note" data-short="各年期指標公債的平均殖利率，並與約 1 週前、1 個月前比較。">曲線為各年期指標公債的平均殖利率（櫃買中心指標利率行情表），並與約 1 週前、1 個月前的曲線比較（選擇多日區間時，另加區間起始日的曲線）。</p>
-      <div class="chartbox" style="height:320px"><canvas id="c1y"></canvas></div>
-    </div>
-    <div class="card">
       <h2>成交面額最大的 10 檔</h2>
       <p class="note" data-short="等殖＋處所合計，單位：億元；殖利率與利差為面額加權平均。點選任一檔可展開成交明細。">等殖與處所合計，成交面額單位：億元。年期為距到期日的剩餘年限、最近成交日為期間內最後一次成交（皆以期間內最後成交日計）。平均殖利率與<span class="tip" data-tip="利差">利差</span>為期間內兩市場成交的面額加權平均，利差只有公司債／金融債。點選任一檔，會在該列下方展開這檔在區間內的成交明細，再點一次即可收合。</p>
       <div class="tw" id="tbTop"></div>
@@ -510,6 +505,11 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
         <div class="seg" id="seg2b"><button class="on" data-v="all">全部</button><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button data-v="5">5年</button><button data-v="10">10年</button><button data-v="20">20年</button><button data-v="30">30年</button></div>
         <p class="note" id="note2b"></p>
         <div class="chartbox"><canvas id="c2b"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>公債殖利率曲線</h2>
+        <p class="note" data-short="各年期指標公債的平均殖利率，並與約 1 週前、1 個月前比較。">曲線為各年期指標公債的平均殖利率（櫃買中心指標利率行情表），並與約 1 週前、1 個月前的曲線比較（選擇多日區間時，另加區間起始日的曲線）。</p>
+        <div class="chartbox" style="height:320px"><canvas id="c1y"></canvas></div>
       </div>
     </div>
     <div class="card">
@@ -1311,19 +1311,6 @@ function renderT1(){
     {k:'last',t:'最近成交日',l:1,f:(v,r)=>r._sum?'':esc(v)+(r.traded?'':` <span class="tag unk" style="margin-left:4px">${noTrade}</span>`)});
   table($('tbBench1'), bcols, brows, {noSort:true});
 
-  // yield curve: selected day vs ~1 week / ~1 month earlier
-  const dayBefore = (n, unit) => { const dt = new Date(day.d); if(unit==='d') dt.setDate(dt.getDate()-n); else dt.setMonth(dt.getMonth()-n); const s = dt.toISOString().slice(0,10); const c = DAYS.filter(x=>x.d<=s); return c[c.length-1]; };
-  const curvePts = dd => dd ? TENORS.map(t=>{ const b=(dd.b||[]).find(x=>x[0]===t); return b && b[2]!=null ? {x:t, y:b[2], code:b[1]} : null; }).filter(Boolean) : [];
-  const wk = dayBefore(7,'d'), mo = dayBefore(1,'m');
-  const ds = [{type:'line', label:`${day.d}（${single?'資料日期':'區間結束日'}）`, endLabel:day.d.slice(5).replace('-','/'), data:curvePts(day), borderColor:css('--yc-now'), backgroundColor:css('--yc-now'), borderWidth:2.6, pointRadius:4, tension:0.25}];
-  if(!single && RD[0]!==wk && RD[0]!==mo) ds.push({type:'line', label:`${RD[0].d}（區間起始日）`, endLabel:'起始 '+RD[0].d.slice(5).replace('-','/'), data:curvePts(RD[0]), borderColor:css('--yc-start'), backgroundColor:css('--yc-start'), borderWidth:1.8, pointRadius:3, tension:0.25});
-  if(wk) ds.push({type:'line', label:`${wk.d}（約 1 週前）`, endLabel:'約 1 週前', data:curvePts(wk), borderColor:css('--yc-wk'), backgroundColor:css('--yc-wk'), borderWidth:2, borderDash:[5,3], pointRadius:3, tension:0.25});
-  if(mo) ds.push({type:'line', label:`${mo.d}（約 1 個月前）`, endLabel:'約 1 個月前', data:curvePts(mo), borderColor:css('--yc-mo'), backgroundColor:css('--yc-mo'), borderWidth:2, borderDash:[2,3], pointRadius:3, tension:0.25});
-  chart('c1y', {data:{datasets:ds}, options:{
-    interaction:{mode:'nearest', intersect:true},
-    plugins:{legend:{labels:{color:css('--muted'),boxWidth:12}}, tooltip:{callbacks:{label:c=>{ const p=c.raw; return p.name ? `${p.code} ${p.name}（${p.mkt}）剩餘 ${p.x} 年：${p.y.toFixed(4)}%` : `${c.dataset.label} ${p.x} 年期 ${p.code||''}：${p.y.toFixed(4)}%`; }}}},
-    scales:{x:{type:'linear', min:0, max:31, title:{display:true,text:'年期',color:css('--muted')}, ticks:{color:css('--muted'), callback:v=>[2,5,10,20,30].includes(v)? v+'年' : ''}, afterBuildTicks:a=>{ a.ticks=[0,2,5,10,20,30].map(v=>({value:v})); }, grid:{color:css('--line')}},
-            y:{title:{display:true,text:'殖利率 %',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
 
   // dy = remaining years to maturity on the latest trade day in the period (R is in date order)
   // also face-weighted average yield and spread over the period, and the last trade date
@@ -1351,7 +1338,25 @@ function renderT1(){
 }
 
 // ================= TAB 2 =================
+// 公債殖利率曲線 (公債 tab): benchmark yields on the selected / range-end day vs ~1 week and ~1 month earlier
+function drawYieldCurve(){
+  let RD = rangeDays(); if(!RD.length) RD = [curDay()];
+  const single = RD.length === 1, day = RD[RD.length-1];
+  const dayBefore = (n, unit) => { const dt = new Date(day.d); if(unit==='d') dt.setDate(dt.getDate()-n); else dt.setMonth(dt.getMonth()-n); const s = dt.toISOString().slice(0,10); const c = DAYS.filter(x=>x.d<=s); return c[c.length-1]; };
+  const curvePts = dd => dd ? TENORS.map(t=>{ const b=(dd.b||[]).find(x=>x[0]===t); return b && b[2]!=null ? {x:t, y:b[2], code:b[1]} : null; }).filter(Boolean) : [];
+  const wk = dayBefore(7,'d'), mo = dayBefore(1,'m');
+  const ds = [{type:'line', label:`${day.d}（${single?'資料日期':'區間結束日'}）`, endLabel:day.d.slice(5).replace('-','/'), data:curvePts(day), borderColor:css('--yc-now'), backgroundColor:css('--yc-now'), borderWidth:2.6, pointRadius:4, tension:0.25}];
+  if(!single && RD[0]!==wk && RD[0]!==mo) ds.push({type:'line', label:`${RD[0].d}（區間起始日）`, endLabel:'起始 '+RD[0].d.slice(5).replace('-','/'), data:curvePts(RD[0]), borderColor:css('--yc-start'), backgroundColor:css('--yc-start'), borderWidth:1.8, pointRadius:3, tension:0.25});
+  if(wk) ds.push({type:'line', label:`${wk.d}（約 1 週前）`, endLabel:'約 1 週前', data:curvePts(wk), borderColor:css('--yc-wk'), backgroundColor:css('--yc-wk'), borderWidth:2, borderDash:[5,3], pointRadius:3, tension:0.25});
+  if(mo) ds.push({type:'line', label:`${mo.d}（約 1 個月前）`, endLabel:'約 1 個月前', data:curvePts(mo), borderColor:css('--yc-mo'), backgroundColor:css('--yc-mo'), borderWidth:2, borderDash:[2,3], pointRadius:3, tension:0.25});
+  chart('c1y', {data:{datasets:ds}, options:{
+    interaction:{mode:'nearest', intersect:true},
+    plugins:{legend:{labels:{color:css('--muted'),boxWidth:12}}, tooltip:{callbacks:{label:c=>{ const p=c.raw; return p.name ? `${p.code} ${p.name}（${p.mkt}）剩餘 ${p.x} 年：${p.y.toFixed(4)}%` : `${c.dataset.label} ${p.x} 年期 ${p.code||''}：${p.y.toFixed(4)}%`; }}}},
+    scales:{x:{type:'linear', min:0, max:31, title:{display:true,text:'年期',color:css('--muted')}, ticks:{color:css('--muted'), callback:v=>[2,5,10,20,30].includes(v)? v+'年' : ''}, afterBuildTicks:a=>{ a.ticks=[0,2,5,10,20,30].map(v=>({value:v})); }, grid:{color:css('--line')}},
+            y:{title:{display:true,text:'殖利率 %',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
+}
 function renderT2(){
+  drawYieldCurve();
   const day = curDay();
   const R = recs(day).filter(r=>r.type==='公債');
   const bench = {}; (day.b||[]).forEach(b=>bench[b[0]]=b);
