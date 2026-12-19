@@ -690,6 +690,11 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       </div>
       <div id="info4i" class="note"></div>
       <div class="seg" id="seg4iS" style="display:none;margin-top:6px"></div>
+      <h3 id="h4iB" style="display:none">各債券成交彙總</h3>
+      <div class="tw scroll" id="tb4iB"></div>
+      <h3 id="h4iR" style="display:none">所有成交紀錄</h3>
+      <div class="tw scroll" id="tb4iR"></div>
+      <h3 class="sub-h" id="h4iC" style="display:none">每日成交面額</h3>
       <div class="chartbox" id="cb4i" style="display:none"><canvas id="c4i"></canvas></div>
       <div id="box4iS" style="display:none">
         <h3 class="sub-h">各年期成交利差走勢</h3>
@@ -697,10 +702,6 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
         <div class="seg" id="seg4iT"></div>
         <div class="chartbox"><canvas id="c4iS"></canvas></div>
       </div>
-      <h3 id="h4iB" style="display:none">各債券成交彙總</h3>
-      <div class="tw scroll" id="tb4iB"></div>
-      <h3 id="h4iR" style="display:none">所有成交紀錄</h3>
-      <div class="tw scroll" id="tb4iR"></div>
     </div>
     <div class="card">
       <h2>債券成交查詢</h2>
@@ -2045,7 +2046,7 @@ let SEL4S = 'senior';                       // 發行公司成交查詢：'senio
 $('dl4i').innerHTML = ISSUER4.list.map(x=>`<option value="${esc(x.name)}">${esc([x.stock, x.id].filter(Boolean).join('　'))}</option>`).join('');
 function renderT4i(){
   const q = $('q4i').value.trim();
-  const clear = msg => { $('info4i').textContent = msg; ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iB','h4iR','box4iS','seg4iS'].forEach(id=>$(id).style.display='none'); ['c4i','c4iS'].forEach(id=>{ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }); };
+  const clear = msg => { $('info4i').textContent = msg; ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iC','h4iB','h4iR','box4iS','seg4iS'].forEach(id=>$(id).style.display='none'); ['c4i','c4iS'].forEach(id=>{ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }); };
   if(!q) return clear('請輸入發行公司名稱、統一編號或股票代號。');
   const L = ISSUER4.list;
   // short-name fallback (e.g. 台積電 -> bonds named 台積…): the issuer most of the matching bonds belong to
@@ -2072,7 +2073,7 @@ function renderT4i(){
   const nGuess = [...codes].filter(c=>ISSUER4.guessed.has(c) && by[c]).length;
   $('info4i').innerHTML = `<b>${esc(hit.name)}</b>${hit.stock ? `（股票代號 ${esc(hit.stock)}）` : ''}｜${esc(rangeLabel())}｜共 ${codes.size} 檔債券，區間內有成交 ${bonds.length} 檔、${new Set(rows.map(r=>r.d)).size} 天、${rows.length} 筆紀錄，合計面額 ${fY(sum(rows))} 億元`
     + (nGuess ? `<br><span class="dim">其中 ${nGuess} 檔未列在櫃買發行月報表，發行人依債券代號前 4 碼推定。</span>` : '');
-  if(!rows.length){ ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iB','h4iR','box4iS'].forEach(id=>$(id).style.display='none'); return; }
+  if(!rows.length){ ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iC','h4iB','h4iR','box4iS'].forEach(id=>$(id).style.display='none'); return; }
   // spread trend by issue tenor (subordinated bonds as their own groups); multi-select, default = the tenor with the largest face
   const grpOf = r => { const t = TERM4[r.code]; return t==null ? '年期不明' : (t>=99 ? '永續' : tenorLabel(t)); };
   const grpOrd = g => { const m = /^([\d.]+)年/.exec(g); return m ? +m[1] : g.startsWith('永續') ? 999 : 9999; };
@@ -2101,7 +2102,7 @@ function renderT4i(){
               y:{title:{display:true,text:'利差 bp',color:css('--muted')},ticks:{color:css('--muted')},grid:{color:css('--line')}}}}});
   };
   if(groups.length) drawS();
-  ['cb4i','h4iB','h4iR'].forEach(id=>$(id).style.display='');
+  ['cb4i','h4iC','h4iB','h4iR'].forEach(id=>$(id).style.display='');
   const labels = [...new Set(rows.map(r=>r.d))].sort();
   const fOf = (m,d) => sum(rows.filter(r=>r.d===d && r.mkt===m))/YI;
   chart('c4i', {type:'bar', data:{labels, datasets:[
