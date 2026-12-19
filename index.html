@@ -241,6 +241,38 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 .kchip{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--k);margin-right:5px;vertical-align:-1px}
 #q12kind button .kchip{margin-right:6px}
 @media (max-width:700px){.cal .d{min-height:72px;padding:3px}.cal .ev{font-size:11px;padding:1px 3px}.cal .ev .x{font-size:10.5px}}
+.cal .dots{display:none}
+#cal12ag{display:none}
+@media (max-width:640px){
+  #q12kind{display:flex;flex-wrap:wrap;width:100%;border:0;gap:6px;overflow:visible}
+  #q12kind button{border:1px solid var(--line-strong);border-radius:16px;height:30px;padding:0 11px;font-size:13px}
+  #q12nav{width:100%;display:flex}
+  #q12nav button{flex:1}
+  .cal .d{min-height:46px;padding:4px 2px;text-align:center}
+  .cal .d .ev{display:none}
+  .cal .d .n{font-size:14px;margin:0}
+  .cal .d.has{cursor:pointer}
+  .cal .d.has .n{color:var(--ink)}
+  .cal .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:3px}
+  .cal .dots i{width:7px;height:7px;border-radius:50%;background:var(--k)}
+  #cal12ag{display:block;margin-top:14px}
+  .cal.ag{display:block;border:0;background:none}
+  .cal.ag .agd{padding:10px 0 12px;border-top:1px solid var(--line);scroll-margin-top:12px}
+  .cal.ag .agh{font-weight:700;font-size:15px;margin-bottom:4px}
+  .cal.ag .agd.today .agh{color:var(--accent)}
+  .cal.ag .agh span{font-size:12px;font-weight:600;margin-left:8px;padding:1px 7px;border-radius:10px;background:var(--accent);color:#fff}
+  .cal.ag .ev{font-size:14.5px;padding:7px 10px;margin-top:6px;border-left-width:4px;overflow-wrap:normal;word-break:normal}
+  .cal.ag .ev .x{font-size:13.5px;margin-top:2px}
+  .cal.ag .ev.bi::after{content:'點一下看詳細內容 ›';display:block;font-size:12px;color:var(--muted);margin-top:3px}
+  .cal.ag .ev.bi.on::after{content:'再點一下收合'}
+  .cal.ag #cal12d .issbox{margin:8px 0 4px}
+  #cal12d{scroll-margin-top:12px}
+  #cal12d .issbox{padding:10px 11px}
+  #cal12d .issbox h3{font-size:15px;line-height:1.45}
+  #cal12d .cbcdoc{font-size:14px;line-height:1.7}
+  #cal12d dl{grid-template-columns:1fr;gap:0}
+  #cal12d dt{margin-top:6px}
+}
 @media (max-width:600px){.ribbon .rb{padding:8px 6px;grid-template-areas:"t t" "y y" "c c" "s s"}.ribbon .y{font-size:17px}.ribbon .c{grid-area:c;justify-self:start;font-size:11.5px}.ribbon .s,.ribbon .s.today{display:block;justify-self:start;font-size:11px;line-height:1.35;margin-top:2px;font-variant-numeric:tabular-nums}.ribbon .sl{display:block;font-size:10.5px}}
 .print-only{display:none}
 #toast{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:min(92vw,560px);padding:10px 16px;border-radius:8px;background:var(--head);color:var(--head-ink);font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -805,6 +837,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
         <b id="q12title" style="font-size:17px;min-width:110px"></b>
         <div class="seg" id="q12kind" style="margin:0"></div>      </div>
       <div id="cal12"></div>
+      <div id="cal12ag"></div>
       <div id="cal12d"></div>
     </div>
     <div class="card">
@@ -2817,7 +2850,7 @@ function calEvents(){
   // economic data: once released, c[4] holds the result (e.g. 年增 +2.33%), shown instead of the release time
   // a held CBC meeting also carries the decision press release: c[5] its URL, c[6] its text (lines joined by backslash + n); click shows it
   (DATA.cal||[]).forEach(c=>{ const k = CAL_KIND[c[1]] ? c[1] : 'M', res = c[4] || '', doc = (k==='C' || k==='F') && c[6] ? c[6] : null;
-    ev.push({d:c[0], k, t:c[2]||'', res, det:c[3]||'', x:res || ((k==='E'||k==='M') ? (c[3]||'') : ''), ...(doc ? {bkey:k+'|'+c[0], url:c[5]||'', doc} : {}),
+    ev.push({d:c[0], k, t:c[2]||'', res, det:c[3]||'', x:res || ((k==='E'||k==='M'||k==='F'||k==='C') ? (c[3]||'') : ''), ...(doc ? {bkey:k+'|'+c[0], url:c[5]||'', doc} : {}),
       tip:[c[2], k==='E' ? (res ? '公布結果：'+res+'（'+(c[3]||'')+' 公布）' : (c[3]||'')+' 公布') : (k==='C' || k==='F') && res ? '決議：'+res+'\n'+(c[3]||'') : c[3],
         doc ? (k==='F' ? '點一下看聯準會政策聲明' : '點一下看決議新聞稿') : ''].filter(Boolean).join('\n')}); });
   // bond issues: one event per issuer and issue date (tranches added up); no bond code yet = not issued yet (dashed, like planned auctions)
@@ -2932,12 +2965,27 @@ function renderT12(){
   let h = WEEK.split('').map(w=>`<div class="h">${w}</div>`).join('');
   for(const d = new Date(start); d <= end; d.setDate(d.getDate()+1)){
     const k = iso(d), cls = ['d', d.getMonth()!==SEL12.m ? 'out' : '', (d.getDay()===0||d.getDay()===6) ? 'we' : '', k===tdy ? 'today' : ''].filter(Boolean).join(' ');
-    h += `<div class="${cls}"><div class="n">${d.getDate()}</div>${(byDay[k]||[]).map(chip).join('')}</div>`;
+    const de = byDay[k] || [];
+    h += `<div class="${cls}${de.length && d.getMonth()===SEL12.m ? ' has' : ''}" data-d="${k}"><div class="n">${d.getDate()}</div>${de.map(chip).join('')}`
+      + (de.length ? `<div class="dots">${de.map(e=>`<i style="--k:var(${CAL_KIND[e.k].c})"></i>`).join('')}</div>` : '') + `</div>`;
   }
+  // phones: the grid shrinks to a month overview with coloured dots, and this month's events are listed day by day below it
+  const dp = $('cal12d'); $('cal12').after(dp);   // the detail panel may sit inside the agenda list: take it out before rebuilding
   $('cal12').innerHTML = `<div class="cal">${h}</div>`;
-  // bond issue chips: click shows the issue details under the calendar (click again to close)
-  $('cal12').querySelectorAll('.ev.bi').forEach(el=>el.onclick = ()=>{ SEL12.b = SEL12.b===el.dataset.b ? null : el.dataset.b; renderT12(); if(SEL12.b) $('cal12d').scrollIntoView({behavior:'smooth', block:'nearest'}); });
+  const agDays = Object.keys(byDay).filter(k=>k.slice(0,7)===`${SEL12.y}-${pad2(SEL12.m+1)}`).sort();
+  $('cal12ag').innerHTML = agDays.length ? `<div class="cal ag">` + agDays.map(k=>{ const dd = new Date(k+'T00:00:00');
+      return `<div class="agd${k===tdy ? ' today' : ''}" id="ag-${k}"><div class="agh">${dd.getMonth()+1}/${dd.getDate()}（${WEEK[dd.getDay()]}）${k===tdy ? '<span>今天</span>' : ''}</div>${byDay[k].map(chip).join('')}</div>`; }).join('') + `</div>`
+    : `<p class="note">這個月沒有符合勾選類別的事件。</p>`;
+  const phone = matchMedia('(max-width:640px)').matches;
+  // tapping a day with events on the phone overview jumps to that day in the list
+  $('cal12').querySelectorAll('.d.has').forEach(el=>el.onclick = ()=>{ if(!matchMedia('(max-width:640px)').matches) return;
+    const t = $('ag-'+el.dataset.d); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); });
+  // clickable chips (bond issue, auction, CBC, FOMC): click shows the details under the calendar (click again to close)
+  $('t12').querySelectorAll('#cal12 .ev.bi, #cal12ag .ev.bi').forEach(el=>el.onclick = ev2=>{ ev2.stopPropagation();
+    SEL12.b = SEL12.b===el.dataset.b ? null : el.dataset.b; renderT12();
+    if(SEL12.b) $('cal12d').scrollIntoView({behavior:'smooth', block: matchMedia('(max-width:640px)').matches ? 'start' : 'nearest'}); });
   renderIssue12(ev.find(e=>e.bkey && e.bkey===SEL12.b));
+  if(phone && SEL12.b){ const on = $('cal12ag').querySelector('.ev.on'); if(on) on.after(dp); }
   // next 30 days (today included)
   const lim = new Date(now); lim.setDate(lim.getDate() + 30); const limIso = iso(lim);
   const up = ev.filter(e=>e.d >= tdy && e.d <= limIso);
