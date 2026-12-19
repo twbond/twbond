@@ -380,6 +380,14 @@ select,input[type=text],input[type=date]{height:32px;padding:0 10px;border-radiu
 .seg{border-radius:var(--radius)}
 .seg button{height:30px;padding:0 13px;font-size:13.5px}
 .seg button.on{font-weight:600}
+/* phones: a button group that does not fit on one line wraps onto the next line (each choice keeps its own outline) instead of squeezing its labels */
+@media (max-width:640px){
+  .seg{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;border:0;border-radius:0;overflow:visible;background:none}
+  .seg button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line-strong);border-radius:var(--radius);padding:0 11px;font-size:13.5px}
+  .seg button:first-child{border-left:1px solid var(--line-strong)}
+  .seg button.on{border-color:var(--accent)}
+  .row{flex-wrap:wrap}
+}
 main :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* header: dark fields, brass main action */
 header select,header input[type=date]{background:rgba(255,255,255,.07);color:var(--head-ink);border:1px solid var(--head-line);color-scheme:dark}
@@ -566,6 +574,17 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
         <p class="note" data-short="各年期指標公債的平均殖利率，並與約 1 週前、1 個月前比較。">曲線為各年期指標公債的平均殖利率（櫃買中心指標利率行情表），並與約 1 週前、1 個月前的曲線比較（選擇多日區間時，另加區間起始日的曲線）。</p>
         <div class="chartbox" style="height:320px"><canvas id="c1y"></canvas></div>
       </div>
+    </div>
+    <div class="card">
+      <h2>公債標售與 NCD 利差</h2>
+      <p class="note" data-short="2、5、10 年期公債標售的最高得標利率，減去當時最近一次 NCD 的得標利率（bp）。">每次 2 年、5 年、10 年期公債標售（新發與增額）的最高得標利率，減去標售日當天或之前最近一次已開標的央行 NCD 加權平均得標利率，單位 bp。公債年期與 NCD 期別都可單選或複選（至少選一項）。顏色代表公債年期；NCD 364 天期為實線、2 年期為虛線。資料來源：中央銀行公債開標結果新聞稿（2023 年 11 月起）與 NCD 標售資料；2024 年 2 月以前的 NCD 以發行日代替開標日。</p>
+      <div class="row">
+        <div class="seg" id="seg2st"><button class="on" data-v="2">2 年</button><button class="on" data-v="5">5 年</button><button class="on" data-v="10">10 年</button></div>
+        <div class="seg" id="seg2sk"><button class="on" data-v="364">NCD 364 天期</button><button data-v="2y">NCD 2 年期</button></div>
+      </div>
+      <div class="chartbox"><canvas id="c2s"></canvas></div>
+      <h3 class="sub-h">每次標售明細</h3>
+      <div class="tw scroll" id="tb2s"></div>
     </div>
     <div class="card">
       <h2>央行 NCD 標售利率走勢</h2>
@@ -1533,8 +1552,49 @@ function drawNcd(){
   rows.sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:0);
   table($('tb2n'), [{k:'d',t:'發行日',l:1},{k:'t',t:'期別',l:1},{k:'a',t:'發行總額(億)',f:fI},{k:'w',t:'得標總額(億)',f:fI},{k:'y',t:'加權平均得標利率%',f:v=>fN(v,3)},{k:'chg',t:'較上次同期別(bp)',f:v=>fChg(v,1)}], rows.slice(0,12), {noSort:true});
 }
+// 公債標售與 NCD 利差 (公債 tab): highest winning rate of each 2/5/10-year government bond auction minus the latest NCD rate
+//   auctioned on or before that day (NCD auction date from the calendar's NCD events, issue date before 2024-02)
+const NCD_AD = {};
+(DATA.cal||[]).forEach(c=>{ if(c[1]!=='N') return; const m = /發行日 (\d{4}-\d\d-\d\d)/.exec(c[3]||''); if(m) NCD_AD[(/364/.test(c[2]) ? '364' : '2y') + '|' + m[1]] = c[0]; });
+let SEL2ST = new Set([2,5,10]), SEL2SK = new Set(['364']);
+function drawAucNcd(){
+  if(!$('c2s')) return;
+  const multi = (sel, id, conv, redraw) => document.querySelectorAll(`#${id} button`).forEach(b=>{ const v = conv(b.dataset.v); b.classList.toggle('on', sel.has(v));
+    b.onclick = ()=>{ if(sel.has(v)){ if(sel.size>1) sel.delete(v); } else sel.add(v); redraw(); }; });
+  multi(SEL2ST, 'seg2st', Number, drawAucNcd); multi(SEL2SK, 'seg2sk', String, drawAucNcd);
+  // latest NCD of tenor k known on date d: [auction date, issue date, rate]
+  const ncdL = {}; NCD_K.forEach(o=>ncdL[o.k] = (NCD[o.k]||[]).map(r=>[NCD_AD[o.k+'|'+r[0]] || r[0], r[0], r[3]]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  const ncdAt = (k, d) => { let r = null; for(const x of ncdL[k]){ if(x[0] <= d) r = x; else break; } return r; };
+  const rows = AUC.filter(a=>[2,5,10].includes(a.tenor) && a.hi!=null).map(a=>{
+    const o = {d:a.ad, code:a.code, tenor:a.tenor, reopen:a.reopen, hi:a.hi, wa:a.wa};
+    NCD_K.forEach(n=>{ const x = ncdAt(n.k, a.ad); o['n'+n.k] = x; o['s'+n.k] = x ? (a.hi - x[2])*100 : null; });
+    return o; }).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0);
+  if(!rows.length){ $('tb2s').innerHTML = '<p class="note">尚無公債標售資料。</p>'; return; }
+  const ts = d => Date.parse(d + 'T00:00:00');
+  const ym = v => { const d = new Date(v); return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}`; };
+  const ds = [];
+  [2,5,10].forEach((t,i)=>{ if(!SEL2ST.has(t)) return; const col = css(TEN_COLORS[i]);
+    NCD_K.forEach(n=>{ if(!SEL2SK.has(n.k)) return;
+      const data = rows.filter(r=>r.tenor===t && r['s'+n.k]!=null).map(r=>({x:ts(r.d), y:r['s'+n.k], r, n}));
+      if(data.length) ds.push({type:'line', label:`${t} 年 − NCD ${n.t}`, data, borderColor:col, backgroundColor:col, borderWidth:1.8, borderDash:n.k==='2y' ? [5,4] : [], pointRadius:3.5, pointHoverRadius:5, tension:0}); }); });
+  const xs = rows.map(r=>ts(r.d));
+  chart('c2s', {data:{datasets:ds}, options:{
+    interaction:{mode:'nearest', intersect:true},
+    plugins:{tooltip:{callbacks:{title:its=>its.length ? its[0].raw.r.d : '', label:c=>{ const p = c.raw, r = p.r, x = r['n'+p.n.k];
+      return [`${r.code} ${aucShort(r.code)} ${r.tenor}年${r.reopen?' 增額':' 新發'}：最高得標 ${fN(r.hi)}%`, `NCD ${p.n.t}（${x[0]} 開標）：${fN(x[2],3)}%`, `利差：${p.y>=0?'+':''}${p.y.toFixed(1)} bp`]; }}}},
+    scales:{x:{type:'linear', min:Math.min(...xs) - 15*864e5, max:Math.max(...xs) + 15*864e5, ticks:{color:css('--muted'), maxRotation:0, autoSkipPadding:24, callback:ym}, grid:{display:false}},
+            y:{grace:'10%', title:{display:true,text:'利差 bp',color:css('--muted')}, ticks:{color:css('--muted')},
+               grid:{color:c=>c.tick && c.tick.value===0 ? css('--muted') : css('--line'), lineWidth:c=>c.tick && c.tick.value===0 ? 1.4 : 1}}}}});
+  const sp = v => v==null ? '–' : `<b>${v>=0?'+':''}${v.toFixed(1)}</b>`;
+  const cols = [{k:'d',t:'標售日',l:1},{k:'code',t:'期別',l:1,f:(v,r)=>`${esc(v)} ${esc(aucShort(v))}<span class="dim">（${r.tenor}年${r.reopen?'・增額':'・新發'}）</span>`},
+    {k:'hi',t:'最高得標利率%',f:v=>fN(v)},{k:'wa',t:'加權平均得標利率%',f:v=>fN(v)}];
+  NCD_K.forEach(n=>{ if(!SEL2SK.has(n.k)) return;
+    cols.push({k:'n'+n.k,t:`NCD ${n.t} 開標日`,l:1,f:v=>v ? v[0] : '–'}, {k:'n'+n.k,t:`NCD ${n.t} 利率%`,f:v=>v ? fN(v[2],3) : '–'}, {k:'s'+n.k,t:`利差(bp)`,f:sp}); });
+  table($('tb2s'), cols, rows.filter(r=>SEL2ST.has(r.tenor)).slice().reverse(), {noSort:true});
+}
 function renderT2(){
   drawYieldCurve();
+  drawAucNcd();
   drawNcd();
   const day = curDay();
   const R = recs(day).filter(r=>r.type==='公債');
