@@ -496,6 +496,20 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       <div class="tw" id="tbBench1"></div>
     </div>
     <div class="card">
+      <h2>等殖系統買賣超（依行業別）</h2>
+      <p class="note" data-short="櫃買中心等殖成交系統買賣超日報，依交易商行業別；面額，單位億元。僅等殖系統，不含處所。">資料來源：櫃買中心「債券等殖成交系統買賣超統計日報表」（債券 › 公債、公司債與金融債統計 › 日統計 › 等殖成交系統行情表 › (等)買賣超）。櫃買中心依交易商的行業別（銀行、證券、票券）彙總當日各債券的買超面額與賣超面額；同一行業內有的機構買超、有的賣超，兩者會同時出現。淨額＝買超 − 賣超（億元，正值為淨買進、負值為淨賣出）。這份報表只涵蓋等殖成交系統，處所議價沒有買賣超資料；也只分交易商行業別，看不出外資、投信等投資人的動向。同一檔債券各行業的淨額加總為零，所以可看出當日（或區間內）哪個行業向哪個行業買進。</p>
+      <p class="note" id="note1np"></p>
+      <div class="row">
+        <div class="seg" id="seg1np"><button class="on" data-v="all">全部</button><button data-v="gov">公債</button><button data-v="cf">公司債與金融債</button></div>
+      </div>
+      <div class="chartbox" id="box1np" style="height:200px"><canvas id="c1np"></canvas></div>
+      <h3 class="sub-h">個別債券</h3>
+      <p class="note" id="note1npt"></p>
+      <div class="tw scroll" id="tb1np"></div>
+      <h3 class="sub-h">買賣超走勢</h3>
+      <div class="chartbox"><canvas id="c1np2"></canvas></div>
+    </div>
+    <div class="card">
       <h2>成交面額最大的 10 檔</h2>
       <p class="note" data-short="等殖＋處所合計，單位：億元；殖利率與利差為面額加權平均。點選任一檔可展開成交明細。">等殖與處所合計，成交面額單位：億元。年期為距到期日的剩餘年限、最近成交日為期間內最後一次成交（皆以期間內最後成交日計）。平均殖利率與<span class="tip" data-tip="利差">利差</span>為期間內兩市場成交的面額加權平均，利差只有公司債／金融債。點選任一檔，會在該列下方展開這檔在區間內的成交明細，再點一次即可收合。</p>
       <div class="tw" id="tbTop"></div>
@@ -1393,6 +1407,59 @@ function renderT1(){
     {label:'等殖', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>r.mkt==='E')),0)/YI), backgroundColor:css('--c-mkt-e'), stack:'s'},
     {label:'處所', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>r.mkt==='O')),0)/YI), backgroundColor:css('--c-mkt-o'), stack:'s'}]},
     options:{layout:{padding:{top:20}}, plugins:{stackTotals:{digits:'auto'}}, scales:{x:{stacked:true,ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},y:{stacked:true,grace:'8%',ticks:{color:css('--muted')},grid:{color:css('--line')}}}}});
+  drawNetPos();
+}
+
+// 等殖系統買賣超 (總覽 tab): TPEx EBTS net positions by dealer industry (DATA.np, update-netpos.ps1)
+const NP = DATA.np || {};
+const NP_IND = {B:{t:'銀行',c:'--fin'}, S:{t:'證券',c:'--corp'}, T:{t:'票券',c:'--esg-c4'}, I:{t:'保險',c:'--esg-c1'}, O:{t:'其他',c:'--muted'}};
+let SEL1NP = 'all';
+function drawNetPos(){
+  if(!$('c1np')) return;
+  let RD = rangeDays(); if(!RD.length) RD = [curDay()];
+  const single = RD.length === 1;
+  const okType = code => { const t = typeOf(code); return SEL1NP==='all' || (SEL1NP==='gov' ? t==='公債' : t==='公司債' || t==='金融債'); };
+  const rowsOf = d => (NP[d.d] || []).filter(r=>okType(r[0]));
+  const npDays = RD.filter(d=>NP[d.d]).length;
+  document.querySelectorAll('#seg1np button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===SEL1NP); b.onclick = ()=>{ SEL1NP = b.dataset.v; drawNetPos(); }; });
+  if(!Object.keys(NP).length){ $('note1np').textContent = '尚無買賣超資料（下次資料更新後會出現）。'; return; }
+  // by industry: long, short, net over the range
+  const ind = {}; RD.forEach(d=>rowsOf(d).forEach(r=>{ const x = ind[r[1]] || (ind[r[1]] = {lo:0, sh:0}); x.lo += r[2]; x.sh += r[3]; }));
+  const keys = Object.keys(NP_IND).filter(k=>ind[k] || 'BST'.includes(k));
+  const net = k => ind[k] ? ind[k].lo - ind[k].sh : 0;
+  const totLo = Object.values(ind).reduce((a,x)=>a+x.lo,0);
+  const span = single ? RD[0].d : `${RD[0].d} 至 ${RD[RD.length-1].d}`;
+  $('note1np').textContent = `${span}${single ? '' : `（${RD.length} 個交易日，其中 ${npDays} 日有買賣超）`}：` + (totLo ? keys.map(k=>`${NP_IND[k].t} ${net(k)>0?'淨買超':net(k)<0?'淨賣超':'持平'} ${Math.abs(net(k)).toFixed(2)} 億`).join('；') + '。' : '沒有符合的買賣超資料。');
+  const col = k => css(NP_IND[k].c);
+  chart('c1np', {type:'bar', data:{labels:keys.map(k=>NP_IND[k].t), datasets:[{label:'淨額（億元）', data:keys.map(net), backgroundColor:keys.map(col), borderRadius:3, barThickness:22}]},
+    options:{indexAxis:'y', interaction:{mode:'nearest', intersect:true, axis:'y'},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>{ const x = ind[keys[c.dataIndex]] || {lo:0, sh:0}; return [`淨額 ${c.raw>0?'+':''}${c.raw.toFixed(2)} 億`, `買超 ${x.lo.toFixed(2)} 億、賣超 ${x.sh.toFixed(2)} 億`]; }}}},
+      scales:{x:{grace:'10%', title:{display:true,text:'← 淨賣超　億元　淨買超 →',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}, y:{ticks:{color:css('--ink'), font:{weight:'600'}}, grid:{display:false}}}}});
+
+  // per bond over the range
+  const by = {};
+  RD.forEach(d=>{ const rr = rowsOf(d); if(!rr.length) return; const day = recs(d); const bench = new Set((d.b||[]).map(b=>b[1]));
+    rr.forEach(r=>{ const x = by[r[0]] || (by[r[0]] = {code:r[0], name:NAMES[r[0]]||'', type:typeOf(r[0]), lo:0, sh:0, n:{}, q:{}, nd:new Set(), hot:false, dy:null, fE:0, seen:new Set()});
+      x.lo += r[2]; x.sh += r[3]; x.n[r[1]] = (x.n[r[1]]||0) + r[2] - r[3]; const q0 = x.q[r[1]] || (x.q[r[1]] = [0,0]); q0[0] += r[2]; q0[1] += r[3]; x.nd.add(d.d); if(bench.has(r[0])) x.hot = true;
+      if(!x.seen.has(d.d)){ x.seen.add(d.d); day.filter(q=>q.code===r[0] && q.mkt==='E').forEach(q=>{ x.fE += q.face||0; if(q.dy!=null) x.dy = q.dy; if(!x.name) x.name = q.name; }); } }); });
+  const list = Object.values(by).sort((a,b)=>b.lo-a.lo);
+  const LIM = 50;
+  $('note1npt').textContent = list.length ? `共 ${list.length} 檔，依買超合計由大到小排列${list.length>LIM?`，顯示前 ${LIM} 檔`:''}；各行業欄位為淨額（億元，正值淨買超、負值淨賣超），滑鼠移到數字上可看買超與賣超。` : '';
+  const fNet = (v, q) => v==null ? '<span class="dim">–</span>' : `<span class="${v>0?'up':v<0?'down':'dim'}" title="買超 ${q[0].toFixed(2)} 億、賣超 ${q[1].toFixed(2)} 億">${v>0?'+':''}${v.toFixed(2)}</span>`;
+  const indCols = keys.map(k=>({k:'n'+k, t:NP_IND[k].t+'淨額', f:(v,r)=>fNet(r.n[k], r.q[k])}));
+  const cols = [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:(v,r)=>esc(v)+(r.type==='公債' && r.hot ? ' <span class="tag hot">指標券</span>' : '')},{k:'type',t:'種類',l:1},
+    {k:'dy',t:'剩餘年限',f:v=>v==null?'–':fN(v,2)+' 年'},...indCols,{k:'lo',t:'買超合計(億)',f:v=>v.toFixed(2)},{k:'fE',t:'等殖成交面額(億)',f:fY}];
+  if(!single) cols.push({k:'days',t:'有買賣超天數',f:(v,r)=>fI(r.nd.size)});
+  table($('tb1np'), cols, list.slice(0, LIM), {noSort:true});
+  if(!list.length) $('tb1np').querySelector('td.empty').textContent = single ? '當日沒有符合的買賣超資料' : '區間內沒有符合的買賣超資料';
+
+  // trend: net by industry per day (or month)
+  const G = groupKeys(RD);
+  const ds = keys.map(k=>({label:NP_IND[k].t, data:G.map(g=>{ let v = 0; g.days.forEach(d=>rowsOf(d).forEach(r=>{ if(r[1]===k) v += r[2]-r[3]; })); return Math.round(v*100)/100; }), backgroundColor:col(k), stack:'s'}));
+  chart('c1np2', {type:'bar', data:{labels:G.map(g=>g.key), datasets:ds}, options:{
+    plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label} ${c.raw>0?'+':''}${c.raw.toFixed(2)} 億`}}},
+    scales:{x:{stacked:true, ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16}, grid:{display:false}},
+            y:{stacked:true, grace:'8%', title:{display:true,text:'淨額 億元',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
 }
 
 // ================= TAB 2 =================
