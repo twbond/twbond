@@ -458,10 +458,10 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
   <nav id="nav">
     <button data-t="t1" class="on">總覽</button>
     <button data-t="t2">公債</button>
+    <button data-t="t10">公債標售</button>
     <button data-t="t3">公司債/金融債</button>
     <button data-t="t6">發行/到期概況</button>
     <span class="ngap" aria-hidden="true"></span>
-    <button data-t="t10">標售紀錄</button>
     <button data-t="t12">行事曆</button>
     <button data-t="t11">董事會額度</button>
     <span class="ngap" aria-hidden="true"></span>
@@ -790,10 +790,10 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
     </div>
   </section>
 
-  <!-- 10 標售紀錄 -->
+  <!-- 10 公債標售 -->
   <section class="tab" id="t10">
     <div class="card">
-      <h2>標售紀錄</h2>
+      <h2>公債標售</h2>
       <p class="note" id="q10note"></p>
       <div class="row" style="align-items:center;gap:12px">
         <div class="seg" id="q10kind" style="margin:0"><button class="on" data-v="G">公債</button><button data-v="C">非公債</button></div>
@@ -2489,7 +2489,7 @@ document.querySelectorAll('#t9 .seg9').forEach(seg=>seg.querySelectorAll('button
   seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on', SEG9[k]==='all' ? x.dataset.v==='all' : SEG9[k].includes(x.dataset.v)));
   renderT9(); }));
 
-// ================= TAB 10 標售紀錄 =================
+// ================= TAB 10 公債標售 =================
 // 公債: central bank auction press releases (data.js "auction" = [code, reopen, tenor, auctionDate, issueDate,
 //       amount(億), coupon, totalBids(億), bidToCover, lowest, highest, weightedAvg])
 // 非公債: issue.js issued tranches of one issuer (amount, coupon) — the TPEx monthly issuance reports
