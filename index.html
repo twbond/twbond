@@ -930,7 +930,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       <p class="note" id="q11note"></p>
       <div class="row" style="align-items:center;gap:12px">
         <input type="text" id="q11co" placeholder="篩選發行公司名稱或代號，例如 遠東新、1402" style="width:300px;max-width:100%">
-        <div class="seg" id="q11per" style="margin:0"><button data-v="1">近 1 年</button><button class="on" data-v="2">近 2 年</button><button data-v="3">近 3 年</button></div>
+        <div class="seg" id="q11per" style="margin:0"><button data-v="3">近 3 個月</button><button data-v="12">近 1 年</button><button class="on" data-v="24">近 2 年</button><button data-v="36">近 3 年</button></div>
         <div class="seg" id="q11st" style="margin:0"><button class="on" data-v="all">全部</button><button data-v="left">尚有剩餘額度</button><button data-v="used">已用完</button></div>
       </div>
       <div id="q11info" class="note" style="margin-top:8px"></div>
@@ -2978,7 +2978,7 @@ $('q10co').addEventListener('keydown', e=>{ if(e.key==='Enter') query10(); });
 //   kind: 0 resolution, 1 correction of a resolution, 2 supplement (issue terms of an earlier resolution: not a new limit)
 // issued since the resolution: issue.js issued + recent, corporate bonds (type C, B codes) of the same issuer issued on/after the board date
 const BRD = (DATA.board||[]).map(b=>({ad:b[0], cid:b[1], abbr:b[2], bd:b[3]||b[0], iss:b[4]||'', shelf:b[5], amt:b[6], kind:b[7], subj:b[8]||'', amtT:b[9]||''}));
-const SEL11 = {years:2, st:'all', key:null};
+const SEL11 = {months:24, st:'all', key:null};
 const normCo = s => String(s||'').replace(/臺/g,'台').replace(/[\s　()（）]/g,'');
 const ISS_BY_NAME = (()=>{ const m = {}; if(ISS && ISS.issuers) ISS.issuers.forEach((x,i)=>{ const k = normCo(x[0]); (m[k] = m[k] || []).push(i); }); return m; })();
 const ISS_BY_STOCK = (()=>{ const m = {}; if(ISS && ISS.issuers) ISS.issuers.forEach((x,i)=>{ if(x[2]) (m[x[2]] = m[x[2]] || []).push(i); }); return m; })();
@@ -3041,11 +3041,11 @@ function board11(){
 let BOARD11 = null;
 function renderT11(){
   if(!BOARD11) BOARD11 = board11();
-  document.querySelectorAll('#q11per button').forEach(b=>b.classList.toggle('on', +b.dataset.v===SEL11.years));
+  document.querySelectorAll('#q11per button').forEach(b=>b.classList.toggle('on', +b.dataset.v===SEL11.months));
   document.querySelectorAll('#q11st button').forEach(b=>b.classList.toggle('on', b.dataset.v===SEL11.st));
   const first = BRD.length ? BRD.reduce((m,b)=>b.ad<m?b.ad:m, BRD[0].ad) : '';
   noteSet($('q11note'), `每家公司取最近一次董事會決議，已發行面額以<span class="tip" data-tip="計入額度">先進先出</span>計入額度，金額單位：億元。點選公司可查看明細。`, `依公開資訊觀測站重大訊息中「董事會決議發行（有／無擔保）普通公司債」的公告（${first ? first + ' 起' : ''}；不含轉換公司債、交換公司債、附認股權公司債、私募公司債及金融債），每家公司取最近一次董事會決議；同一天決議多次發行時合計，更正公告取代原公告，「補充發行條件」的公告不列為新額度。已發行面額依櫃買中心發行月報表與債券發行資料，以「先進先出」計入額度：每檔債券依發行日先後，計入發行日之前通過、仍在有效期間且有剩餘的最早一次決議（有效期間推定為決議日起 1 年；採總括申報者推定為 2 年 3 個月），因此新決議通過後仍用舊額度發行的債券，不會占用新決議；已發行檔數與面額為計入最近一次決議的部分，剩餘額度＝決議額度－已發行面額。總括申報的額度於申報生效後 2 年內有效，公告未載生效日，僅標示是否採總括申報。台電、中油等未在觀測站公告董事會發債決議的公司不會列出。金額單位：億元。點選公司可查看決議後發行的債券與歷次決議。`);
-  const now = new Date(), from = `${now.getFullYear()-SEL11.years}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`;
+  const now = new Date(); now.setMonth(now.getMonth() - SEL11.months); const from = `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`;
   const q = normCo($('q11co').value).toLowerCase();
   let R = BOARD11.filter(r=>r.bd >= from);
   if(q) R = R.filter(r=>normCo(r.name).toLowerCase().includes(q) || normCo(r.abbr).toLowerCase().includes(q) || String(r.cid).includes(q));
@@ -3080,7 +3080,7 @@ function renderT11(){
     {k:'subj',t:'公告主旨',l:1},{k:'amtT',t:'發行總額（公告原文）',l:1,f:v=>`<span class="dim">${esc(v)}</span>`}], allHist, {sort:'ad'});
 }
 $('q11co').addEventListener('input', ()=>renderT11());
-document.querySelectorAll('#q11per button').forEach(b=>b.onclick=()=>{ SEL11.years = +b.dataset.v; renderT11(); });
+document.querySelectorAll('#q11per button').forEach(b=>b.onclick=()=>{ SEL11.months = +b.dataset.v; renderT11(); });
 document.querySelectorAll('#q11st button').forEach(b=>b.onclick=()=>{ SEL11.st = b.dataset.v; renderT11(); });
 
 // ================= TAB 12 行事曆 =================
