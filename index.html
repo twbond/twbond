@@ -436,6 +436,27 @@ body.pdf-mode{padding-top:0!important}
 body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-radius:4px;padding:10px 12px}
 body.pdf-mode .card:not(.lead) .tw{border:0}
 @media print{body{padding-top:0!important}.card:not(.lead) .tw{border:0}}
+/* quick bar: 資料日期／歷史區間 kept within reach after scrolling (wide: in the compact header; narrow: a thin fixed bar) */
+#qbar{display:none;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:13px}
+#qbar label.c,#qbar .c{display:inline-flex;align-items:center;gap:6px;color:var(--head-muted)}
+#qbar select,#qbar input[type=date]{height:26px;padding:0 6px;font-size:13px}
+#qbar input[type=date]{width:auto;min-width:132px}
+#qbar [hidden]{display:none!important}
+#qbar .qtab{display:none;background:none;border:1px solid var(--head-line);color:var(--head-ink);border-radius:var(--radius);height:26px;padding:0 10px;font:inherit;cursor:pointer;white-space:nowrap}
+@media (min-width:901px){
+  header.compact #qbar{display:flex;padding:4px 0 6px}
+}
+@media (min-width:1180px){
+  header.compact #qbar{position:absolute;top:2px;right:20px;padding:0}
+  header.compact #qbar.qc{position:static;justify-content:flex-end;padding:4px 0 6px}   /* 自訂區間: too wide for the yields row */
+}
+@media (max-width:900px){
+  #qbar{position:fixed;left:0;right:0;top:0;z-index:20;background:var(--head);padding:7px 12px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+  body.qon #qbar{display:flex}
+  #qbar .ql{display:none}
+  #qbar .qtab{display:inline-block;margin-left:auto}
+}
+@media print{#qbar{display:none!important}}
 </style>
 </head>
 <body>
@@ -490,6 +511,12 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
     <button data-t="t9">ESG</button>
     <button data-t="t7">債券查詢</button>
   </nav>
+  <div id="qbar" aria-label="資料日期與歷史區間">
+    <label class="c"><span class="ql">資料日期</span><input type="date" id="qDate" aria-label="資料日期"></label>
+    <label class="c"><span class="ql">歷史區間</span><select id="qRange" aria-label="歷史區間"></select></label>
+    <span class="c" id="qCustom" hidden><input type="date" id="qFrom" aria-label="起始日期"> 至 <input type="date" id="qTo" aria-label="結束日期"></span>
+    <button type="button" class="qtab" id="qTab" title="回到頁面頂端（換頁籤）"></button>
+  </div>
 </header>
 
 <main>
@@ -518,9 +545,11 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
         <div class="seg" id="seg1np"><button class="on" data-v="all">全部</button><button data-v="gov">公債</button><button data-v="cf">公司債與金融債</button></div>
       </div>
       <div class="chartbox" id="box1np" style="height:200px"><canvas id="c1np"></canvas></div>
-      <h3 class="sub-h">個別債券</h3>
-      <p class="note" id="note1npt"></p>
-      <div class="tw scroll" id="tb1np"></div>
+      <h3 class="sub-h"><button type="button" class="fold" id="f1np" aria-expanded="false" aria-controls="w1np">個別債券</button></h3>
+      <div id="w1np" hidden>
+        <p class="note" id="note1npt"></p>
+        <div class="tw scroll" id="tb1np"></div>
+      </div>
       <h3 class="sub-h">買賣超走勢</h3>
       <div class="chartbox"><canvas id="c1np2"></canvas></div>
     </div>
@@ -566,6 +595,17 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
         <h2>區間內各年期指標券／非指標券統計</h2>
         <p class="note" data-short="依歷史區間加總，單位：億元。點選任一年期可展開成交明細。">依歷史區間加總，成交面額單位：億元。點選任一年期，會在該列下方展開這個年期在區間內的成交明細（藍色底區塊；等殖、處所以不同顏色標示），再點一次即可收合。</p>
         <div class="tw" id="tbGovHist"></div>
+      </div>
+      <div class="card">
+        <h2>指標公債持券集中度</h2>
+        <p class="note" data-short="各年期指標公債由前 3／5／10 大持有者合計持有的比率（%），資料來源：櫃買中心。">資料來源：櫃買中心「指標公債持券狀況」（每日公布）。數值是該期指標公債由持券前 3 大、前 5 大、前 10 大合計持有的比率（%），反映籌碼集中度，不是各類投資人的持有結構。統計對象為債券自營商及主要壽險公司（目前為六大壽險）前一日在中央登錄債券清算銀行的帳戶餘額（可動支餘額＋RP 交易憑證餘額＋限制性轉出餘額）。新券發行前與增額發行前（櫃買中心代號後加 R）的比率依發行前交易統計，與發行後的持券不能相比，圖表不列入（以公債標售結果的發行日判斷；發行日當天的報表仍是前一日的發行前資料，也不列入；2023 年 11 月以前發行、沒有標售資料的券，則以該券初期前 10 大比率仍不到其通常水準一半的日子視為發行前）；這幾天以及櫃買中心列「–」的日子，圖上不畫線。櫃買中心只公布 5 年、10 年、20 年期（較早年份部分年期未列）。指標券換成新券時，圖上以同色直虛線標示並寫出新代號，換券前後的線段不相連。期間依頁面上方「歷史區間」，選「當天」或只有幾天時顯示近 1 年。</p>
+        <div class="row">
+          <div class="seg" id="seg2pt"><button data-v="5">5年</button><button data-v="10">10年</button><button data-v="20">20年</button></div>
+          <div class="seg" id="seg2pc"><button data-v="0">前 3 大</button><button data-v="1">前 5 大</button><button data-v="2">前 10 大</button></div>
+        </div>
+        <p class="note" id="note2p"></p>
+        <div class="chartbox"><canvas id="c2p"></canvas></div>
+        <div class="tw" id="tb2p"></div>
       </div>
       <div class="card">
         <h2>公債殖利率走勢（%）</h2>
@@ -1453,6 +1493,7 @@ function renderT1(){
   drawNetPos();
 }
 
+let OPEN1NP = false;
 // 等殖系統買賣超 (總覽 tab): TPEx EBTS net positions by dealer industry (DATA.np, update-netpos.ps1)
 const NP = DATA.np || {};
 const NP_IND = {B:{t:'銀行',c:'--fin'}, S:{t:'證券',c:'--corp'}, T:{t:'票券',c:'--esg-c4'}, I:{t:'保險',c:'--esg-c1'}, O:{t:'其他',c:'--muted'}};
@@ -1495,6 +1536,10 @@ function drawNetPos(){
   if(!single) cols.push({k:'days',t:'有買賣超天數',f:(v,r)=>fI(r.nd.size)});
   table($('tb1np'), cols, list.slice(0, LIM), {noSort:true});
   if(!list.length) $('tb1np').querySelector('td.empty').textContent = single ? '當日沒有符合的買賣超資料' : '區間內沒有符合的買賣超資料';
+  const fb = $('f1np');
+  const fold = () => { fb.setAttribute('aria-expanded', OPEN1NP); $('w1np').hidden = !OPEN1NP;
+    fb.innerHTML = `個別債券<span class="dim">（${list.length} 檔，點一下${OPEN1NP ? '收合' : '展開'}）</span>`; };
+  fold(); fb.onclick = ()=>{ OPEN1NP = !OPEN1NP; fold(); };
 
   // trend: net by industry per day (or month)
   const G = groupKeys(RD);
@@ -1609,7 +1654,70 @@ function drawAucNcd(){
     fb.innerHTML = `每次標售明細<span class="dim">（${shown.length} 次，點一下${OPEN2S ? '收合' : '展開'}）</span>`; };
   fold(); fb.onclick = ()=>{ OPEN2S = !OPEN2S; fold(); };
 }
+// 指標公債持券集中度 (公債 tab): TPEx BDdys507, share (%) held by the top 3 / 5 / 10 holders of each benchmark bond
+// when-issued rows are left out (their ratios come from when-issued trading and are not comparable): a code ending in R
+// (reopening before issue) or a day up to the bond's first issue date (the report counts the previous day's balances) (from the auction results; built on first use)
+let BP = null;
+const bpBuild = () => { const first = {}; AUC.forEach(a=>{ if(a.d && (!first[a.code] || a.d < first[a.code])) first[a.code] = a.d; });
+  const L = (DATA.bp||[]).filter(r=>!/R$/.test(r[2]) && [5,10,20].includes(r[1]) && !(first[r[2]] && r[0] <= first[r[2]]));
+  // bonds older than the auction results (no issue date): when-issued figures climb gradually from near zero, so the leading
+  // rows whose top-10 share is under half of the bond's usual level (75th percentile) are taken as when-issued
+  const drop = new Set(), by = {};
+  L.forEach((r,i)=>{ if(!first[r[2]]) (by[r[1] + '|' + r[2]] = by[r[1] + '|' + r[2]] || []).push(i); });
+  Object.values(by).forEach(ix=>{ const v = ix.map(i=>L[i][5]).sort((a,b)=>a-b), ref = v[Math.floor(v.length*0.75)];
+    if(ref < 40){ ix.forEach(i=>{ if(L[i][5] < 15) drop.add(i); }); return; }   // never settled: only the near-zero rows are dropped
+    for(const i of ix){ if(L[i][5] >= ref/2) break; drop.add(i); } });
+  return L.filter((r,i)=>!drop.has(i)).map(r=>({d:r[0], t:r[1], c:r[2], v:[r[3], r[4], r[5]]})); };
+const BP_K = ['前 3 大','前 5 大','前 10 大'];
+let SEL2PT = new Set([5,10,20]), SEL2PC = 1;
+function drawBenchPos(){
+  if(!$('c2p')) return;
+  if(!BP) BP = bpBuild();
+  if(!BP.length){ $('note2p').textContent = '尚無指標公債持券資料（下次資料更新後會出現）。'; $('tb2p').innerHTML = ''; return; }
+  document.querySelectorAll('#seg2pt button').forEach(b=>{ b.classList.toggle('on', SEL2PT.has(+b.dataset.v)); b.onclick = ()=>{ const v = +b.dataset.v; if(SEL2PT.has(v)){ if(SEL2PT.size>1) SEL2PT.delete(v); } else SEL2PT.add(v); drawBenchPos(); }; });
+  document.querySelectorAll('#seg2pc button').forEach(b=>{ b.classList.toggle('on', +b.dataset.v===SEL2PC); b.onclick = ()=>{ SEL2PC = +b.dataset.v; drawBenchPos(); }; });
+  // period: the top 歷史區間; a single day or a few days → the year up to the data date
+  const rd = rangeDays(), end = selDate.value;
+  let from = rd.length ? rd[0].d : end;
+  if(rd.length < 20){ const dt = new Date(end); dt.setFullYear(dt.getFullYear()-1); from = dt.toISOString().slice(0,10); }
+  const rows = BP.filter(r=>r.d>=from && r.d<=end);
+  const pal = {5:css('--fin'), 10:css('--corp'), 20:css('--esg-c4')};
+  const ts = d => Date.parse(d + 'T00:00:00');
+  const tens = [5,10,20].filter(t=>SEL2PT.has(t));
+  const ds = tens.map((t,i)=>{ const L = rows.filter(r=>r.t===t), pts = [], sw = [];
+    L.forEach((r,j)=>{ if(j && L[j-1].c!==r.c){ pts.push({x:ts(r.d)-1, y:null}); sw.push({x:ts(r.d), c:r.c}); }
+      else if(j && ts(r.d) - ts(L[j-1].d) > 10*864e5) pts.push({x:ts(r.d)-1, y:null});   // no line across a gap in the data
+      pts.push({x:ts(r.d), y:r.v[SEL2PC], c:r.c, d:r.d}); });
+    return {type:'line', label:`${t}年`, data:pts, borderColor:pal[t], backgroundColor:pal[t], borderWidth:2, pointRadius:0, spanGaps:false, _sw:sw, _i:i}; });
+  const nSw = ds.reduce((s,d)=>s+d._sw.length,0);
+  // vertical dashed line at each switch to a new benchmark bond (new code written when there are few)
+  const swapPlug = {id:'swap2p', afterDatasetsDraw(ch){ const {ctx, chartArea:a} = ch, x = ch.scales.x; ctx.save();
+    ch.data.datasets.forEach((d,k)=>{ if(!ch.isDatasetVisible(k)) return; (d._sw||[]).forEach(s=>{ const px = x.getPixelForValue(s.x); if(px < a.left || px > a.right) return;
+      ctx.strokeStyle = d.borderColor; ctx.globalAlpha = .7; ctx.lineWidth = 1; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.setLineDash([]);
+      if(nSw <= 14){ ctx.globalAlpha = 1; ctx.fillStyle = d.borderColor; ctx.font = '11px ' + getComputedStyle(document.body).fontFamily; ctx.fillText(s.c, px + 3, a.top + 11 + 13*d._i); } }); });
+    ctx.restore(); }};
+  const ym = v => { const d = new Date(v); return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}`; };
+  const first = rows.length ? rows[0].d : from, last = rows.length ? rows[rows.length-1].d : end;
+  chart('c2p', {plugins:[swapPlug], data:{datasets:ds}, options:{
+    interaction:{mode:'nearest', intersect:false, axis:'x'},
+    plugins:{tooltip:{filter:it=>it.raw && it.raw.y!=null, callbacks:{title:its=>its.length ? its[0].raw.d : '', label:c=>`${c.dataset.label} ${c.raw.c}（${aucName(c.raw.c)}）${BP_K[SEL2PC]}：${fN(c.raw.y,2)}%`}}},
+    scales:{x:{type:'linear', min:ts(first), max:ts(last), ticks:{color:css('--muted'), maxRotation:0, autoSkipPadding:24, callback:ym}, grid:{display:false}},
+            y:{min:0, grace:'8%', title:{display:true, text:BP_K[SEL2PC] + '合計持有比率 %', color:css('--muted')}, ticks:{color:css('--muted')}}}}});
+  // latest day up to the data date, compared with about 1 week and 1 month earlier (same metric; a switch to a new bond shows 換券)
+  const upto = BP.filter(r=>r.d<=end), dl = upto.length ? upto[upto.length-1].d : null;
+  $('note2p').textContent = dl ? `資料日期 ${dl}（櫃買中心依前一日餘額統計）` : '';
+  if(!dl){ $('tb2p').innerHTML = ''; return; }
+  const back = (n, unit) => { const dt = new Date(dl); unit==='d' ? dt.setDate(dt.getDate()-n) : dt.setMonth(dt.getMonth()-n); const iso = dt.toISOString().slice(0,10); const p = upto.filter(r=>r.d<=iso); return p.length ? p[p.length-1].d : null; };
+  const dW = back(7,'d'), dM = back(1,'m');
+  const at = (d, t) => d ? upto.find(r=>r.d===d && r.t===t) : null;
+  const chg = (cur, old) => !old ? null : old.c!==cur.c ? '換券' : (cur.v[SEL2PC] - old.v[SEL2PC]);
+  const T = [5,10,20].map(t=>{ const r = at(dl, t); if(!r) return null; return {t:t+'年', c:r.c, n:aucName(r.c), c3:r.v[0], c5:r.v[1], c10:r.v[2], w:chg(r, at(dW,t)), m:chg(r, at(dM,t))}; }).filter(Boolean);
+  const fC = v => v==null ? '–' : typeof v==='string' ? `<span class="dim">${v}</span>` : fChg(v,2);
+  table($('tb2p'), [{k:'t',t:'年期',l:1},{k:'c',t:'指標券',l:1,f:(v,r)=>`<span title="${esc(r.n)}">${esc(v)}</span>`},{k:'c3',t:'前 3 大%',f:v=>fN(v,2)},{k:'c5',t:'前 5 大%',f:v=>fN(v,2)},{k:'c10',t:'前 10 大%',f:v=>fN(v,2)},
+    {k:'w',t:`${BP_K[SEL2PC]} 較 1 週前（${dW||'–'}，百分點）`,f:fC},{k:'m',t:`${BP_K[SEL2PC]} 較 1 個月前（${dM||'–'}，百分點）`,f:fC}], T, {noSort:true});
+}
 function renderT2(){
+  drawBenchPos();
   drawYieldCurve();
   drawAucNcd();
   drawNcd();
@@ -3475,6 +3583,34 @@ selDateIn.onchange = ()=>{ applyDate(); RENDER[cur](); };
 selRange.onchange = ()=>{ syncCustom(); RENDER[cur](); };
 dFrom.onchange = dTo.onchange = ()=>RENDER[cur]();
 ['g2Tenor','g2Mkt'].forEach(id=>$(id).onchange=renderT2);
+// quick bar: copies of 資料日期／歷史區間 that drive the controls at the top (and follow them)
+(function(){
+  const qD = $('qDate'), qR = $('qRange'), qF = $('qFrom'), qT = $('qTo'), qTab = $('qTab'), hd = document.querySelector('header');
+  qR.innerHTML = selRange.innerHTML;
+  const sync = () => {
+    qD.min = selDateIn.min; qD.max = selDateIn.max; qD.value = selDateIn.value;
+    qR.value = selRange.value; $('qCustom').hidden = selRange.value!=='custom'; $('qbar').classList.toggle('qc', selRange.value==='custom');
+    qF.min = qT.min = dFrom.min; qF.max = qT.max = dFrom.max; qF.value = dFrom.value; qT.value = dTo.value;
+    const b = document.querySelector('#nav button.on'); qTab.textContent = (b ? b.textContent : '') + ' ▴';
+  };
+  const wrap = (el, after) => { const o = el.onchange; el.onchange = e => { if(o) o.call(el, e); after(); }; };
+  [selDateIn, selRange, dFrom, dTo].forEach(el=>wrap(el, sync));
+  qD.onchange = () => { if(!qD.value) return; selDateIn.value = qD.value; selDateIn.onchange(); };
+  qR.onchange = () => { selRange.value = qR.value; selRange.onchange(); };
+  qF.onchange = () => { dFrom.value = qF.value; dFrom.onchange(); };
+  qT.onchange = () => { dTo.value = qT.value; dTo.onchange(); };
+  document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click', sync));
+  qTab.onclick = () => window.scrollTo({top:0, behavior:'smooth'});
+  // narrow screens: show the bar once the header has scrolled out of view
+  const narrow = matchMedia('(max-width:900px)');
+  let shown = false;
+  const onScroll = () => { const on = narrow.matches ? hd.getBoundingClientRect().bottom < 0 : hd.classList.contains('compact');
+    document.body.classList.toggle('qon', narrow.matches && on);
+    if(on && !shown) sync();   // pick up any change made elsewhere while the bar was hidden
+    shown = on; };
+  addEventListener('scroll', onScroll, {passive:true}); addEventListener('resize', onScroll);
+  sync(); onScroll();
+})();
 $('g3Mkt').onchange = renderT3;
 show(cur);
 })();
