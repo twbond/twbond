@@ -1513,10 +1513,20 @@ function drawNetPos(){
   const span = single ? RD[0].d : `${RD[0].d} 至 ${RD[RD.length-1].d}`;
   $('note1np').textContent = `${span}${single ? '' : `（${RD.length} 個交易日，其中 ${npDays} 日有買賣超）`}：` + (totLo ? keys.map(k=>`${NP_IND[k].t} ${net(k)>0?'淨買超':net(k)<0?'淨賣超':'持平'} ${Math.abs(net(k)).toFixed(2)} 億`).join('；') + '。' : '沒有符合的買賣超資料。');
   const col = k => css(NP_IND[k].c);
-  chart('c1np', {type:'bar', data:{labels:keys.map(k=>NP_IND[k].t), datasets:[{label:'淨額（億元）', data:keys.map(net), backgroundColor:keys.map(col), borderRadius:3, barThickness:22}]},
+  // net figure at the end of each bar (outside it: right of a net buy, left of a net sell)
+  const npLab = {id:'npLab', afterDatasetsDraw(ch){ const {ctx} = ch, m = ch.getDatasetMeta(0); if(!ch.isDatasetVisible(0)) return; ctx.save();
+    ctx.font = '600 12px ' + getComputedStyle(document.body).fontFamily; ctx.textBaseline = 'middle'; ctx.fillStyle = css('--ink');
+    m.data.forEach((el,i)=>{ const v = ch.data.datasets[0].data[i]; if(v==null) return; const neg = v < 0;
+      const t = `${v>0?'+':''}${v.toFixed(2)}`, w = ctx.measureText(t).width, a = ch.chartArea;
+      // no room outside the bar (it reaches the edge of the plot) → write it inside, near the bar's end, in white
+      const out = neg ? el.x - 6 - w >= a.left : el.x + 6 + w <= a.right;
+      ctx.fillStyle = out ? css('--ink') : '#fff';
+      ctx.textAlign = (neg === out) ? 'right' : 'left'; ctx.fillText(t, el.x + (out ? (neg ? -6 : 6) : (neg ? 6 : -6)), el.y); });
+    ctx.restore(); }};
+  chart('c1np', {type:'bar', plugins:[npLab], data:{labels:keys.map(k=>NP_IND[k].t), datasets:[{label:'淨額（億元）', data:keys.map(net), backgroundColor:keys.map(col), borderRadius:3, barThickness:22}]},
     options:{indexAxis:'y', interaction:{mode:'nearest', intersect:true, axis:'y'},
       plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>{ const x = ind[keys[c.dataIndex]] || {lo:0, sh:0}; return [`淨額 ${c.raw>0?'+':''}${c.raw.toFixed(2)} 億`, `買超 ${x.lo.toFixed(2)} 億、賣超 ${x.sh.toFixed(2)} 億`]; }}}},
-      scales:{x:{grace:'10%', title:{display:true,text:'← 淨賣超　億元　淨買超 →',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}, y:{ticks:{color:css('--ink'), font:{weight:'600'}}, grid:{display:false}}}}});
+      scales:{x:{grace:'25%', title:{display:true,text:'← 淨賣超　億元　淨買超 →',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}, y:{ticks:{color:css('--ink'), font:{weight:'600'}}, grid:{display:false}}}}});
 
   // per bond over the range
   const by = {};
