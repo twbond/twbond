@@ -621,10 +621,11 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
     </div>
     <div class="card">
       <h2>公債標售與 NCD 利差</h2>
-      <p class="note" data-short="2、5、10 年期公債標售的最高得標利率，減去當時最近一次 NCD 的得標利率（bp）。">每次 2 年、5 年、10 年期公債標售（新發與增額）的最高得標利率，減去標售日當天或之前最近一次已開標的央行 NCD 加權平均得標利率，單位 bp。公債年期與 NCD 期別都可單選或複選（至少選一項）。顏色代表公債年期；NCD 364 天期為實線、2 年期為虛線。資料來源：中央銀行公債開標結果新聞稿（2023 年 11 月起）與 NCD 標售資料；2024 年 2 月以前的 NCD 以發行日代替開標日。</p>
+      <p class="note" data-short="2、5、10 年期公債標售的最高得標利率，減去當時最近一次 NCD 的得標利率（bp）。">每次 2 年、5 年、10 年期公債標售（新發與增額）的最高得標利率，減去標售日當天或之前最近一次已開標的央行 NCD 加權平均得標利率，單位 bp。公債年期與 NCD 期別都可單選或複選（至少選一項）。顏色代表公債年期；NCD 364 天期為實線、2 年期為虛線。圖上標出每條線最近一次標售的利差；按「顯示全部數字」可標出每次標售的利差（數字會互相重疊的點略過不標，滑鼠移到點上或展開下方明細可看）。資料來源：中央銀行公債開標結果新聞稿（2023 年 11 月起）與 NCD 標售資料；2024 年 2 月以前的 NCD 以發行日代替開標日。</p>
       <div class="row">
         <div class="seg" id="seg2st"><button class="on" data-v="2">2 年</button><button class="on" data-v="5">5 年</button><button class="on" data-v="10">10 年</button></div>
         <div class="seg" id="seg2sk"><button class="on" data-v="364">NCD 364 天期</button><button data-v="2y">NCD 2 年期</button></div>
+        <div class="seg" id="seg2sl"><button type="button" aria-pressed="false">顯示全部數字</button></div>
       </div>
       <div class="chartbox"><canvas id="c2s"></canvas></div>
       <h3 class="sub-h"><button type="button" class="fold" id="f2s" aria-expanded="false" aria-controls="tb2s">每次標售明細</button></h3>
@@ -1620,12 +1621,13 @@ function drawNcd(){
 //   auctioned on or before that day (NCD auction date from the calendar's NCD events, issue date before 2024-02)
 const NCD_AD = {};
 (DATA.cal||[]).forEach(c=>{ if(c[1]!=='N') return; const m = /發行日 (\d{4}-\d\d-\d\d)/.exec(c[3]||''); if(m) NCD_AD[(/364/.test(c[2]) ? '364' : '2y') + '|' + m[1]] = c[0]; });
-let SEL2ST = new Set([2,5,10]), SEL2SK = new Set(['364']), OPEN2S = false;
+let SEL2ST = new Set([2,5,10]), SEL2SK = new Set(['364']), OPEN2S = false, ALL2S = false;
 function drawAucNcd(){
   if(!$('c2s')) return;
   const multi = (sel, id, conv, redraw) => document.querySelectorAll(`#${id} button`).forEach(b=>{ const v = conv(b.dataset.v); b.classList.toggle('on', sel.has(v));
     b.onclick = ()=>{ if(sel.has(v)){ if(sel.size>1) sel.delete(v); } else sel.add(v); redraw(); }; });
   multi(SEL2ST, 'seg2st', Number, drawAucNcd); multi(SEL2SK, 'seg2sk', String, drawAucNcd);
+  const lb = document.querySelector('#seg2sl button'); lb.classList.toggle('on', ALL2S); lb.setAttribute('aria-pressed', ALL2S); lb.onclick = ()=>{ ALL2S = !ALL2S; drawAucNcd(); };
   // latest NCD of tenor k known on date d: [auction date, issue date, rate]
   const ncdL = {}; NCD_K.forEach(o=>ncdL[o.k] = (NCD[o.k]||[]).map(r=>[NCD_AD[o.k+'|'+r[0]] || r[0], r[0], r[3]]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));
   const ncdAt = (k, d) => { let r = null; for(const x of ncdL[k]){ if(x[0] <= d) r = x; else break; } return r; };
@@ -1642,7 +1644,25 @@ function drawAucNcd(){
       const data = rows.filter(r=>r.tenor===t && r['s'+n.k]!=null).map(r=>({x:ts(r.d), y:r['s'+n.k], r, n}));
       if(data.length) ds.push({type:'line', label:`${t} 年 − NCD ${n.t}`, data, borderColor:col, backgroundColor:col, borderWidth:1.8, borderDash:n.k==='2y' ? [5,4] : [], pointRadius:3.5, pointHoverRadius:5, tension:0}); }); });
   const xs = rows.map(r=>ts(r.d));
-  chart('c2s', {data:{datasets:ds}, options:{
+  // spread figures: by default only the latest point of each line (to its right); with 顯示全部數字 every point,
+  // above it (below for a negative spread), latest first, skipping any that would overlap one already drawn
+  const fS = v => `${v>=0?'+':''}${v.toFixed(1)}`;
+  const spLab = {id:'spLab2s', afterDatasetsDraw(ch){ const {ctx, chartArea:a} = ch; ctx.save(); ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = css('--card');
+    const halo = (t, x, y) => { ctx.strokeText(t, x, y); ctx.fillText(t, x, y); };   // a ring of the card colour keeps a figure readable over the lines
+    const fam = getComputedStyle(document.body).fontFamily, vis = ch.data.datasets.map((d,i)=>ch.isDatasetVisible(i) ? {d, pts:ch.getDatasetMeta(i).data} : null).filter(Boolean);
+    if(!ALL2S){ const items = vis.filter(v=>v.pts.length).map(v=>{ const k = v.pts.length-1, p = v.pts[k]; return {t:fS(v.d.data[k].y), c:v.d.borderColor, x:p.x, y:p.y}; }).sort((u,v)=>u.y-v.y);
+      for(let k=1;k<items.length;k++) if(items[k].y - items[k-1].y < 14) items[k].y = items[k-1].y + 14;
+      ctx.font = '600 12px ' + fam; ctx.textAlign = 'left'; items.forEach(it=>{ ctx.fillStyle = it.c; halo(it.t, it.x + 7, it.y); });
+    } else { const all = []; vis.forEach(v=>v.pts.forEach((p,k)=>all.push({t:fS(v.d.data[k].y), c:v.d.borderColor, x:p.x, y:p.y, neg:v.d.data[k].y < 0})));
+      all.sort((u,v)=>v.x-u.x); ctx.font = '11px ' + fam; ctx.textAlign = 'center'; const box = [];
+      all.forEach(it=>{ const w = ctx.measureText(it.t).width + 4, h = 13, cy = it.neg ? it.y + 10 : it.y - 10;
+        const r = {l:Math.min(Math.max(it.x - w/2, a.left), a.right + 10 - w), t:cy - h/2, w, h};
+        if(r.t < a.top - 4 || r.t + h > a.bottom + 4) return;
+        if(box.some(b=>r.l < b.l + b.w && b.l < r.l + r.w && r.t < b.t + b.h && b.t < r.t + r.h)) return;
+        box.push(r); ctx.fillStyle = it.c; halo(it.t, r.l + w/2, cy); }); }
+    ctx.restore(); }};
+  chart('c2s', {plugins:[spLab], data:{datasets:ds}, options:{
+    layout:{padding:{right:ALL2S ? 12 : 44, top:6}},
     interaction:{mode:'nearest', intersect:true},
     plugins:{tooltip:{callbacks:{title:its=>its.length ? its[0].raw.r.d : '', label:c=>{ const p = c.raw, r = p.r, x = r['n'+p.n.k];
       return [`${r.code} ${aucShort(r.code)} ${r.tenor}年${r.reopen?' 增額':' 新發'}：最高得標 ${fN(r.hi)}%`, `NCD ${p.n.t}（${x[0]} 開標）：${fN(x[2],3)}%`, `利差：${p.y>=0?'+':''}${p.y.toFixed(1)} bp`]; }}}},
