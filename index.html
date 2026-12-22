@@ -623,7 +623,8 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       </div>
       <div class="card">
         <h2>公債殖利率曲線</h2>
-        <p class="note" data-short="各年期指標公債的平均殖利率，並與約 1 週前、1 個月前比較。">曲線為各年期指標公債的平均殖利率（櫃買中心指標利率行情表），並與約 1 週前、1 個月前的曲線比較（選擇多日區間時，另加區間起始日的曲線）。</p>
+        <p class="note" data-short="各年期指標公債的平均殖利率，並與約 1 週前、1 個月前比較。">曲線為各年期（至 10 年）指標公債的平均殖利率（櫃買中心指標利率行情表），並與約 1 週前、1 個月前的曲線比較（選擇多日區間時，另加區間起始日的曲線）。按「加上 IRS 評價曲線」可疊上同一天期交所新台幣 IRS 評價曲線（EOD，1 週至 10 年；當天尚未公布時用之前最近一天，圖例標示日期）。</p>
+        <div class="row"><div class="seg" id="seg1yi"><button type="button" aria-pressed="false">加上 IRS 評價曲線</button></div></div>
         <div class="chartbox" style="height:320px"><canvas id="c1y"></canvas></div>
       </div>
     </div>
@@ -1569,20 +1570,27 @@ function drawNetPos(){
 
 // ================= TAB 2 =================
 // 公債殖利率曲線 (公債 tab): benchmark yields on the selected / range-end day vs ~1 week and ~1 month earlier
+let YC_IRS = false;   // 公債殖利率曲線: overlay the TAIFEX IRS valuation curve of the same day
 function drawYieldCurve(){
+  const ib = document.querySelector('#seg1yi button');
+  if(ib){ ib.classList.toggle('on', YC_IRS); ib.setAttribute('aria-pressed', YC_IRS); ib.onclick = ()=>{ YC_IRS = !YC_IRS; drawYieldCurve(); }; }
   let RD = rangeDays(); if(!RD.length) RD = [curDay()];
   const single = RD.length === 1, day = RD[RD.length-1];
   const dayBefore = (n, unit) => { const dt = new Date(day.d); if(unit==='d') dt.setDate(dt.getDate()-n); else dt.setMonth(dt.getMonth()-n); const s = dt.toISOString().slice(0,10); const c = DAYS.filter(x=>x.d<=s); return c[c.length-1]; };
-  const curvePts = dd => dd ? TENORS.map(t=>{ const b=(dd.b||[]).find(x=>x[0]===t); return b && b[2]!=null ? {x:t, y:b[2], code:b[1]} : null; }).filter(Boolean) : [];
+  const curvePts = dd => dd ? TENORS.filter(t=>t<=10).map(t=>{ const b=(dd.b||[]).find(x=>x[0]===t); return b && b[2]!=null ? {x:t, y:b[2], code:b[1]} : null; }).filter(Boolean) : [];
   const wk = dayBefore(7,'d'), mo = dayBefore(1,'m');
   const ds = [{type:'line', label:`${day.d}（${single?'資料日期':'區間結束日'}）`, endLabel:day.d.slice(5).replace('-','/'), data:curvePts(day), borderColor:css('--yc-now'), backgroundColor:css('--yc-now'), borderWidth:2.6, pointRadius:4, tension:0.25}];
   if(!single && RD[0]!==wk && RD[0]!==mo) ds.push({type:'line', label:`${RD[0].d}（區間起始日）`, endLabel:'起始 '+RD[0].d.slice(5).replace('-','/'), data:curvePts(RD[0]), borderColor:css('--yc-start'), backgroundColor:css('--yc-start'), borderWidth:1.8, pointRadius:3, tension:0.25});
   if(wk) ds.push({type:'line', label:`${wk.d}（約 1 週前）`, endLabel:'約 1 週前', data:curvePts(wk), borderColor:css('--yc-wk'), backgroundColor:css('--yc-wk'), borderWidth:2, borderDash:[5,3], pointRadius:3, tension:0.25});
   if(mo) ds.push({type:'line', label:`${mo.d}（約 1 個月前）`, endLabel:'約 1 個月前', data:curvePts(mo), borderColor:css('--yc-mo'), backgroundColor:css('--yc-mo'), borderWidth:2, borderDash:[2,3], pointRadius:3, tension:0.25});
+  if(YC_IRS){ const iD = IRS_D.filter(x=>x<=day.d).pop(), v = iD ? IRS_C[iD] : null;
+    if(v) ds.push({type:'line', label:`IRS 評價曲線 ${iD}${iD!==day.d ? '（當天未公布，用最近一天）' : ''}`, endLabel:'IRS '+iD.slice(5).replace('-','/'),
+      data:IRS_X.map((x,k)=>v[k]!=null && x<=10 ? {x:Math.round(x*1000)/1000, y:v[k], code:IRS_CT[k], irs:1} : null).filter(Boolean),
+      borderColor:css('--esg-c4'), backgroundColor:css('--esg-c4'), borderWidth:2.2, pointRadius:2.5, pointStyle:'rectRot', tension:0.25}); }
   chart('c1y', {data:{datasets:ds}, options:{
     interaction:{mode:'nearest', intersect:true},
-    plugins:{legend:{labels:{color:css('--muted'),boxWidth:12}}, tooltip:{callbacks:{label:c=>{ const p=c.raw; return p.name ? `${p.code} ${p.name}（${p.mkt}）剩餘 ${p.x} 年：${p.y.toFixed(4)}%` : `${c.dataset.label} ${p.x} 年期 ${p.code||''}：${p.y.toFixed(4)}%`; }}}},
-    scales:{x:{type:'linear', min:0, max:31, title:{display:true,text:'年期',color:css('--muted')}, ticks:{color:css('--muted'), callback:v=>[2,5,10,20,30].includes(v)? v+'年' : ''}, afterBuildTicks:a=>{ a.ticks=[0,2,5,10,20,30].map(v=>({value:v})); }, grid:{color:css('--line')}},
+    plugins:{legend:{labels:{color:css('--muted'),boxWidth:12}}, tooltip:{callbacks:{label:c=>{ const p=c.raw; return p.irs ? `${c.dataset.label} ${p.code}：${p.y.toFixed(4)}%` : p.name ? `${p.code} ${p.name}（${p.mkt}）剩餘 ${p.x} 年：${p.y.toFixed(4)}%` : `${c.dataset.label} ${p.x} 年期 ${p.code||''}：${p.y.toFixed(4)}%`; }}}},
+    scales:{x:{type:'linear', min:0, max:10.5, title:{display:true,text:'年期',color:css('--muted')}, ticks:{color:css('--muted'), callback:v=>v ? v+'年' : ''}, afterBuildTicks:a=>{ a.ticks=[0,2,5,7,10].map(v=>({value:v})); }, grid:{color:css('--line')}},
             y:{title:{display:true,text:'殖利率 %',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
 }
 // 央行 NCD 標售利率 (公債 tab): CBC 364-day / 2-year NCD auction rates by issue date (DATA.ncd, update-ncd.ps1)
