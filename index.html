@@ -228,6 +228,10 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 #cal12d dt{color:var(--muted)}
 #cal12d dd{margin:0}
 #cal12d .issbox.cbc{border-left-color:var(--cal-c)}
+.cal.calpm{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;border:1px dashed var(--line-strong,var(--line));border-radius:6px;padding:8px 10px;margin-top:12px}
+.cal.calpm .pmh{flex-basis:100%;font-size:12.5px;font-weight:600;color:var(--muted)}
+.cal.calpm .ev{margin-top:0;max-width:300px;font-size:12.5px}
+.cal.calpm .ev .x{font-size:11.5px}
 #cal12d .issbox.fomc{border-left-color:var(--cal-f)}
 #cal12d .issbox.auc{border-left-color:var(--cal-a)}
 #cal12d .issbox.ncd{border-left-color:var(--cal-n)}
@@ -267,6 +271,10 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
   .cal.ag .ev .x{font-size:13.5px;margin-top:2px}
   .cal.ag .ev.bi::after{content:'點一下看詳細內容 ›';display:block;font-size:12px;color:var(--muted);margin-top:3px}
   .cal.ag .ev.bi.on::after{content:'再點一下收合'}
+  .cal.calpm .ev{font-size:14px;padding:6px 10px;max-width:none;flex:1 1 100%}
+  .cal.calpm .ev .x{font-size:13px}
+  .cal.calpm .ev.bi::after{content:'點一下看詳細內容 ›';display:block;font-size:12px;color:var(--muted);margin-top:3px}
+  .cal.calpm .ev.bi.on::after{content:'再點一下收合'}
   .cal.ag #cal12d .issbox{margin:8px 0 4px}
   #cal12d{scroll-margin-top:12px}
   #cal12d .issbox{padding:10px 11px}
@@ -3216,6 +3224,24 @@ function issTerms(g){
   const lo = new Date(g.d+'T00:00:00'); lo.setDate(lo.getDate()-90); const from = lo.toISOString().slice(0,10);
   return ISS_TERMS.filter(t=>t.cid===g.cid && t.ad<=g.d && t.ad>=from && t.amt!=null && Math.abs(t.amt-g.amt)<0.005).sort((a,b)=>a.ad<b.ad?1:-1)[0] || null;
 }
+// corporate bond prospectuses on MOPS (DATA.pros, update-prospectus.ps1): bonds still to be issued, weeks before TPEx lists them
+//   [file, company id, short name, upload date, D draft / E effective, issue date (yyyy-MM-dd, or yyyy-MM when a draft leaves the day blank),
+//    total amount (100m), kind, [[tranche label, tenor years, amount, coupon]]]
+// kept: not yet listed by TPEx (no issue by the same company in the same month), issue date (month) not past; one per company, month and amount (latest file)
+const PROS_ALL = (DATA.pros||[]).map(r=>({file:r[0], cid:r[1], iss:r[2]||r[1], up:r[3], st:r[4], d:r[5], amt:r[6], kind:r[7]||'', tr:(r[8]||[]).map(x=>({l:x[0], ty:x[1], amt:x[2], cpn:x[3]}))}));
+function prosList(){
+  const mon = todayIso.slice(0,7), best = {};
+  PROS_ALL.forEach(p=>{ if(!p.d || (p.d.length===10 ? p.d < todayIso : p.d < mon)) return;
+    if(ISS_CAL.some(r=>r.cid===p.cid && r.d.slice(0,7)===p.d.slice(0,7))) return;
+    const k = p.cid+'|'+p.d.slice(0,7)+'|'+p.amt, o = best[k];
+    if(!o || p.up > o.up || (p.up===o.up && p.st==='E')) best[k] = p; });
+  return Object.values(best);
+}
+const prosTr = p => p.tr.length ? p.tr.map(t=>`${t.l ? t.l+'類 ' : ''}${t.ty!=null ? t.ty+'年' : ''}${t.amt!=null ? ' '+amtTxt(t.amt)+'億' : ''}${t.cpn!=null ? ' '+fN(t.cpn,2)+'%' : ''}`).join('；') : '';
+const prosEv = p => ({d:p.d, k:'B', plan:true, pros:p, bkey:'P|'+p.file, t:`${p.iss} ${p.amt!=null ? amtTxt(p.amt)+'億' : ''}`.trim(),
+  x:`公司債｜公開說明書${p.st==='D' ? '稿本' : ''}` + (p.tr.length===1 && p.tr[0].ty!=null ? `｜${p.tr[0].ty}年${p.tr[0].cpn!=null ? ' '+fN(p.tr[0].cpn,2)+'%' : ''}` : p.tr.length > 1 ? `｜${p.tr.length} 券` : ''),
+  tip:`${p.iss} 公司債（預定發行，公開說明書${p.st==='D' ? '稿本' : ''} ${p.up} 上傳）\n` + (p.d.length===7 ? `預計 ${p.d.slice(0,4)} 年 ${+p.d.slice(5)} 月發行，日期未定` : `發行日 ${p.d}`) + (p.amt!=null ? `，合計 ${amtTxt(p.amt)} 億元` : '') + (prosTr(p) ? '\n'+prosTr(p) : '') + '\n點一下看說明書摘要'});
+let CAL_PM = null;   // prospectus issues with only a month known: {yyyy-MM: [events]}
 const aucShort = c => { const m = /^A(\d\d)(\d)(\d\d)$/.exec(c); return m ? `${100 + +m[1]}${m[2]==='1'?'甲':'乙'}${+m[3]}` : c; };
 let CAL_EV = null;
 function calEvents(){
@@ -3248,6 +3274,8 @@ function calEvents(){
     ev.push({d:g.d, k:'B', plan, bkey:g.key, g, t:`${g.iss} ${amtTxt(g.amt)}億`, x,
       tip:`${g.iss} ${g.t==='F'?'金融債':'公司債'}${plan?'（預定發行）':''}，合計 ${amtTxt(g.amt)} 億元\n` + g.rows.map(r=>`${r.code||'代號未定'} ${r.tr?r.tr+'券 ':''}${tenorTxt(r)} ${fN(r.cpn,2)}% ${amtTxt(r.amt)}億`).join('；') + '\n點一下看發行資訊'});
   });
+  CAL_PM = {};
+  prosList().forEach(p=>{ const e = prosEv(p); if(p.d.length===10) ev.push(e); else (CAL_PM[p.d] = CAL_PM[p.d] || []).push(e); });
   const ord = {C:0, F:1, A:2, N:3, B:4, E:5, M:6};
   ev.sort((a,b)=>a.d<b.d ? -1 : a.d>b.d ? 1 : (ord[a.k]-ord[b.k]) || ((b.g ? b.g.amt : 0) - (a.g ? a.g.amt : 0)));
   return CAL_EV = ev;
@@ -3257,6 +3285,7 @@ function renderIssue12(e){
   const box = $('cal12d');
   if(!e){ box.innerHTML = ''; return; }
   if(e.k==='C' || e.k==='F' || e.k==='A' || e.k==='N'){ renderCbc12(e); return; }
+  if(e.pros){ renderPros12(e.pros); return; }
   const g = e.g, typ = g.t==='F' ? '金融債' : '公司債', t = issTerms(g);
   const rt = r => r && r[1] ? `${esc(r[1])}<span class="dim">（${esc(r[0]||'')}）</span>` : '–';
   const dd = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
@@ -3278,6 +3307,26 @@ function renderIssue12(e){
     {k:'rb',t:'債券評等',l:1,f:rt},{k:'ri',t:'發行人評等',l:1,f:rt},{k:'rg',t:'保證人評等',l:1,f:rt},
     {k:'uw',t:'承銷商',l:1,f:v=>esc(uwName(v)||'–')},{k:'tru',t:'受託人',l:1,f:v=>esc(v && v!=='無' ? v : '–')},
     {k:'rp',t:'還本方式',l:1,f:(v,r)=>v==='1' ? '到期一次還本' : esc(r.rpd || '其他')}], g.rows, {noSort:true});
+}
+// summary of a prospectus (bond not yet issued): terms read from the PDF, plus the matching MOPS terms announcement if any
+function renderPros12(p){
+  const roc = +p.up.slice(0,4) - 1911, month = p.d.length===7;
+  const lim = month ? p.d + '-28' : p.d, t = p.amt!=null ? issTerms({cid:p.cid, d:lim, amt:p.amt}) : null;
+  const dd = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+  $('cal12d').innerHTML = `<div class="issbox"><h3>${esc(p.iss)}　公司債預定發行（公開說明書）</h3>`
+    + `<p class="note">${month ? `預計 <b>${p.d.slice(0,4)} 年 ${+p.d.slice(5)} 月</b>發行，<b>日期未定</b>` : `發行日 <b>${esc(p.d)}</b>（週${WEEK[new Date(p.d+'T00:00:00').getDay()]}）`}`
+    + `${p.amt!=null ? `，合計 <b>${amtTxt(p.amt)}</b> 億元` : ''}｜<span class="tag unk">尚未發行，債券代號未定</span>｜再點一次該事件即可收合</p>`
+    + `<div class="tw scroll" id="tb12d"></div>`
+    + `<dl>${dd('債券種類', p.kind)}${dd('公開說明書', (p.st==='D' ? '稿本（申報中，條件可能再調整）' : '生效版') + '，' + p.up + ' 上傳至公開資訊觀測站')}</dl>`
+    + (t ? `<h3 class="sub-h" style="margin-top:12px">公開資訊觀測站 發行條件公告（${esc(t.ad)}）</h3><dl>`
+        + dd('主旨', t.subj) + dd('債券名稱', t.name) + dd('發行總額', amtTxt(t.amt)+' 億元') + dd('發行期間', t.ten) + dd('發行利率', t.cpn)
+        + dd('募得價款用途', t.use) + dd('承銷機構', t.uw) + dd('公司債受託人', t.tru) + dd('發行保證人', t.guar) + '</dl>' : '')
+    + `<p class="note">資料來源：公開資訊觀測站「電子書」公開說明書（${esc(p.file)}），由 PDF 讀出發行期間、金額與利率；稿本常未填發行日，只能看出月份。`
+    + `原文：<a href="https://doc.twse.com.tw/server-java/t57sb01?step=1&colorchg=1&co_id=${encodeURIComponent(p.cid)}&year=${roc}&mtype=B" target="_blank" rel="noopener">公開說明書查詢（公司代號 ${esc(p.cid)}）</a>。`
+    + `櫃買中心公告發行資料後（約發行前一週），改以櫃買中心資料顯示。</p></div>`;
+  table($('tb12d'), [{k:'l',t:'類別',l:1,f:v=>v ? esc(v)+'類' : '–'},{k:'ty',t:'年期',f:v=>v!=null ? v+'年' : '–'},
+    {k:'amt',t:'發行金額(億)',f:v=>v!=null ? amtTxt(v) : '–'},{k:'cpn',t:'票面利率%',f:v=>v!=null ? fN(v,2) : '–'}],
+    p.tr.length ? p.tr : [{l:'', ty:null, amt:p.amt, cpn:null}], {noSort:true});
 }
 // CBC board decision press release of the clicked meeting: headings (一、二、…) in bold, table rows (cells joined by ｜) as tables
 // e.k 'C' = 央行決議新聞稿; 'F' = FOMC policy statement (English original from the Federal Reserve); 'A' = 央行公債開標結果新聞稿
@@ -3334,7 +3383,7 @@ function renderT12(){
   const ev = calEvents().filter(e=>e.k==='M' || SEL12.k.has(e.k));
   const futurePlan = (DATA.aplan||[]).some(p=>p[3] > tdy);
   noteSet($('q12note'), '公債標售（含預定）、央行 NCD 標售（含預定）、公司債／金融債發行、央行理監事會、美國 FOMC（台灣日期）與台灣重要經濟數據公布日。點公司債／金融債發行事件可看發行資訊，點央行理監事會事件可看決議新聞稿，點 FOMC 事件可看聯準會政策聲明（英文原文）與票數，點已標售的公債或 NCD 可看央行開標結果新聞稿。', '公債標售：已標售者取自中央銀行開標結果新聞稿（期別、年期、加權平均得標利率、投標倍數）；預定者取自財政部國庫署每季「中央公債發行明細表」（虛線框），國庫署約於 3/23、6/23、9/23、12/23 公告下一季明細，日期如有變動以最新公告為準'
-    + (futurePlan ? '' : '（目前尚未公告下一季明細，因此還沒有未來的標售日期）') + '。NCD 標售：364 天期與 2 年期定期存單，已開標者取自中央銀行開標結果新聞稿（加權平均得標利率、投標倍數，2024 年 2 月起）；預定者取自央行每季「定期存單標售發行資訊」新聞稿（虛線框），約於每季最後一個月下旬公布下一季日期' + '。公司債／金融債發行：櫃買中心「債券發行資料」開放資料（近 3 年已發行者，以及約一週內即將發行、尚未取得債券代號者〔虛線框〕），同一發行公司同一天的各券合併為一項，顯示合計發行金額；不含私募與可轉換公司債。點事件後於下方列出各券條件，並附上公開資訊觀測站對應的「發行條件」重大訊息（同公司、同金額、發行日前 90 天內公告者）。央行理監事會：中央銀行每年公布的理監事聯席會議預定日期與會後記者會新聞稿；會議後標示決議結果（取自「中央銀行理監事聯席會議決議新聞稿」：利率升降〔1 碼＝0.25 個百分點〕與重貼現率，以及存款準備率、選擇性信用管制的調整），點事件可在下方閱讀該次決議新聞稿全文（2024 年起），並附中央銀行網站原文連結。FOMC：聯準會公布的會議日程，標示在台灣日期（美東時間第二天下午 2 點公布決策，約為台灣隔天凌晨 2–3 點）；決議（升降息幅度、利率區間）與票數只取自聯準會貨幣政策聲明，下方顯示聲明英文原文。經濟數據：中華民國統計資訊網「預告發布時間表」，含 GDP（概估、初步／修正）、CPI、PPI、失業率、外銷訂單與景氣對策信號，括號內為資料期間。滑鼠移到事件上可看完整說明。');
+    + (futurePlan ? '' : '（目前尚未公告下一季明細，因此還沒有未來的標售日期）') + '。NCD 標售：364 天期與 2 年期定期存單，已開標者取自中央銀行開標結果新聞稿（加權平均得標利率、投標倍數，2024 年 2 月起）；預定者取自央行每季「定期存單標售發行資訊」新聞稿（虛線框），約於每季最後一個月下旬公布下一季日期' + '。公司債／金融債發行：櫃買中心「債券發行資料」開放資料（近 3 年已發行者，以及約一週內即將發行、尚未取得債券代號者〔虛線框〕），同一發行公司同一天的各券合併為一項，顯示合計發行金額；不含私募與可轉換公司債。點事件後於下方列出各券條件，並附上公開資訊觀測站對應的「發行條件」重大訊息（同公司、同金額、發行日前 90 天內公告者）。櫃買中心尚未列出的公司債，另取自公開資訊觀測站「電子書」的公開說明書（稿本或生效版，虛線框，標示「公開說明書」）：有發行日者放在當天，稿本只有月份者列在月曆上方「本月預計發行（日期未定）」；查詢對象為近 2 年有發債董事會決議或近 3 年發行過公司債的公司，金融債（銀行）沒有公開說明書。央行理監事會：中央銀行每年公布的理監事聯席會議預定日期與會後記者會新聞稿；會議後標示決議結果（取自「中央銀行理監事聯席會議決議新聞稿」：利率升降〔1 碼＝0.25 個百分點〕與重貼現率，以及存款準備率、選擇性信用管制的調整），點事件可在下方閱讀該次決議新聞稿全文（2024 年起），並附中央銀行網站原文連結。FOMC：聯準會公布的會議日程，標示在台灣日期（美東時間第二天下午 2 點公布決策，約為台灣隔天凌晨 2–3 點）；決議（升降息幅度、利率區間）與票數只取自聯準會貨幣政策聲明，下方顯示聲明英文原文。經濟數據：中華民國統計資訊網「預告發布時間表」，含 GDP（概估、初步／修正）、CPI、PPI、失業率、外銷訂單與景氣對策信號，括號內為資料期間。滑鼠移到事件上可看完整說明。');
   // kind buttons (multi-select, at least one)
   $('q12kind').innerHTML = ['A','N','B','C','F','E'].map(k=>`<button data-v="${k}"><span class="kchip" style="--k:var(${CAL_KIND[k].c})"></span>${CAL_KIND[k].t}</button>`).join('');
   $('q12kind').querySelectorAll('button').forEach(b=>{ const k = b.dataset.v; b.classList.toggle('on', SEL12.k.has(k));
@@ -3358,7 +3407,9 @@ function renderT12(){
   }
   // phones: the grid shrinks to a month overview with coloured dots, and this month's events are listed day by day below it
   const dp = $('cal12d'); $('cal12').after(dp);   // the detail panel may sit inside the agenda list: take it out before rebuilding
-  $('cal12').innerHTML = `<div class="cal">${h}</div>`;
+  calEvents();
+  const pm = SEL12.k.has('B') ? (CAL_PM[`${SEL12.y}-${pad2(SEL12.m+1)}`] || []) : [];
+  $('cal12').innerHTML = (pm.length ? `<div class="cal calpm"><span class="pmh">本月預計發行（日期未定，取自公開說明書稿本）</span>${pm.map(chip).join('')}</div>` : '') + `<div class="cal">${h}</div>`;
   const agDays = Object.keys(byDay).filter(k=>k.slice(0,7)===`${SEL12.y}-${pad2(SEL12.m+1)}`).sort();
   $('cal12ag').innerHTML = agDays.length ? `<div class="cal ag">` + agDays.map(k=>{ const dd = new Date(k+'T00:00:00');
       return `<div class="agd${k===tdy ? ' today' : ''}" id="ag-${k}"><div class="agh">${dd.getMonth()+1}/${dd.getDate()}（${WEEK[dd.getDay()]}）${k===tdy ? '<span>今天</span>' : ''}</div>${byDay[k].map(chip).join('')}</div>`; }).join('') + `</div>`
@@ -3371,7 +3422,7 @@ function renderT12(){
   $('t12').querySelectorAll('#cal12 .ev.bi, #cal12ag .ev.bi').forEach(el=>el.onclick = ev2=>{ ev2.stopPropagation();
     SEL12.b = SEL12.b===el.dataset.b ? null : el.dataset.b; renderT12();
     if(SEL12.b) $('cal12d').scrollIntoView({behavior:'smooth', block: matchMedia('(max-width:640px)').matches ? 'start' : 'nearest'}); });
-  renderIssue12(ev.find(e=>e.bkey && e.bkey===SEL12.b));
+  renderIssue12(ev.concat(pm).find(e=>e.bkey && e.bkey===SEL12.b));
   if(phone && SEL12.b){ const on = $('cal12ag').querySelector('.ev.on'); if(on) on.after(dp); }
   // next 30 days (today included)
   const lim = new Date(now); lim.setDate(lim.getDate() + 30); const limIso = iso(lim);
