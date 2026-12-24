@@ -2347,10 +2347,10 @@ function renderT3(){
   days.forEach(d=>recs(d).forEach(r=>{ if(r.type==='公債') return; const x = by[r.code] || (by[r.code]={code:r.code,name:r.name,type:r.type,face:0,days:new Set(),ys:[]}); x.face+=r.face||0; x.days.add(r.d); x.ys.push(r); x.name=r.name; }));
   // remaining years = as of the bond's latest trade in the period
   const lastDy = ys => { let d = '', v = null; ys.forEach(r=>{ if(r.dy!=null && r.d >= d){ d = r.d; v = r.dy; } }); return v; };
-  const top = Object.values(by).map(x=>({code:x.code,name:x.name,type:x.type,face:x.face,n:x.days.size,y:wavg(x.ys,'yAvg'),dy:lastDy(x.ys),sub:SUB.has(x.code),subUnknown:!SUB_CHECKED.has(x.code)}));
+  const top = Object.values(by).map(x=>({code:x.code,name:x.name,type:x.type,face:x.face,n:x.days.size,y:wavg(x.ys,'yAvg'),yR:yRange(x.ys),dy:lastDy(x.ys),sub:SUB.has(x.code),subUnknown:!SUB_CHECKED.has(x.code)}));
   top.forEach(x=>{ x.isNew = isNew3(x.code); x.idate = IDATE[x.code] || null; });
   const topName = (v,r) => nameCell(v,r) + (r.isNew ? `<span class="tag new" title="${esc('發行日 ' + r.idate + '，在目前歷史區間內')}">新發行</span>` : '');
-  const topCols = [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:topName},{k:'face',t:'面額(億)',f:fY},{k:'dy',t:'剩餘年期',f:v=>v==null?'–':fN(v,2)+' 年'},{k:'y',t:'加權殖利率%',f:v=>fN(v)},...RATING_COLS,{k:'type',t:'種類',l:1},{k:'n',t:'成交天數',f:fI}];
+  const topCols = [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:topName},{k:'face',t:'面額(億)',f:fY},{k:'dy',t:'剩餘年期',f:v=>v==null?'–':fN(v,2)+' 年'},{k:'y',t:'加權殖利率%',f:v=>fN(v)},{...Y_RANGE_COL, t:'成交利率區間%'},...RATING_COLS,{k:'type',t:'種類',l:1},{k:'n',t:'成交天數',f:fI}];
   // 排除新發行: drop bonds first issued inside the range, then take the 20 largest of the rest
   const nNew = top.filter(x=>x.isNew).length;
   const drawTop = () => {
