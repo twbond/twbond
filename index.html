@@ -517,21 +517,21 @@ body.pdf-mode .tw.sx{-webkit-mask-image:none;mask-image:none}
 /* ===== fixed-income desk theme =====
    midnight navy + white statement sheets + amber for today's yields; chart category colours (公債／公司債／金融債／ESG) are unchanged.
    signature: accounting rules: a navy rule opens every section, a double rule closes every total. */
-:root{--bar-soft:#748aa8; --bar-ghost:#c8d5e5; --bg:#eef1f5; --card:#fff; --ink:#14202f; --muted:#55616f; --line:#e0e5eb; --line-strong:#b9c3ce; --rule:#14294a;
+:root{--b1:#154a90; --b2:#4378b8; --b3:#8db4de; --s1:#1f4e8c; --s2:#2f8580; --s3:#a67c2e; --s4:#8d5f88; --bar-soft:#748aa8; --bar-ghost:#c8d5e5; --bg:#eef1f5; --card:#fff; --ink:#14202f; --muted:#55616f; --line:#e0e5eb; --line-strong:#b9c3ce; --rule:#14294a;
   --head:#0e1c30; --head-ink:#f4f6f9; --head-muted:rgba(226,233,243,.72); --head-line:rgba(226,233,243,.16);
   --brass:#e3b34c; --brass-ink:#7d5f12; --accent:#1d4f91; --accent-soft:#e6edf7;
   --hot:#1d5aa6; --cold:#98a3b0; --cmp:#bcc5cf; --hot-bg:#e1eaf6; --cold-bg:#eceff3; --th-bg:#f1f4f8; --zebra:#fafbfd;
   --yc-now:#b07a12; --yc-wk:#75828f; --yc-mo:#a9b3be; --bk-buy:#1d5aa6; --bk-net:#14202f; --c-mkt-e:#1d5aa6; --c-mkt-o:#6190c6;
   --rec-bg:#edf2f9; --mkt-e-bg:#f3f7fc; --mkt-o-bg:#faf6ec; --mkt-o-tag:#f2e7cc;
   --tm1:#a9c4e6; --tm2:#86abd9; --tm3:#6391ca; --tm4:#4378b8; --tm5:#2a62a5; --tm6:#184d8c; --tm7:#0d3a70; --tm8:#072a54; --radius:3px}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--b1:#8dbcf5; --b2:#5288d0; --b3:#3a68a6; --s1:#6aa3e8; --s2:#4fb0a6; --s3:#d9b15c; --s4:#c08fbb; --bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
   --head:#070e18; --head-ink:#f1f4f8; --head-muted:rgba(218,228,241,.7); --head-line:rgba(218,228,241,.14);
   --brass:#e3b858; --brass-ink:#e3b858; --accent:#86b4ee; --accent-soft:#1b2b44;
   --hot:#5c97e0; --cold:#76859a; --cmp:#4b5a6f; --hot-bg:#1b2f4d; --cold-bg:#212c3c; --th-bg:#182334; --zebra:#141e2e;
   --yc-now:#e3b858; --yc-wk:#8c9bad; --yc-mo:#5d6c80; --bk-buy:#6aa3e8; --bk-net:#eef2f7; --c-mkt-e:#6aa3e8; --c-mkt-o:#3f74b5;
   --rec-bg:#162338; --mkt-e-bg:#14202f; --mkt-o-bg:#1f2023; --mkt-o-tag:#33301f;
   --tm1:#1a4a86; --tm2:#255b9e; --tm3:#346db5; --tm4:#4a82ca; --tm5:#6699da; --tm6:#86b1e6; --tm7:#a8c9f0; --tm8:#cbe0f8; --radius:3px} }
-:root[data-theme="dark"]{--bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
+:root[data-theme="dark"]{--b1:#8dbcf5; --b2:#5288d0; --b3:#3a68a6; --s1:#6aa3e8; --s2:#4fb0a6; --s3:#d9b15c; --s4:#c08fbb; --bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
   --head:#070e18; --head-ink:#f1f4f8; --head-muted:rgba(218,228,241,.7); --head-line:rgba(218,228,241,.14);
   --brass:#e3b858; --brass-ink:#e3b858; --accent:#86b4ee; --accent-soft:#1b2b44;
   --hot:#5c97e0; --cold:#76859a; --cmp:#4b5a6f; --hot-bg:#1b2f4d; --cold-bg:#212c3c; --th-bg:#182334; --zebra:#141e2e;
@@ -1556,23 +1556,27 @@ const kfLow = {id:'kfLow', afterDatasetsDraw(ch){ kfRun(ch, 'low', ()=>{ const P
 const KF = {   // line charts and their number of decimals
   c2b:()=>({d:4}), c2i:()=>({d:SEL2IV==='r' ? 4 : 1}), c2is:()=>({d:1}), c2n:()=>({d:3}), c2s:()=>ALL2S ? null : {d:1, sign:true},
   c3b:()=>({d:4, d2:1}), c3r2:()=>({d:SEL3RM==='y' ? 4 : 1}), c4:()=>({d:4, pool:true}), c4iS:()=>({d:1}) };
-// bar finish: each bar is full colour at its outer end and a little lighter towards the zero line, the zero line is drawn solid,
-// and the bars of the date under the pointer stay in full colour while the others step back
+// focus bars: the latest period (maturity charts: the largest year) keeps its full colour and the others step back; while the pointer
+// is on a period, that one takes the focus. Charts by category (c1np) have no latest period and stay in full colour
+const focusOf = ch => { const id = ch.canvas.id, n = (ch.data.labels||[]).length; if(id==='c1np' || n < 2) return -1;
+  const vis = ch.data.datasets.map((d,k)=>k).filter(k=>(ch.data.datasets[k].type || ch.config.type)==='bar' && ch.isDatasetVisible(k)); if(!vis.length) return -1;
+  const tot = ch.data.labels.map((_,i)=>vis.reduce((s,k)=>s+Math.abs(+ch.data.datasets[k].data[i]||0),0));
+  if(/mat/i.test(id)) return tot.indexOf(Math.max(...tot));
+  for(let i=n-1;i>=0;i--) if(tot[i]) return i; return -1; };
+// average of the complete periods, as a dashed line: years marked with months (2026（1–11月）) and the first and last month of a monthly
+// range may be incomplete and are left out
+const avgOf = (ch, tots) => { const lab = ch.data.labels.map(l=>[].concat(l).join('')); let ix = lab.map((_,i)=>i), name = ch.canvas.id==='c4i' ? '成交日平均' : '平均';
+  if(/^\d{4}([（(]|$)/.test(lab[0])){ ix = ix.filter(i=>!/月/.test(lab[i])); name = '完整年度平均'; }
+  else if(/^\d{4}[-\/]\d{2}$/.test(lab[0])){ ix = ix.slice(1,-1); name = '完整月份平均'; }
+  else if(ix.some(i=>!tots[i])){ ix = ix.filter(i=>tots[i]); name = '有成交日平均'; }   // days without any amount (or not disclosed yet) do not pull it down
+  return ix.length < 3 ? null : {v:ix.reduce((s,i)=>s+tots[i],0)/ix.length, name}; };
 const barFinish = {id:'barFinish',
   afterDatasetDraw(ch, {index:k, meta}){
-    if(meta.type!=='bar') return; const {ctx, chartArea:a} = ch, sc = meta.vScale, z = sc.getPixelForValue(0), hz = ch.options.indexAxis==='y', card = css('--card');
-    const act = ch.getActiveElements(), on = act.length ? act[0].index : -1, hex = card.length===4 ? card.replace(/[0-9a-f]/gi,'$&$&') : card, rgb = [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',');
-    const end = v => { const g = hz ? ctx.createLinearGradient(z,0,v,0) : ctx.createLinearGradient(0,z,0,v); g.addColorStop(0,`rgba(${rgb},.18)`); g.addColorStop(1,`rgba(${rgb},0)`); return g; };
-    const hi = hz ? a.right : a.top, lo = hz ? a.left : a.bottom, up = Math.abs(hi-z) > 1 ? end(hi) : null, dn = Math.abs(lo-z) > 1 ? end(lo) : null;
-    ctx.save(); ctx.beginPath(); ctx.rect(a.left, a.top-1, a.right-a.left, a.bottom-a.top+2); ctx.clip();
-    meta.data.forEach((el,i)=>{ const p = el.getProps(['x','y','base','width','height']), len = hz ? p.x-p.base : p.base-p.y; if(!len) return;
-      const b = hz ? [Math.min(p.x,p.base), p.y-p.height/2, Math.abs(len), p.height] : [p.x-p.width/2, Math.min(p.y,p.base), p.width, Math.abs(len)];
-      const g = len > 0 ? up : dn; if(g){ ctx.fillStyle = g; ctx.fillRect(...b); }
-      if(/\d+月/.test(String([].concat(ch.data.labels[i]).join('')))){   // a year that is not complete, e.g. 2026（1–11月）: light diagonal hatching
-        ctx.save(); ctx.beginPath(); ctx.rect(...b); ctx.clip(); ctx.strokeStyle = `rgba(${rgb},.5)`; ctx.lineWidth = 1.5; ctx.beginPath();
-        for(let q = Math.floor((b[0]-b[1]-b[3])/7)*7; q < b[0]+b[2]-b[1]; q += 7){ ctx.moveTo(q+b[1], b[1]); ctx.lineTo(q+b[1]+b[3], b[1]+b[3]); }
-        ctx.stroke(); ctx.restore(); }
-      if(on>=0 && on!==i){ ctx.fillStyle = `rgba(${rgb},.5)`; ctx.fillRect(...b); } });
+    if(meta.type!=='bar') return; const {ctx, chartArea:a} = ch, hz = ch.options.indexAxis==='y', act = ch.getActiveElements(), ghost = ch.data.datasets[k]._ghost;
+    const on = act.length ? act[0].index : ghost ? -1 : focusOf(ch); if(on < 0) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(a.left, a.top-1, a.right-a.left, a.bottom-a.top+2); ctx.clip(); ctx.fillStyle = css('--card'); ctx.globalAlpha = .55;
+    meta.data.forEach((el,i)=>{ if(i===on) return; const p = el.getProps(['x','y','base','width','height']);
+      if(hz) ctx.fillRect(Math.min(p.x,p.base), p.y-p.height/2, Math.abs(p.x-p.base), p.height); else ctx.fillRect(p.x-p.width/2, Math.min(p.y,p.base), p.width, Math.abs(p.base-p.y)); });
     ctx.restore(); },
   afterDatasetsDraw(ch){
     const k = ch.data.datasets.findIndex((d,i)=>ch.isDatasetVisible(i) && ch.getDatasetMeta(i).type==='bar'); if(k<0) return;
@@ -1603,6 +1607,12 @@ function chart(id, cfg){
   }
   const hasBar = (cfg.data.datasets||[]).some(d=>(d.type || cfg.type)==='bar');
   cfg.plugins = (hasBar ? [barFinish] : []).concat(cfg.plugins||[], [kfReset]);   // barFinish first: figures go on top of it
+  if(hasBar){
+    // bars behind a yield line stay pale; only the latest one is darker
+    cfg.data.datasets.forEach(d=>{ if(d.backgroundColor===css('--bar-ghost')){ const g = d.backgroundColor, s = css('--bar-soft'); d._ghost = true; d.backgroundColor = c => c.dataIndex!=null && c.dataIndex===focusOf(c.chart) ? s : g; } });
+    // the date in focus is written in ink on the axis
+    const xs = (cfg.options.scales||{}).x; if(xs && cfg.options.indexAxis!=='y') xs.ticks = Object.assign({}, xs.ticks, {color:c=>c.tick && c.tick.value===focusOf(c.chart) ? css('--ink') : ink, font:c=>c.tick && c.tick.value===focusOf(c.chart) ? {weight:'600'} : {}});
+  }
   if(hasBar) Object.entries(cfg.options.scales||{}).forEach(([k,s])=>{ if(k!=='x' && s.ticks && s.ticks.stepSize==null && s.ticks.maxTicksLimit==null) s.ticks.maxTicksLimit = 7; });
   const kf = KF[id] && KF[id]();
   if(kf){
@@ -1744,7 +1754,7 @@ function renderT1(){
 let OPEN1NP = false;
 // 等殖系統買賣超 (總覽 tab): TPEx EBTS net positions by dealer industry (DATA.np, update-netpos.ps1)
 const NP = DATA.np || {};
-const NP_IND = {B:{t:'銀行',c:'--fin'}, S:{t:'證券',c:'--corp'}, T:{t:'票券',c:'--esg-c4'}, I:{t:'保險',c:'--esg-c1'}, O:{t:'其他',c:'--muted'}};
+const NP_IND = {B:{t:'銀行',c:'--s1'}, S:{t:'證券',c:'--s2'}, T:{t:'票券',c:'--s3'}, I:{t:'保險',c:'--s4'}, O:{t:'其他',c:'--muted'}};
 let SEL1NP = 'all';
 function drawNetPos(){
   if(!$('c1np')) return;
@@ -2017,7 +2027,7 @@ function renderT2(){
   const filt = r => r.type==='公債' && (tSel==='all' || r.tenor===Number(tSel)) && (mSel==='all' || r.mkt===mSel);
   chart('c2a', {type:'bar', plugins:[stackTotals], data:{labels:G.map(g=>g.key), datasets:[
     {label:'指標券', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&r.hot)),0)/YI), backgroundColor:css('--hot'), stack:'s'},
-    {label:'非指標券', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&!r.hot)),0)/YI), backgroundColor:css('--bar-soft'), stack:'s'}]},
+    {label:'非指標券', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&!r.hot)),0)/YI), backgroundColor:css('--b3'), stack:'s'}]},
     options:{layout:{padding:{top:20}}, plugins:{stackTotals:{digits:'auto'}}, scales:{x:{stacked:true,ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},y:{stacked:true,grace:'8%',title:{display:true,text:'億元',color:css('--muted')},ticks:{color:css('--muted')},grid:{color:css('--line')}}}}});
 
   const all = days.flatMap(d=>recs(d).filter(r=>r.type==='公債'));
@@ -2184,7 +2194,7 @@ function renderIrs(days){
   // --- 4. disclosed notional by term (TPEx trade repository) ---
   const G = groupKeys(days);
   const TV = [['1Y','1年'],['2Y','2年'],['3Y','3年'],['4Y','4年'],['5Y','5年'],['7Y','7年'],['10Y','10年'],['oth','其他年期']];
-  const tvColor = {'1Y':pal[1],'2Y':pal[2],'3Y':pal[3],'4Y':css('--muted'),'5Y':pal[5],'7Y':pal[7],'10Y':pal[10],'oth':pal[15]};
+  const tvColor = {}; TV.forEach(([k],i)=>{ tvColor[k] = css(k==='oth' ? '--tm-oth' : '--tm'+(i+1)); });   // short → long = light → dark, as in the maturity charts
   const known = new Set(TV.map(x=>x[0]));
   chart('c2iv', {type:'bar', plugins:[stackTotals], data:{labels:G.map(g=>g.key), datasets:TV.map(([k,t])=>({label:t, stack:'s', backgroundColor:tvColor[k],
       data:G.map(g=>g.days.reduce((a,d)=>a + (IRS_T_BY[d.d]||[]).filter(r=>k==='oth' ? !known.has(r[1]) : r[1]===k).reduce((s,r)=>s + r[2]*1000, 0), 0)/YI)}))},
@@ -2223,8 +2233,8 @@ function renderT3(){
   });
   const filt = r => r.type!=='公債' && (mSel==='all' || r.mkt===mSel) && !(SEL3AN==='old' && newIn3.has(r.code));
   chart('c3a', {type:'bar', plugins:[stackTotals], data:{labels:G.map(g=>g.key), datasets:[
-    {label:'公司債', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&r.type==='公司債')),0)/YI), backgroundColor:css('--corp'), stack:'s'},
-    {label:'金融債', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&r.type==='金融債')),0)/YI), backgroundColor:css('--fin'), stack:'s'}]},
+    {label:'公司債', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&r.type==='公司債')),0)/YI), backgroundColor:typeColor('C'), stack:'s'},
+    {label:'金融債', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&r.type==='金融債')),0)/YI), backgroundColor:typeColor('F'), stack:'s'}]},
     options:{layout:{padding:{top:20}}, plugins:{stackTotals:{digits:'auto'}}, scales:{x:{stacked:true,ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},y:{stacked:true,grace:'8%',title:{display:true,text:'億元',color:css('--muted')},ticks:{color:css('--muted')},grid:{color:css('--line')}}}}});
 
   // 年期（依剩餘年期分組）：SEL3T = 'all' 或 1/2/3/5/7/10/15
@@ -2838,7 +2848,7 @@ async function saveFile(filename, blob){
 const ISS = window.ISSUE_DATA || null;
 const TYPE_ORDER = ['G','F','C'], TYPE_NAME = {G:'公債', F:'金融債', C:'公司債'};
 // clearly separated hues for the three bond types: navy / orange / green
-const typeColor = t => t==='G' ? css('--q-g') : t==='F' ? css('--q-f') : css('--q-c');
+const typeColor = t => css(t==='G' ? '--b1' : t==='F' ? '--b2' : '--b3');   // bars only: one blue in three depths
 const SEG6 = {iss:'all', mat:'all'};
 const fM = v => v==null||isNaN(v) ? '–' : (v/100).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});   // million -> 億
 const pad2 = n => String(n).padStart(2,'0');
@@ -2883,8 +2893,16 @@ const stackTotals = {id:'stackTotals', afterDatasetsDraw(ch){
   ctx.save(); ctx.font = '600 12px "IBM Plex Sans Condensed","IBM Plex Sans","Microsoft JhengHei",sans-serif'; ctx.fillStyle = css('--ink');
   if(ch.options.indexAxis === 'y'){ ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     idx.forEach(i=>ctx.fillText(fmt(tots[i]), Math.max(...vis.map(k=>ch.getDatasetMeta(k).data[i].x)) + 6, ch.getDatasetMeta(vis[0]).data[i].y)); ctx.restore(); return; }
-  const P = idx.map(i=>({v:tots[i], x:kfEl(ch.getDatasetMeta(vis[0]).data[i]).x, y:Math.min(...vis.map(k=>kfEl(ch.getDatasetMeta(k).data[i]).y)), w:ctx.measureText(fmt(tots[i])).width}));
-  if(P.every((p,k)=>!k || p.x - P[k-1].x >= (p.w + P[k-1].w)/2 + 5)){ ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; P.forEach(p=>ctx.fillText(fmt(p.v), p.x, p.y - 4)); }
+  const foc = focusOf(ch), fnt = f => (f ? '600 15px ' : '12px ') + '"IBM Plex Sans Condensed","IBM Plex Sans","Microsoft JhengHei",sans-serif';
+  const av = opt.noLast || /mat/i.test(ch.canvas.id) ? null : avgOf(ch, tots);
+  if(av){ const a = ch.chartArea, y = ch.getDatasetMeta(vis[0]).vScale.getPixelForValue(av.v), hb = ((ch.legend||{}).legendHitBoxes||[]), s = `${av.name} ${fmt(av.v)}`;
+    ctx.save(); ctx.strokeStyle = ctx.fillStyle = css('--muted'); ctx.lineWidth = 1.25; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(a.left, y); ctx.lineTo(a.right, y); ctx.stroke();
+    ctx.font = '12px '+KF_FONT; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; const w = ctx.measureText(s).width + 26, top = hb.length ? hb[0].top + hb[0].height/2 : 8;
+    // named at the top left, on the legend's row; under a legend that fills the row, just below it
+    const ly = !hb.length || Math.min(...hb.map(h=>h.left)) > a.left + w + 8 ? top : Math.max(...hb.map(h=>h.top + h.height)) + 9;
+    ctx.beginPath(); ctx.moveTo(a.left, ly); ctx.lineTo(a.left+20, ly); ctx.stroke(); ctx.setLineDash([]); ctx.fillText(s, a.left+26, ly); ctx.restore(); }
+  const P = idx.map(i=>({v:tots[i], x:kfEl(ch.getDatasetMeta(vis[0]).data[i]).x, y:Math.min(...vis.map(k=>kfEl(ch.getDatasetMeta(k).data[i]).y)), i, w:ctx.measureText(fmt(tots[i])).width*(i===foc ? 1.25 : 1)}));
+  if(P.every((p,k)=>!k || p.x - P[k-1].x >= (p.w + P[k-1].w)/2 + 5)){ ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; P.forEach(p=>{ const f = p.i===foc || foc<0; ctx.font = fnt(f); ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = css('--card'); ctx.strokeText(fmt(p.v), p.x, p.y - 4); ctx.fillStyle = css(f ? '--ink' : '--muted'); ctx.fillText(fmt(p.v), p.x, p.y - 4); }); }
   else kfRun(ch, 'tot', ()=>kfThree(P, (p,l)=>({x:p.x, y:p.y, l, v:fmt(p.v), c:css('--ink'), up:true}), !opt.noLast));
   ctx.restore(); }};
 // 單選一種債券時，直條依「原發行年期」分段；主要年期各自一段，其餘歸「其他」，99 年以上（永續）或無年期歸「無到期日」
@@ -3083,7 +3101,7 @@ $('q6bank').onchange = drawBank;
 
 // ================= TAB 9 ESG =================
 const ESG_CATS = ['綠色債券','社會責任債券','可持續發展債券','可持續發展連結債券'];
-const ESG_COLOR = {}; [['綠色債券','--esg-c1'],['社會責任債券','--fin'],['可持續發展債券','--corp'],['可持續發展連結債券','--esg-c4']].forEach(([k,v])=>Object.defineProperty(ESG_COLOR, k, {get:()=>css(v), enumerable:true}));
+const ESG_COLOR = {}; [['綠色債券','--s2'],['社會責任債券','--s1'],['可持續發展債券','--s3'],['可持續發展連結債券','--s4']].forEach(([k,v])=>Object.defineProperty(ESG_COLOR, k, {get:()=>css(v), enumerable:true}));
 const esgCat = code => ESG[code] ? ESG[code][0] : null;
 let SEG9 = {iss:'all', mat:'all'}, SEL9 = {iss:null, mat:null}, SEL9TOP = {year:null, issuer:null}, TOP9Y = Y0, EXCL9M = false;
 // issuer of an ESG row: issue.js issuer index first; r[9] is the issuer only on ESG_EXTRA rows (10 items) —
@@ -3209,7 +3227,7 @@ document.querySelectorAll('#t9 .seg9').forEach(seg=>seg.querySelectorAll('button
 // 非公債: issue.js issued tranches of one issuer (amount, coupon) — the TPEx monthly issuance reports
 const AUC = (DATA.auction||[]).map(a=>({code:a[0], reopen:!!a[1], tenor:a[2], ad:a[3], d:a[4]||a[3], amt:a[5], cpn:a[6], bid:a[7], cov:a[8], lo:a[9], hi:a[10], wa:a[11],
   sBk:a[12]??null, sSe:a[13]??null, sBl:a[14]??null, sIn:a[15]??null, url:a[16]||'', doc:a[17]||null}));   // + press release URL and text   // winning share % by industry: banks, securities, bills finance, insurance
-const IND10 = [{k:'sBk',t:'銀行業',c:'--q-g'},{k:'sSe',t:'證券業',c:'--fin'},{k:'sBl',t:'票券業',c:'--corp'},{k:'sIn',t:'保險業',c:'--esg-c4'}];
+const IND10 = [{k:'sBk',t:'銀行業',c:'--s1'},{k:'sSe',t:'證券業',c:'--s2'},{k:'sBl',t:'票券業',c:'--s3'},{k:'sIn',t:'保險業',c:'--s4'}];
 const SEL10 = {kind:'G', years:1, tenor:null, issuer:null};
 const f2 = v => v==null||isNaN(v) ? '–' : Number(v).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
 // A15109 -> 115年甲類第9期
