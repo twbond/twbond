@@ -174,6 +174,10 @@ td .rt{color:var(--muted);font-size:12px;font-weight:400}
 td .who{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:4px;font-weight:400}
 td .who.g{color:var(--sec);border-color:var(--sec-line);background:var(--sec-bg)}
 #tb6iss table,#tb6mat table{table-layout:fixed}
+/* 當日公債成交明細: the three tables share the same columns and column widths */
+#govDay3 table{table-layout:fixed;min-width:980px}
+#govDay3 .tw{scrollbar-gutter:stable}   /* a long table with a scrollbar stays as wide as the others */
+#govDay3 th:nth-child(1){width:7%}#govDay3 th:nth-child(2){width:11%}#govDay3 th:nth-child(3){width:8.5%}#govDay3 th:nth-child(4){width:11.5%}#govDay3 th:nth-child(5){width:9.5%}#govDay3 th:nth-child(6){width:13.5%}#govDay3 th:nth-child(7){width:11.5%}#govDay3 th:nth-child(8){width:11.5%}#govDay3 th:nth-child(9){width:9%}#govDay3 th:nth-child(10){width:7%}
 #tb6iss th,#tb6iss td,#tb6mat th,#tb6mat td{width:20%}
 .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:4px;overflow:hidden;margin:0 0 10px}
 .seg button{font:inherit;font-size:13px;border:0;border-left:1px solid var(--line-strong);background:var(--card);color:var(--ink);padding:5px 13px;cursor:pointer}
@@ -675,13 +679,15 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
     </div>
     <div class="card">
       <h2>當日公債成交明細</h2>
-      <p class="note" data-short="先列等殖＋處所合計，再分列等殖與處所。點欄位名稱可改變排序。">先列等殖＋處所合計（同一檔債券合併為一列，殖利率依成交面額加權平均；殖利率成交區間為當日最低至最高成交殖利率），再分別列出等殖與處所；依年期由短到長排列，同一年期內指標券在前，再依成交面額由大到小。點欄位名稱可改變排序。</p>
+      <p class="note" data-short="先列等殖＋處所合計，再分列等殖與處所。點欄位名稱可改變排序。">先列等殖＋處所合計（同一檔債券合併為一列，殖利率依成交面額加權平均；殖利率漲跌同樣依成交面額加權平均；殖利率成交區間為當日最低至最高成交殖利率），再分別列出等殖與處所；依年期由短到長排列，同一年期內指標券在前，再依成交面額由大到小。筆數只有處所資料提供，等殖以「–」表示。點欄位名稱可改變排序。</p>
+      <div id="govDay3">
       <h3 class="sub-h" id="govListA">等殖＋處所</h3>
       <div class="tw scroll" id="tbGovListA"></div>
       <h3 class="sub-h" id="govListE">等殖</h3>
       <div class="tw scroll" id="tbGovListE"></div>
       <h3 class="sub-h" id="govListO">處所</h3>
       <div class="tw scroll" id="tbGovListO"></div>
+      </div>
     </div>
     <div class="card">
       <h2>指標券 vs 非指標券成交面額走勢</h2>
@@ -1988,23 +1994,21 @@ function renderT2(){
 
   // daily detail: one table per market, ordered by tenor (short → long), benchmark first, then face value
   const govCols = [
-    {k:'tenor',t:'年期',f:v=>v+'年',sv:r=>r.tenor*1e15 + (r.hot?0:1e14) - (r.face||0)},{k:'hot',t:'指標/非指標',l:1,f:(v,r)=>tag(r),sv:r=>r.hot?1:0},
+    {k:'tenor',t:'年期',l:1,f:v=>v+'年',sv:r=>r.tenor*1e15 + (r.hot?0:1e14) - (r.face||0)},{k:'hot',t:'指標/非指標',l:1,f:(v,r)=>tag(r),sv:r=>r.hot?1:0},
     {k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1},{k:'dy',t:'剩餘年限',f:v=>fN(v,2)},
     Y_RANGE_COL,{k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'yChg',t:'殖利率漲跌(bp)',f:fBp},
-    {k:'face',t:'成交面額(億)',f:fY}];
+    {k:'face',t:'成交面額(億)',f:(v,r)=>r.fE!=null ? `<span title="等殖 ${fY(r.fE)} 億、處所 ${fY(r.fO)} 億">${fY(v)}</span>` : fY(v)},{k:'count',t:'處所筆數',f:fI}];   // the same columns in all three tables
   const RE = R.filter(r=>r.mkt==='E'), RO = R.filter(r=>r.mkt==='O');
   // 等殖＋處所: one row per bond; yield and price are face-weighted across both markets
   const byA = {};
   R.forEach(r=>{ const x = byA[r.code] || (byA[r.code] = {code:r.code, name:r.name, tenor:r.tenor, hot:r.hot, dy:r.dy, rows:[], fE:0, fO:0, count:null}); x.rows.push(r); if(r.mkt==='E') x.fE += r.face||0; else { x.fO += r.face||0; if(r.count!=null) x.count = (x.count||0) + r.count; } });
-  const RA = Object.values(byA).map(x=>({...x, face:x.fE+x.fO, yAvg:wavg(x.rows,'yAvg'), yR:yRange(x.rows)}));
+  const RA = Object.values(byA).map(x=>({...x, face:x.fE+x.fO, yAvg:wavg(x.rows,'yAvg'), yChg:wavg(x.rows,'yChg'), yR:yRange(x.rows)}));
   $('govListA').textContent = `等殖＋處所（${RA.length} 檔，${fY(sum(RA))} 億元）`;
-  table($('tbGovListA'), [govCols[0], govCols[1], govCols[2], govCols[3], govCols[4],
-    Y_RANGE_COL,{k:'yAvg',t:'加權平均殖利率%',f:v=>fN(v)},
-    {k:'fE',t:'等殖面額(億)',f:v=>v?fY(v):'–'},{k:'fO',t:'處所面額(億)',f:v=>v?fY(v):'–'},{k:'face',t:'合計面額(億)',f:fY},{k:'count',t:'處所筆數',f:fI}], RA, {sort:'tenor', sortDir:1});
+  table($('tbGovListA'), govCols, RA, {sort:'tenor', sortDir:1});
   $('govListE').textContent = `等殖（${RE.length} 筆，${fY(sum(RE))} 億元）`;
   $('govListO').textContent = `處所（${RO.length} 筆，${fY(sum(RO))} 億元）`;
   table($('tbGovListE'), govCols, RE, {sort:'tenor', sortDir:1});
-  table($('tbGovListO'), govCols.concat([{k:'count',t:'筆數',f:fI}]), RO, {sort:'tenor', sortDir:1});
+  table($('tbGovListO'), govCols, RO, {sort:'tenor', sortDir:1});
 
   // history
   const days = rangeDays(), G = groupKeys(days);
