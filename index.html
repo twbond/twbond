@@ -517,21 +517,21 @@ body.pdf-mode .tw.sx{-webkit-mask-image:none;mask-image:none}
 /* ===== fixed-income desk theme =====
    midnight navy + white statement sheets + amber for today's yields; chart category colours (公債／公司債／金融債／ESG) are unchanged.
    signature: accounting rules: a navy rule opens every section, a double rule closes every total. */
-:root{--b1:#154a90; --b2:#4378b8; --b3:#8db4de; --s1:#1f4e8c; --s2:#2f8580; --s3:#a67c2e; --s4:#8d5f88; --bar-soft:#748aa8; --bar-ghost:#c8d5e5; --bg:#eef1f5; --card:#fff; --ink:#14202f; --muted:#55616f; --line:#e0e5eb; --line-strong:#b9c3ce; --rule:#14294a;
+:root{--corp:#a67c2e; --fin:#1f4e8c; --q-g:#2f8580; --q-f:#1f4e8c; --q-c:#a67c2e; --esg-c1:#74883a; --esg-c4:#8d5f88; --yc-start:#a67c2e; --b1:#154a90; --b2:#4378b8; --b3:#8db4de; --s1:#1f4e8c; --s2:#2f8580; --s3:#a67c2e; --s4:#8d5f88; --bar-soft:#748aa8; --bar-ghost:#c8d5e5; --bg:#eef1f5; --card:#fff; --ink:#14202f; --muted:#55616f; --line:#e0e5eb; --line-strong:#b9c3ce; --rule:#14294a;
   --head:#0e1c30; --head-ink:#f4f6f9; --head-muted:rgba(226,233,243,.72); --head-line:rgba(226,233,243,.16);
   --brass:#e3b34c; --brass-ink:#7d5f12; --accent:#1d4f91; --accent-soft:#e6edf7;
   --hot:#1d5aa6; --cold:#98a3b0; --cmp:#bcc5cf; --hot-bg:#e1eaf6; --cold-bg:#eceff3; --th-bg:#f1f4f8; --zebra:#fafbfd;
   --yc-now:#b07a12; --yc-wk:#75828f; --yc-mo:#a9b3be; --bk-buy:#1d5aa6; --bk-net:#14202f; --c-mkt-e:#1d5aa6; --c-mkt-o:#6190c6;
   --rec-bg:#edf2f9; --mkt-e-bg:#f3f7fc; --mkt-o-bg:#faf6ec; --mkt-o-tag:#f2e7cc;
   --tm1:#a9c4e6; --tm2:#86abd9; --tm3:#6391ca; --tm4:#4378b8; --tm5:#2a62a5; --tm6:#184d8c; --tm7:#0d3a70; --tm8:#072a54; --radius:3px}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--b1:#8dbcf5; --b2:#5288d0; --b3:#3a68a6; --s1:#6aa3e8; --s2:#4fb0a6; --s3:#d9b15c; --s4:#c08fbb; --bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--corp:#d9b15c; --fin:#6aa3e8; --q-g:#4fb0a6; --q-f:#6aa3e8; --q-c:#d9b15c; --esg-c1:#a9bd62; --esg-c4:#c08fbb; --yc-start:#d9b15c; --b1:#8dbcf5; --b2:#5288d0; --b3:#3a68a6; --s1:#6aa3e8; --s2:#4fb0a6; --s3:#d9b15c; --s4:#c08fbb; --bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
   --head:#070e18; --head-ink:#f1f4f8; --head-muted:rgba(218,228,241,.7); --head-line:rgba(218,228,241,.14);
   --brass:#e3b858; --brass-ink:#e3b858; --accent:#86b4ee; --accent-soft:#1b2b44;
   --hot:#5c97e0; --cold:#76859a; --cmp:#4b5a6f; --hot-bg:#1b2f4d; --cold-bg:#212c3c; --th-bg:#182334; --zebra:#141e2e;
   --yc-now:#e3b858; --yc-wk:#8c9bad; --yc-mo:#5d6c80; --bk-buy:#6aa3e8; --bk-net:#eef2f7; --c-mkt-e:#6aa3e8; --c-mkt-o:#3f74b5;
   --rec-bg:#162338; --mkt-e-bg:#14202f; --mkt-o-bg:#1f2023; --mkt-o-tag:#33301f;
   --tm1:#1a4a86; --tm2:#255b9e; --tm3:#346db5; --tm4:#4a82ca; --tm5:#6699da; --tm6:#86b1e6; --tm7:#a8c9f0; --tm8:#cbe0f8; --radius:3px} }
-:root[data-theme="dark"]{--b1:#8dbcf5; --b2:#5288d0; --b3:#3a68a6; --s1:#6aa3e8; --s2:#4fb0a6; --s3:#d9b15c; --s4:#c08fbb; --bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
+:root[data-theme="dark"]{--corp:#d9b15c; --fin:#6aa3e8; --q-g:#4fb0a6; --q-f:#6aa3e8; --q-c:#d9b15c; --esg-c1:#a9bd62; --esg-c4:#c08fbb; --yc-start:#d9b15c; --b1:#8dbcf5; --b2:#5288d0; --b3:#3a68a6; --s1:#6aa3e8; --s2:#4fb0a6; --s3:#d9b15c; --s4:#c08fbb; --bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
   --head:#070e18; --head-ink:#f1f4f8; --head-muted:rgba(218,228,241,.7); --head-line:rgba(218,228,241,.14);
   --brass:#e3b858; --brass-ink:#e3b858; --accent:#86b4ee; --accent-soft:#1b2b44;
   --hot:#5c97e0; --cold:#76859a; --cmp:#4b5a6f; --hot-bg:#1b2f4d; --cold-bg:#212c3c; --th-bg:#182334; --zebra:#141e2e;
@@ -1582,6 +1582,39 @@ const barFinish = {id:'barFinish',
     const k = ch.data.datasets.findIndex((d,i)=>ch.isDatasetVisible(i) && ch.getDatasetMeta(i).type==='bar'); if(k<0) return;
     const {ctx, chartArea:a} = ch, hz = ch.options.indexAxis==='y', z = Math.round(ch.getDatasetMeta(k).vScale.getPixelForValue(0)) + .5; if(hz ? z < a.left-1 || z > a.right+1 : z < a.top-1 || z > a.bottom+1) return;
     ctx.save(); ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .75; ctx.lineWidth = 1; ctx.beginPath(); if(hz){ ctx.moveTo(z,a.top); ctx.lineTo(z,a.bottom); } else { ctx.moveTo(a.left,z); ctx.lineTo(a.right,z); } ctx.stroke(); ctx.restore(); }};
+// line finish: smooth thin lines without a dot on every date; the latest point is a ringed dot, the date under the pointer gets a
+// vertical guide, and pointing at a name in the legend lets the other lines step back
+const DOT_IDS = ['c2s','cBrk','c10','c10b'];   // each point is an event of its own (an auction, a month's 買賣超): the dots stay
+const lineFinish = {id:'lineFinish',
+  beforeDatasetsDraw(ch){ const act = ch.getActiveElements(); if(!act.length) return; const {ctx, chartArea:a} = ch, x = Math.round(act[0].element.x) + .5; if(x < a.left || x > a.right+1) return;
+    ctx.save(); ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .6; ctx.lineWidth = 1; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(x, a.top); ctx.lineTo(x, a.bottom); ctx.stroke(); ctx.restore(); },
+  beforeDatasetDraw(ch, {index}){ ch.ctx.save(); if(ch.$hl!=null && ch.$hl!==index) ch.ctx.globalAlpha = .16; },
+  afterDatasetDraw(ch){ ch.ctx.restore(); }};
+function finishLines(id, cfg){
+  const all = cfg.data.datasets, isLine = d => (d.type || cfg.type)==='line', L = all.filter(d=>isLine(d) && d.showLine!==false), mixed = all.some(d=>!isLine(d)), curve = END_LABEL_IDS.includes(id), card = css('--card');
+  if(!all.some(isLine)) return;
+  L.forEach(d=>{ const main = !(d.borderDash||[]).length, V = d.data.map(kfVal), ok = i => V[i]!=null && Number.isFinite(V[i]), n = V.filter((_,i)=>ok(i)).length; let last = V.length-1; while(last > 0 && !ok(last)) last--;
+    if(d.pointStyle==='line') d.pointStyle = 'circle';
+    d.borderJoinStyle = 'round'; d.pointHoverRadius = 5; d.pointHoverBorderWidth = 2; d.pointHoverBorderColor = card;
+    if(main) d.borderWidth = curve ? 2.4 : 2;
+    if(curve){ if(main){ d.pointRadius = 3.5; d.pointBackgroundColor = card; d.pointBorderColor = d.borderColor; d.pointBorderWidth = 2; d.pointHoverBackgroundColor = d.borderColor; } return; }
+    d.pointBorderWidth = 1.5; if(!Array.isArray(d.pointBorderColor)) d.pointBorderColor = card; if(d.pointBackgroundColor==null) d.pointBackgroundColor = d.borderColor;
+    if(DOT_IDS.includes(id)){ if(id==='c2s') d.pointRadius = 3; return; }
+    d.pointRadius = c => { const i = c.dataIndex; return i===last ? 4.5 : n <= 3 || (!d.spanGaps && ok(i) && !ok(i-1) && !ok(i+1)) ? 3 : 0; }; });
+  // a single line on its own: a light wash below it
+  if(L.length===1 && all.length===1 && !curve){ const d = L[0], hex = d.borderColor, rgb = /^#[0-9a-f]{6}$/i.test(hex) && [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',');
+    if(rgb){ d.fill = 'start'; d.backgroundColor = c => { const a = c.chart.chartArea; if(!a) return hex; const g = c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,`rgba(${rgb},.2)`); g.addColorStop(1,`rgba(${rgb},0)`); return g; }; } }
+  // the zero level of a spread is drawn stronger
+  Object.entries(cfg.options.scales||{}).forEach(([k,s])=>{ if(k!=='x' && s.grid && s.grid.display!==false) s.grid.color = c => c.tick && c.tick.value===0 && c.scale.min < 0 ? css('--muted') : css('--line'); });
+  const lg = cfg.options.plugins.legend = Object.assign({}, cfg.options.plugins.legend||{}), lab = lg.labels = Object.assign({}, lg.labels||{});
+  if(matchMedia('(hover: hover)').matches) lg.onHover = (e, it, l)=>{ if(l.chart.$hl!==it.datasetIndex){ l.chart.$hl = it.datasetIndex; l.chart.draw(); } }; lg.onLeave = (e, it, l)=>{ l.chart.$hl = null; l.chart.draw(); };
+  if(!lab.generateLabels){   // a short stroke (dashed when the line is) instead of a square
+    lab.usePointStyle = true; if(!mixed && L.length===all.length) lab.pointStyleWidth = 22;
+    lab.generateLabels = c => Chart.defaults.plugins.legend.labels.generateLabels(c).map(l=>{ const d = c.data.datasets[l.datasetIndex]; if(!isLine(d)) return l;
+      if(d.showLine===false){ l.pointStyle = d.pointStyle || 'circle'; l.rotation = d.rotation; return l; }
+      return Object.assign(l, {pointStyle:'line', strokeStyle:d.borderColor, lineWidth:2.5, lineDash:(d.borderDash||[]).length ? [4,3] : []}); }); }
+  cfg.plugins.push(lineFinish);
+}
 function chart(id, cfg){
   if(!window.Chart) return;
   if(charts[id]) charts[id].destroy();
@@ -1614,6 +1647,7 @@ function chart(id, cfg){
     const xs = (cfg.options.scales||{}).x; if(xs && cfg.options.indexAxis!=='y') xs.ticks = Object.assign({}, xs.ticks, {color:c=>c.tick && c.tick.value===focusOf(c.chart) ? css('--ink') : ink, font:c=>c.tick && c.tick.value===focusOf(c.chart) ? {weight:'600'} : {}});
   }
   if(hasBar) Object.entries(cfg.options.scales||{}).forEach(([k,s])=>{ if(k!=='x' && s.ticks && s.ticks.stepSize==null && s.ticks.maxTicksLimit==null) s.ticks.maxTicksLimit = 7; });
+  finishLines(id, cfg);
   const kf = KF[id] && KF[id]();
   if(kf){
     const sc = cfg.options.scales || {}; kf.one = (cfg.data.labels||[]).length === 1; kf.side = !kf.one && !Object.entries(sc).some(([k,s])=>k!=='x' && s.position==='right' && s.display!==false);
@@ -1831,7 +1865,7 @@ function drawYieldCurve(){
   const dayBefore = (n, unit) => { const dt = new Date(day.d); if(unit==='d') dt.setDate(dt.getDate()-n); else dt.setMonth(dt.getMonth()-n); const s = dt.toISOString().slice(0,10); const c = DAYS.filter(x=>x.d<=s); return c[c.length-1]; };
   const curvePts = dd => dd ? TENORS.map(t=>{ const b=(dd.b||[]).find(x=>x[0]===t); return b && b[2]!=null ? {x:t, y:b[2], code:b[1]} : null; }).filter(Boolean) : [];
   const wk = dayBefore(7,'d'), mo = dayBefore(1,'m');
-  const ds = [{type:'line', label:`${day.d}（${single?'資料日期':'區間結束日'}）`, endLabel:day.d.slice(5).replace('-','/'), data:curvePts(day), borderColor:css('--yc-now'), backgroundColor:css('--yc-now'), borderWidth:2.6, pointRadius:4, tension:0.25}];
+  const ds = [{type:'line', label:`${day.d}（${single?'資料日期':'區間結束日'}）`, endLabel:day.d.slice(5).replace('-','/'), data:curvePts(day), borderColor:css('--accent'), backgroundColor:css('--accent'), borderWidth:2.6, pointRadius:4, tension:0.25}];
   if(!single && RD[0]!==wk && RD[0]!==mo) ds.push({type:'line', label:`${RD[0].d}（區間起始日）`, endLabel:'起始 '+RD[0].d.slice(5).replace('-','/'), data:curvePts(RD[0]), borderColor:css('--yc-start'), backgroundColor:css('--yc-start'), borderWidth:1.8, pointRadius:3, tension:0.25});
   if(wk) ds.push({type:'line', label:`${wk.d}（約 1 週前）`, endLabel:'約 1 週前', data:curvePts(wk), borderColor:css('--yc-wk'), backgroundColor:css('--yc-wk'), borderWidth:2, borderDash:[5,3], pointRadius:3, tension:0.25});
   if(mo) ds.push({type:'line', label:`${mo.d}（約 1 個月前）`, endLabel:'約 1 個月前', data:curvePts(mo), borderColor:css('--yc-mo'), backgroundColor:css('--yc-mo'), borderWidth:2, borderDash:[2,3], pointRadius:3, tension:0.25});
@@ -2147,7 +2181,7 @@ function renderIrs(days){
   {   // drawn even without a curve on this day (empty), so an older chart does not stay on screen
     const CX = [0.25,0.5,1,2,3,4,5,7,10];
     const line = (d, label, color, dash, w) => ({label:`${label}（${md(d)}）`, endLabel:label, data:d ? CX.map(x=>({x, y:irsAt(d, x)})) : [], borderColor:color, backgroundColor:color, borderDash:dash, borderWidth:w, pointRadius:w>2 ? 3 : 0, tension:0.25});
-    const sets = [line(cur,'今日',css('--accent'),[],2.6), line(ref.d1,'1日前',css('--corp'),[2,3],1.5), line(ref.w1,'1週前',css('--q-g'),[6,4],1.5), line(ref.m1,'1月前',css('--esg-c4'),[10,4],1.5)];
+    const sets = [line(cur,'今日',css('--accent'),[],2.6), line(ref.d1,'1日前',css('--c-mkt-o'),[2,3],1.5), line(ref.w1,'1週前',css('--yc-wk'),[6,4],1.5), line(ref.m1,'1月前',css('--yc-mo'),[10,4],1.5)];
     if(IRS_GOV){ const gd = curDay(), gp = TENORS.filter(t=>t<=10).map(t=>{ const b = (gd.b||[]).find(x=>x[0]===t); return b && b[2]!=null ? {x:t, y:b[2]} : null; }).filter(Boolean);
       if(gp.length) sets.push({label:`公債殖利率（${md(gd.d)}）`, endLabel:'公債', data:gp, borderColor:css('--yc-now'), backgroundColor:css('--yc-now'), borderWidth:2.4, pointRadius:4, pointStyle:'rectRot', tension:0.25}); }
     chart('c2ic', {type:'line', data:{datasets:sets},
