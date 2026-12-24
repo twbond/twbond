@@ -15,7 +15,7 @@
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   /* ledger green (header) + brass (today's rates, the one highlight) + ledger teal (interaction, main series) on a cool sage paper; red/green only for changes (Taiwan convention: red = up) */
@@ -510,6 +510,52 @@ body.pdf-mode .cal .ev.plan{background:#fff}
 body.pdf-mode .cal .d.we{background:#f7f7f5}
 body.pdf-mode .tw.sx{-webkit-mask-image:none;mask-image:none}
 @media print{.skip{display:none}.tw.sx{-webkit-mask-image:none;mask-image:none}}
+/* ===== fixed-income desk theme =====
+   midnight navy + white statement sheets + amber for today's yields; chart category colours (公債／公司債／金融債／ESG) are unchanged.
+   signature: accounting rules: a navy rule opens every section, a double rule closes every total. */
+:root{--bg:#eef1f5; --card:#fff; --ink:#14202f; --muted:#55616f; --line:#e0e5eb; --line-strong:#b9c3ce; --rule:#14294a;
+  --head:#0e1c30; --head-ink:#f4f6f9; --head-muted:rgba(226,233,243,.72); --head-line:rgba(226,233,243,.16);
+  --brass:#e3b34c; --brass-ink:#7d5f12; --accent:#1d4f91; --accent-soft:#e6edf7;
+  --hot:#1d5aa6; --cold:#98a3b0; --cmp:#bcc5cf; --hot-bg:#e1eaf6; --cold-bg:#eceff3; --th-bg:#f1f4f8; --zebra:#fafbfd;
+  --yc-now:#b07a12; --yc-wk:#75828f; --yc-mo:#a9b3be; --bk-buy:#1d5aa6; --bk-net:#14202f; --c-mkt-e:#1d5aa6; --c-mkt-o:#7fa8d6;
+  --rec-bg:#edf2f9; --mkt-e-bg:#f3f7fc; --mkt-o-bg:#faf6ec; --mkt-o-tag:#f2e7cc;
+  --tm1:#a9c4e6; --tm2:#86abd9; --tm3:#6391ca; --tm4:#4378b8; --tm5:#2a62a5; --tm6:#184d8c; --tm7:#0d3a70; --tm8:#072a54; --radius:3px}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
+  --head:#070e18; --head-ink:#f1f4f8; --head-muted:rgba(218,228,241,.7); --head-line:rgba(218,228,241,.14);
+  --brass:#e3b858; --brass-ink:#e3b858; --accent:#86b4ee; --accent-soft:#1b2b44;
+  --hot:#5c97e0; --cold:#76859a; --cmp:#4b5a6f; --hot-bg:#1b2f4d; --cold-bg:#212c3c; --th-bg:#182334; --zebra:#141e2e;
+  --yc-now:#e3b858; --yc-wk:#8c9bad; --yc-mo:#5d6c80; --bk-buy:#6aa3e8; --bk-net:#eef2f7; --c-mkt-e:#6aa3e8; --c-mkt-o:#33639f;
+  --rec-bg:#162338; --mkt-e-bg:#14202f; --mkt-o-bg:#1f2023; --mkt-o-tag:#33301f;
+  --tm1:#1a4a86; --tm2:#255b9e; --tm3:#346db5; --tm4:#4a82ca; --tm5:#6699da; --tm6:#86b1e6; --tm7:#a8c9f0; --tm8:#cbe0f8; --radius:3px} }
+:root[data-theme="dark"]{--bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
+  --head:#070e18; --head-ink:#f1f4f8; --head-muted:rgba(218,228,241,.7); --head-line:rgba(218,228,241,.14);
+  --brass:#e3b858; --brass-ink:#e3b858; --accent:#86b4ee; --accent-soft:#1b2b44;
+  --hot:#5c97e0; --cold:#76859a; --cmp:#4b5a6f; --hot-bg:#1b2f4d; --cold-bg:#212c3c; --th-bg:#182334; --zebra:#141e2e;
+  --yc-now:#e3b858; --yc-wk:#8c9bad; --yc-mo:#5d6c80; --bk-buy:#6aa3e8; --bk-net:#eef2f7; --c-mkt-e:#6aa3e8; --c-mkt-o:#33639f;
+  --rec-bg:#162338; --mkt-e-bg:#14202f; --mkt-o-bg:#1f2023; --mkt-o-tag:#33301f;
+  --tm1:#1a4a86; --tm2:#255b9e; --tm3:#346db5; --tm4:#4a82ca; --tm5:#6699da; --tm6:#86b1e6; --tm7:#a8c9f0; --tm8:#cbe0f8; --radius:3px}
+h1,.card h2{font-family:"IBM Plex Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-weight:600}
+h1{font-size:22px;letter-spacing:.04em}
+.card h2{font-size:17px;letter-spacing:.01em}
+main{padding-top:18px}
+.card,.card.lead,.grid2 > .card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--rule);border-radius:0 0 3px 3px;padding:16px 20px 16px;margin:0 0 16px}
+.card:not(.lead) .tw{border:0;border-radius:0}
+.kpis{border-top:2px solid var(--rule);border-radius:0 0 3px 3px;margin-bottom:16px}
+.kpi{padding:12px 18px}
+.card .note{font-size:13px;line-height:1.65}
+th,td{padding:6px 10px}
+th{color:var(--ink);border-bottom:1.5px solid var(--rule)}
+tr.sum td{border-top:1px solid var(--rule);background:var(--card)}
+tbody tr.sum:last-child td{border-bottom:3px double var(--rule)!important}
+.tag,.binfo,.rec3box .tw.scroll,.cal .ev{border-radius:2px}
+.chartbox{margin-top:4px}
+.tag.hot,.tag.new{color:var(--accent)}
+header.compact{box-shadow:0 1px 0 var(--head-line),0 4px 14px rgba(7,14,24,.22)}
+header #bPrint:hover{background:#eec46a}
+@media (max-width:600px){.card,.card.lead,.grid2 > .card{padding:14px 14px 12px}.kpi{padding:12px 14px}}
+body.pdf-mode{--rule:#14294a}
+body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top:2px solid #14294a;border-radius:0;padding:10px 12px}
+@media print{:root{--rule:#000}}
 </style>
 </head>
 <body>
@@ -1949,7 +1995,7 @@ function renderIrs(days){
   {   // drawn even without a curve on this day (empty), so an older chart does not stay on screen
     const CX = [0.25,0.5,1,2,3,4,5,7,10];
     const line = (d, label, color, dash, w) => ({label:`${label}（${md(d)}）`, endLabel:label, data:d ? CX.map(x=>({x, y:irsAt(d, x)})) : [], borderColor:color, backgroundColor:color, borderDash:dash, borderWidth:w, pointRadius:w>2 ? 3 : 0, tension:0.25});
-    const sets = [line(cur,'今日',css('--accent'),[],2.6), line(ref.d1,'1日前',css('--corp'),[2,3],1.5), line(ref.w1,'1週前',css('--fin'),[6,4],1.5), line(ref.m1,'1月前',css('--esg-c4'),[10,4],1.5)];
+    const sets = [line(cur,'今日',css('--accent'),[],2.6), line(ref.d1,'1日前',css('--corp'),[2,3],1.5), line(ref.w1,'1週前',css('--q-g'),[6,4],1.5), line(ref.m1,'1月前',css('--esg-c4'),[10,4],1.5)];
     if(IRS_GOV){ const gd = curDay(), gp = TENORS.filter(t=>t<=10).map(t=>{ const b = (gd.b||[]).find(x=>x[0]===t); return b && b[2]!=null ? {x:t, y:b[2]} : null; }).filter(Boolean);
       if(gp.length) sets.push({label:`公債殖利率（${md(gd.d)}）`, endLabel:'公債', data:gp, borderColor:css('--yc-now'), backgroundColor:css('--yc-now'), borderWidth:2.4, pointRadius:4, pointStyle:'rectRot', tension:0.25}); }
     chart('c2ic', {type:'line', data:{datasets:sets},
