@@ -467,9 +467,53 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
   #qbar .qtab{display:inline-block;margin-left:auto}
 }
 @media print{#qbar{display:none!important}}
+/* ===== readability, touch and keyboard ===== */
+:root{--sub:#875a0a; --esg:#356d32; --down:#297347}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--sub:#e2b75a; --esg:#8fd08a; --down:#6fcf8e; --muted:#a2aea8} }
+:root[data-theme="dark"]{--sub:#e2b75a; --esg:#8fd08a; --down:#6fcf8e; --muted:#a2aea8}
+.skip{position:fixed;left:12px;top:-60px;z-index:60;padding:8px 14px;border-radius:var(--radius);background:var(--brass);color:#1d2a26;font-weight:600}
+.skip:focus{top:8px}
+main:focus{outline:none}
+.tip .ti{position:relative;font-size:11.5px;opacity:1}
+.tip .ti::before{content:"";position:absolute;inset:-6px -7px}
+.note .nmore{padding:4px 6px;margin:-4px 0 -4px 2px}
+.legend .tip{border-bottom:0}
+.legend .tip .tag{margin-left:0}
+td .who{font-size:12px}
+.cal .d.out{opacity:1}
+.cal .d.out .n{font-weight:400}
+.cal .d.out .ev{opacity:.75}
+tr.click:focus-visible,th.s:focus-visible{outline-offset:-2px}
+.tw.sx{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),rgba(0,0,0,.25));mask-image:linear-gradient(to right,#000 calc(100% - 32px),rgba(0,0,0,.25))}
+@media (max-width:900px){
+  select,input[type=text],input[type=date],.btn{height:36px}
+  input[type=text]{font-size:16px}   /* smaller text makes iPhones zoom in when the field is tapped */
+  .seg button,#q12kind button{height:36px}
+  button.fold{min-height:36px}
+  .note .nmore{padding:9px 8px;margin:-9px 0 -9px 0}
+  #qbar select,#qbar input[type=date],#qbar .qtab{height:34px}
+}
+@media (max-width:600px){
+  .hrow .asof{white-space:normal;font-size:12px}
+  .hrow{gap:10px}
+  header .ctrls{gap:8px 10px}
+  header .ctrls label.c{font-size:12px;gap:5px}
+  header .ctrls select,header .ctrls input[type=date]{padding:0 7px;font-size:13px}
+  nav button{padding:11px 6px 9px;font-size:13px}
+  .ribbon .s,.ribbon .s.today,.ribbon .sl{font-size:11.5px}
+  .kpis > .kpi:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* the PDF maker cannot read color-mix(): plain colours there */
+body.pdf-mode .cal .ev{background:#f3f4f0}
+body.pdf-mode .cal .ev.plan{background:#fff}
+body.pdf-mode .cal .d.we{background:#f7f7f5}
+body.pdf-mode .tw.sx{-webkit-mask-image:none;mask-image:none}
+@media print{.skip{display:none}.tw.sx{-webkit-mask-image:none;mask-image:none}}
 </style>
 </head>
 <body>
+<a class="skip" href="#maincol">跳到主要內容</a>
 <header>
   <div class="hrow">
     <div>
@@ -504,8 +548,8 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       <button class="btn" id="bPrint" title="把目前這一頁輸出成 A4 PDF 檔，可直接寄送或列印">列印 / PDF</button>
     </div>
   </div>
-  <div class="ribbon" id="ribbon" aria-label="指標公債殖利率"></div>
-  <nav id="nav">
+  <div class="ribbon" id="ribbon" role="group" aria-label="指標公債殖利率"></div>
+  <nav id="nav" aria-label="頁籤">
     <button data-t="t1" class="on">總覽</button>
     <button data-t="t2">公債</button>
     <button data-t="t10">初級標售</button>
@@ -529,7 +573,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
   </div>
 </header>
 
-<main>
+<main id="maincol" tabindex="-1">
   <div class="print-only phead" id="phead"></div>
   <div id="warn"></div>
 
@@ -746,7 +790,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       <h2>發行公司成交查詢</h2>
       <p class="note">輸入發行公司名稱、統一編號或股票代號，顯示該公司所發行的所有債券在歷史區間內的成交資訊（依上方「歷史區間」）。</p>
       <div class="row">
-        <input type="text" id="q4i" list="dl4i" placeholder="例如 台積電、2330 或 統一編號" style="width:320px;max-width:100%">
+        <input type="text" id="q4i" aria-label="發行公司名稱、統一編號或股票代號" list="dl4i" placeholder="例如 台積電、2330 或 統一編號" style="width:320px;max-width:100%">
         <datalist id="dl4i"></datalist>
         <button class="btn" id="b4i">查詢</button>
       </div>
@@ -765,9 +809,9 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       </div>
       <div id="info4i" class="note"></div>
       <div class="seg" id="seg4iS" style="display:none;margin-top:6px"></div>
-      <h3 id="h4iB" style="display:none">各債券成交彙總</h3>
+      <h3 class="sub-h" id="h4iB" style="display:none">各債券成交彙總</h3>
       <div class="tw scroll" id="tb4iB"></div>
-      <h3 id="h4iR" style="display:none">所有成交紀錄</h3>
+      <h3 class="sub-h" id="h4iR" style="display:none">所有成交紀錄</h3>
       <div class="tw scroll" id="tb4iR"></div>
       <h3 class="sub-h" id="h4iC" style="display:none">每日成交面額</h3>
       <div class="chartbox" id="cb4i" style="display:none"><canvas id="c4i"></canvas></div>
@@ -781,13 +825,13 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
     <div class="card">
       <h2>債券成交查詢</h2>
       <div class="row">
-        <input type="text" id="q4" list="dl4" placeholder="輸入代號或名稱，例如 A15109R 或 台電">
+        <input type="text" id="q4" aria-label="債券代號或名稱" list="dl4" placeholder="輸入代號或名稱，例如 A15109R 或 台電">
         <datalist id="dl4"></datalist>
         <button class="btn" id="b4">查詢</button>
       </div>
       <div id="info4" class="note"></div>
       <div class="chartbox" id="cb4" style="display:none"><canvas id="c4"></canvas></div>
-      <h3 id="h4R" style="display:none">歷史成交紀錄</h3>
+      <h3 class="sub-h" id="h4R" style="display:none">歷史成交紀錄</h3>
       <div class="tw scroll" id="tb4"></div>
     </div>
 
@@ -826,7 +870,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       <h2>債券查詢</h2>
       <p class="note" data-short="輸入債券代號（或名稱），顯示債券基本資料。">輸入債券代號（或名稱），顯示債券基本資料，包含 ISIN、發行人、發行／到期日、票面利率、發行金額、流通在外餘額、還本方式、擔保、次順位、ESG 類別與信用評等。</p>
       <div class="row">
-        <input type="text" id="q7" list="dl7" placeholder="輸入債券代號，例如 B903II 或 A15109R" style="width:340px;max-width:100%">
+        <input type="text" id="q7" aria-label="債券代號或名稱" list="dl7" placeholder="輸入債券代號，例如 B903II 或 A15109R" style="width:340px;max-width:100%">
         <datalist id="dl7"></datalist>
         <button class="btn" id="b7">查詢</button>
       </div>
@@ -841,7 +885,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       <h2>發行公司查詢</h2>
       <p class="note" data-short="輸入統一編號、公司名稱或股票代號，查詢過去 5 年發行與未來 5 年到期金額。">輸入發行公司的統一編號（也可輸入公司名稱或股票代號），查詢過去 5 年發行金額與未來 5 年到期金額。點選圖上的年度，下方會列出該年度的債券與發行條件。統一編號取自經濟部商工登記資料。</p>
       <div class="row">
-        <input type="text" id="q6co" placeholder="統一編號，例如 22099131（或公司名稱、股票代號）" style="width:340px;max-width:100%">
+        <input type="text" id="q6co" aria-label="發行公司統一編號、名稱或股票代號" placeholder="統一編號，例如 22099131（或公司名稱、股票代號）" style="width:340px;max-width:100%">
         <button class="btn" id="b6co">查詢</button>
       </div>
       <div class="row" id="q6quick" style="align-items:center">
@@ -932,7 +976,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       </div>
       <div id="q10coRow" style="display:none;margin-top:8px">
         <div class="row">
-          <input type="text" id="q10co" list="dl10" placeholder="發行公司名稱、統一編號或股票代號，例如 台積電、2330" style="width:320px;max-width:100%">
+          <input type="text" id="q10co" aria-label="發行公司名稱、統一編號或股票代號" list="dl10" placeholder="發行公司名稱、統一編號或股票代號，例如 台積電、2330" style="width:320px;max-width:100%">
           <datalist id="dl10"></datalist>
           <button class="btn" id="b10">查詢</button>
         </div>
@@ -984,7 +1028,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       <h2>董事會通過發行普通公司債額度</h2>
       <p class="note" id="q11note"></p>
       <div class="row" style="align-items:center;gap:12px">
-        <input type="text" id="q11co" placeholder="篩選發行公司名稱或代號，例如 遠東新、1402" style="width:300px;max-width:100%">
+        <input type="text" id="q11co" aria-label="篩選發行公司" placeholder="篩選發行公司名稱或代號，例如 遠東新、1402" style="width:300px;max-width:100%">
         <div class="seg" id="q11per" style="margin:0"><button data-v="3">近 3 個月</button><button data-v="12">近 1 年</button><button class="on" data-v="24">近 2 年</button><button data-v="36">近 3 年</button></div>
         <div class="seg" id="q11st" style="margin:0"><button class="on" data-v="all">全部</button><button data-v="left">尚有剩餘額度</button><button data-v="used">已用完</button></div>
       </div>
@@ -994,9 +1038,9 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
     <div class="card" id="card11d" style="display:none">
       <h2 id="h11d"></h2>
       <div id="q11d" class="note"></div>
-      <h3 style="margin:12px 0 4px;font-size:14px">最近一次決議之後發行的普通公司債</h3>
+      <h3 class="sub-h">最近一次決議之後發行的普通公司債</h3>
       <div class="tw scroll" id="tb11i"></div>
-      <h3 style="margin:16px 0 4px;font-size:14px">董事會決議紀錄</h3>
+      <h3 class="sub-h">董事會決議紀錄</h3>
       <div class="tw scroll" id="tb11h"></div>
     </div>
   </section>
@@ -1009,7 +1053,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
         <label class="c">市場 <select id="f5Mkt"><option value="">全部</option><option value="E">等殖</option><option value="O">處所</option></select></label>
         <label class="c">種類 <select id="f5Type"><option value="">全部</option><option>公債</option><option>公司債</option><option>金融債</option></select></label>
         <label class="c">順位 <select id="f5Sub"><option value="">全部</option><option value="1">只看次順位</option><option value="0">非次順位（公司債／金融債）</option></select></label>
-        <input type="text" id="f5Q" placeholder="搜尋代號或名稱">
+        <input type="text" id="f5Q" aria-label="搜尋代號或名稱" placeholder="搜尋代號或名稱">
         <button class="btn" id="b5">匯出 Excel（CSV）</button>
       </div>
       <p class="legend">標籤：<span class="tip" data-tip="次順位"><span class="tag sub" style="margin-left:0">次順位</span></span>　<span class="tip" data-tip="順位未確認"><span class="tag unk">順位未確認</span></span>　<span class="tip" data-tip="擔保"><span class="tag sec">O銀保</span></span>　<span class="tip" data-tip="ESG"><span class="tag esg">綠色債券</span></span></p>
@@ -1051,7 +1095,7 @@ const GLOSS = {
   '剩餘額度': '剩餘額度＝決議額度－已發行面額（計入最近一次決議的部分）。',
   '計入額度': '「先進先出」：每檔債券依發行日先後，計入發行日之前通過、仍在有效期間且有剩餘的最早一次決議（有效期間推定為決議日起 1 年；採總括申報者推定為 2 年 3 個月）。新決議通過後仍用舊額度發行的債券，不會占用新決議。'
 };
-const tipT = (k, label) => `<span class="tip" data-tip="${k}">${label||k}<i class="ti">ⓘ</i></span>`;
+const tipT = (k, label) => `<span class="tip" tabindex="0" data-tip="${k}">${label||k}<i class="ti">ⓘ</i></span>`;
 // header text -> glossary key (table() wraps these automatically)
 const HEAD_TIP = {'剩餘年限':'剩餘年限','剩餘年期':'剩餘年限','年期(剩餘年)':'剩餘年限','利差(bp)':'利差','債券評等':'債券評等','發行人/保證人評等':'發行人/保證人評等',
   '指標/非指標':'指標券','加權殖利率%':'加權殖利率','平均殖利率%':'加權殖利率','新發/增額':'新發/增額','最近成交殖利率%':'最近成交殖利率',
@@ -1061,12 +1105,12 @@ function noteSet(el, short, full){
   if(!el) return;
   const o = !!full && el.classList.contains('open');   // keep it open across re-renders
   el.classList.toggle('open', o);
-  el.innerHTML = short + (full ? ` <button type="button" class="nmore">${o ? '收合 ▴' : '說明 ▸'}</button><span class="nfull">${full}</span>` : '');
+  el.innerHTML = short + (full ? ` <button type="button" class="nmore" aria-expanded="${o}">${o ? '收合 ▴' : '說明 ▸'}</button><span class="nfull">${full}</span>` : '');
   addTi(el);
 }
 // give hand-written .tip spans (static HTML, note texts) their small ⓘ
 function addTi(root){
-  root.querySelectorAll('.tip').forEach(t => { if(!t.querySelector('.ti')) t.insertAdjacentHTML('beforeend', '<i class="ti">ⓘ</i>'); });
+  root.querySelectorAll('.tip').forEach(t => { t.tabIndex = 0; if(!t.querySelector('.ti')) t.insertAdjacentHTML('beforeend', '<i class="ti">ⓘ</i>'); });
 }
 (function(){
   const box = document.createElement('div'); box.id = 'tipBox'; document.body.appendChild(box);
@@ -1083,7 +1127,7 @@ function addTi(root){
   document.addEventListener('mouseover', e => { if(pinned) return; const t = e.target.closest && e.target.closest('.tip'); if(t){ if(t!==cur) show(t); } else if(cur) hide(); });
   document.addEventListener('click', e => {
     const b = e.target.closest('.nmore');
-    if(b){ const n = b.closest('.note'); const o = n.classList.toggle('open'); b.textContent = o ? '收合 ▴' : '說明 ▸'; return; }
+    if(b){ const n = b.closest('.note'); const o = n.classList.toggle('open'); b.textContent = o ? '收合 ▴' : '說明 ▸'; b.setAttribute('aria-expanded', o); return; }
     const t = e.target.closest('.tip');
     // inside a sortable header only the ⓘ opens the tip; the label still sorts
     if(t && (e.target.closest('.ti') || !t.closest('th'))){
@@ -1094,6 +1138,7 @@ function addTi(root){
     if(cur) hide();
   }, true);
   window.addEventListener('scroll', () => { if(cur) hide(); }, true);
+  document.addEventListener('keydown', e => { if(e.key==='Escape' && cur) hide(); });
   document.querySelectorAll('p.note[data-short]').forEach(p => noteSet(p, p.dataset.short, p.innerHTML));
   addTi(document);
 })();
@@ -1107,7 +1152,7 @@ if(!window.Chart){
 }
 const DAYS = DATA.days.slice().sort((a,b)=>a.d<b.d?-1:1);
 const BY_DATE = {}; DAYS.forEach(d=>BY_DATE[d.d]=d);
-$('meta').textContent = `資料來源：證券櫃檯買賣中心｜共 ${DAYS.length} 個交易日（${DAYS[0].d} 至 ${DAYS[DAYS.length-1].d}）｜最後更新 ${DATA.updated}`;
+$('meta').textContent = $('meta').title = `最後更新 ${DATA.updated}｜資料來源：證券櫃檯買賣中心｜共 ${DAYS.length} 個交易日（${DAYS[0].d} 至 ${DAYS[DAYS.length-1].d}）`;
 
 // ---------- helpers ----------
 const YI = 1e8;
@@ -1330,13 +1375,13 @@ function table(el, cols, rows, opt={}){
   let data = rows.slice();
   if(st){ const c = cols.find(c=>c.k===st.k); if(c){ const g = c.sv || (r=>r[c.k]); data.sort((a,b)=>{ const x=g(a), y=g(b); if(x==null) return 1; if(y==null) return -1; return (x<y?-1:x>y?1:0)*st.dir; }); } }
   const lim = opt.limit ? data.slice(0,opt.limit) : data;
-  let h = '<table><thead><tr>' + cols.map(c=>`<th class="${c.l?'l ':''}${c.c?'c ':''}${opt.sortable!==false&&!opt.noSort?'s':''}" data-k="${c.k}">${headTip(c.t)}${st&&st.k===c.k?(st.dir>0?' ▲':' ▼'):''}</th>`).join('') + '</tr></thead><tbody>';
+  let h = '<table><thead><tr>' + cols.map(c=>`<th class="${c.l?'l ':''}${c.c?'c ':''}${opt.sortable!==false&&!opt.noSort?'s':''}" data-k="${c.k}"${opt.sortable!==false&&!opt.noSort?` tabindex="0" aria-sort="${st&&st.k===c.k?(st.dir>0?'ascending':'descending'):'none'}"`:''}>${headTip(c.t)}${st&&st.k===c.k?(st.dir>0?' ▲':' ▼'):''}</th>`).join('') + '</tr></thead><tbody>';
   if(!lim.length) h += `<tr><td colspan="${cols.length}" class="empty">當日沒有成交資料</td></tr>`;
   lim.forEach(r=>{ const rc = r._sum ? 'sum' : (opt.rowClass ? opt.rowClass(r) : ''); h += '<tr' + (rc?` class="${rc}"`:'') + '>' + cols.map(c=>`<td class="${(c.l?'l ':'')+(c.c?'c ':'')+(EM_KEYS.has(c.k)?'em':DIM_KEYS.has(c.k)?'dim':'')}">${c.f? c.f(r[c.k],r) : esc(r[c.k])}</td>`).join('') + '</tr>'; });
   h += '</tbody></table>';
   el.innerHTML = h;
   if(opt.onClick && lim.length){
-    el.querySelectorAll(':scope > table > tbody > tr').forEach((tr,i)=>{ const r = lim[i]; if(!r || r._sum) return; tr.classList.add('click'); tr.onclick = ()=>opt.onClick(r); });
+    el.querySelectorAll(':scope > table > tbody > tr').forEach((tr,i)=>{ const r = lim[i]; if(!r || r._sum) return; tr.classList.add('click'); tr.tabIndex = 0; tr.onclick = ()=>opt.onClick(r); });
   }
   if(!opt.noSort){
     el.querySelectorAll(':scope > table > thead th.s').forEach(th=>th.onclick=()=>{ const k=th.dataset.k; const cur=el._sort||st; el._sort = {k, dir: cur&&cur.k===k ? -cur.dir : -1}; table(el,cols,rows,opt); });
@@ -3468,7 +3513,7 @@ function renderT12(){
   const last = new Date(SEL12.y, SEL12.m + 1, 0), end = new Date(last); end.setDate(last.getDate() + (6 - last.getDay()));
   const byDay = {}; ev.forEach(e=>{ (byDay[e.d] = byDay[e.d] || []).push(e); });
   // month grid, Sunday first, whole weeks; every event as a chip with its detail line (result / winning rate / release time)
-  const chip = e => `<div class="ev${e.plan?' plan':''}${e.bkey?' bi':''}${e.bkey && e.bkey===SEL12.b?' on':''}"${e.bkey?` data-b="${esc(e.bkey)}"`:''} style="--k:var(${CAL_KIND[e.k].c})" title="${esc(e.tip||e.t)}"><b>${esc(e.t)}</b>${e.x ? `<span class="x${e.res?' r':''}">${esc(e.x)}</span>` : ''}</div>`;
+  const chip = e => `<div class="ev${e.plan?' plan':''}${e.bkey?' bi':''}${e.bkey && e.bkey===SEL12.b?' on':''}"${e.bkey?` tabindex="0" role="button" aria-expanded="${e.bkey===SEL12.b}" data-b="${esc(e.bkey)}"`:''} style="--k:var(${CAL_KIND[e.k].c})" title="${esc(e.tip||e.t)}"><b>${esc(e.t)}</b>${e.x ? `<span class="x${e.res?' r':''}">${esc(e.x)}</span>` : ''}</div>`;
   let h = WEEK.split('').map(w=>`<div class="h">${w}</div>`).join('');
   for(const d = new Date(start); d <= end; d.setDate(d.getDate()+1)){
     const k = iso(d), cls = ['d', d.getMonth()!==SEL12.m ? 'out' : '', (d.getDay()===0||d.getDay()===6) ? 'we' : '', k===tdy ? 'today' : ''].filter(Boolean).join(' ');
@@ -3527,7 +3572,7 @@ function renderRibbon(d){
     + `<polyline points="${path(ys)}" fill="none" stroke="var(--brass)" stroke-width="2" vector-effect="non-scaling-stroke"/>`
     + ys.map((v,i)=>v==null ? '' : `<path d="M${pt(v,i)}l0 0" stroke="var(--brass)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('')
     + `</svg>` : '';
-  el.innerHTML = '<div class="rl">指標公債<br>殖利率 %<br><span style="opacity:.75">虛線：前一交易日</span></div><div class="rcv">' + svg + TENORS.map(t=>{
+  el.innerHTML = '<div class="rl">指標公債<br>殖利率 %<br><span>虛線：前一交易日</span></div><div class="rcv">' + svg + TENORS.map(t=>{
     const b = get(day,t), y = b && b[2]!=null ? b[2] : null, p = get(prev,t);
     const ch = y!=null && p && p[2]!=null ? Math.round((y-p[2])*1000)/10 : null;
     const cls = ch==null ? 'flat' : ch>0 ? 'up' : ch<0 ? 'down' : 'flat';
@@ -3563,7 +3608,7 @@ let cur = 't1';
 try{ const s = localStorage.getItem('tpexTab'); if(s && RENDER[s]) cur = s; }catch(e){}
 function show(t){
   cur = t;
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
+  document.querySelectorAll('#nav button').forEach(b=>{ const on = b.dataset.t===t; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on', s.id===t));
   try{ localStorage.setItem('tpexTab', t); }catch(e){}
   RENDER[t]();
@@ -3735,6 +3780,34 @@ dFrom.onchange = dTo.onchange = ()=>RENDER[cur]();
   sync(); onScroll();
 })();
 $('g3Mkt').onchange = renderT3;
+// ---------- keyboard and screen-reader support ----------
+(function(){
+  // Enter / Space work like a click on sortable headers, rows that open details, calendar items and glossary terms
+  const KEYED = 'th.s, tr.click, .ev.bi, .tip';
+  document.addEventListener('keydown', e => {
+    if(e.key!=='Enter' && e.key!==' ') return;
+    const t = e.target; if(!t.matches || !t.matches(KEYED)) return;
+    e.preventDefault();
+    if(t.matches('.tip')){ (t.querySelector('.ti') || t).click(); return; }
+    const box = t.closest('[id]'), sel = t.matches('th.s') ? 'th.s' : t.matches('tr.click') ? 'tr.click' : '.ev.bi', i = box ? [...box.querySelectorAll(sel)].indexOf(t) : -1;
+    t.click();
+    if(!t.isConnected && i >= 0){ const n = document.getElementById(box.id), x = n && n.querySelectorAll(sel)[i]; if(x) x.focus({preventScroll:true}); }   // the table was drawn again: stay on the same item
+  });
+  document.querySelectorAll('.chartbox canvas').forEach(c => { const card = c.closest('.card'), h = card && card.querySelector('h2');
+    let s = c.closest('.chartbox').previousElementSibling; while(s && !s.matches('h3')) s = s.previousElementSibling;
+    c.setAttribute('role','img'); c.setAttribute('aria-label', '圖表：' + [h, s].filter(Boolean).map(x=>x.textContent.replace('ⓘ','').trim()).join('，')); });
+  // choices tell their state; tables wider than the screen fade at the right edge until scrolled to the end
+  const edge = w => { const wide = w.scrollWidth > w.clientWidth + 2; w.classList.toggle('sx', wide && w.scrollLeft + w.clientWidth < w.scrollWidth - 2);
+    if(wide || w.scrollHeight > w.clientHeight + 2) w.tabIndex = 0; else w.removeAttribute('tabindex'); };
+  let due = 0;
+  const sync = () => { due = 0;
+    document.querySelectorAll('main .seg button').forEach(b => { const v = String(b.classList.contains('on')); if(b.dataset.v!==undefined && b.closest('#q12nav')===null && b.getAttribute('aria-pressed')!==v) b.setAttribute('aria-pressed', v); });
+    document.querySelectorAll('.tab.on .tw').forEach(edge); };
+  const ask = () => { if(!due) due = setTimeout(sync, 30); };
+  new MutationObserver(ask).observe($('maincol'), {subtree:true, childList:true, attributes:true, attributeFilter:['class','hidden']});
+  document.addEventListener('scroll', e => { if(e.target.classList && e.target.classList.contains('tw')) edge(e.target); }, {capture:true, passive:true});
+  addEventListener('resize', ask);
+})();
 show(cur);
 })();
 </script>
