@@ -3328,8 +3328,9 @@ function calEvents(){
   // a held CBC meeting also carries the decision press release: c[5] its URL, c[6] its text (lines joined by backslash + n); click shows it
   // CBC NCD auctions (kind N): held = c[4] result (得標 rate%｜bid-to-cover), c[5] release URL, c[6] text; no result yet = scheduled (dashed)
   (DATA.cal||[]).forEach(c=>{ if(c[1]!=='N') return; const res = c[4] || '', plan = !res;
-    ev.push({d:c[0], k:'N', plan, t:c[2]||'', res, det:c[3]||'', x:res || (c[3]||'').replace(/，發行日.*$/,''), ...(c[6] ? {bkey:'N|'+c[0]+'|'+c[2], url:c[5]||'', doc:c[6]} : {}),
-      tip:[`中央銀行${(c[2]||'').replace('NCD ','')}期定期存單${plan ? '（預定標售）' : '開標'}`, res ? res.replace('｜','，投標倍數 ').replace(' 倍',' 倍') : '', c[3]||'', c[6] ? '點一下看開標結果新聞稿' : ''].filter(Boolean).join('\n')}); });
+    const id = plan ? (/，發行日 (\d{4}-\d\d-\d\d)/.exec(c[3]||'')||[])[1] : null, wd = id ? WEEK[new Date(id+'T00:00:00').getDay()] : '';   // settlement = the issue date
+    ev.push({d:c[0], k:'N', plan, t:c[2]||'', res, det:c[3]||'', x:res || (c[3]||'').replace(/，發行日.*$/,'') + (id ? `｜交割日 ${+id.slice(5,7)}/${+id.slice(8)}（${wd}）` : ''), ...(c[6] ? {bkey:'N|'+c[0]+'|'+c[2], url:c[5]||'', doc:c[6]} : {}),
+      tip:[`中央銀行${(c[2]||'').replace('NCD ','')}期定期存單${plan ? '（預定標售）' : '開標'}`, res ? res.replace('｜','，投標倍數 ').replace(' 倍',' 倍') : '', id ? `${c[3].replace(/，發行日.*$/,'')}\n交割日（發行日） ${id}（週${wd}）` : c[3]||'', c[6] ? '點一下看開標結果新聞稿' : ''].filter(Boolean).join('\n')}); });
   (DATA.cal||[]).forEach(c=>{ if(c[1]==='N') return; const k = CAL_KIND[c[1]] ? c[1] : 'M', res = c[4] || '', doc = (k==='C' || k==='F') && c[6] ? c[6] : null;
     ev.push({d:c[0], k, t:c[2]||'', res, det:c[3]||'', x:res || ((k==='E'||k==='M'||k==='F'||k==='C') ? (c[3]||'') : ''), ...(doc ? {bkey:k+'|'+c[0], url:c[5]||'', doc} : {}),
       tip:[c[2], k==='E' ? (res ? '公布結果：'+res+'（'+(c[3]||'')+' 公布）' : (c[3]||'')+' 公布') : (k==='C' || k==='F') && res ? '決議：'+res+'\n'+(c[3]||'') : c[3],
