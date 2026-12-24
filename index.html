@@ -2679,7 +2679,7 @@ function drawMatG(){
   const seg = $('q6gSeg'); seg.innerHTML = [null, ...tens].map(b=>`<button type="button" class="${b===ten ? 'on' : ''}" data-v="${b||''}">${b||'全部年期'}</button>`).join('');
   seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ MATG = {year, ten:b.dataset.v || null}; drawMatG(); });
   const sold = {}; (DATA.auction||[]).forEach(a=>{ sold[a[0]+'|'+a[3]] = a[5]; });
-  const plan = (DATA.aplan||[]).map(a=>({ten:termBucket('G', a[2]), ad:a[3], id:a[4], amt:(sold[a[0]+'|'+a[3]] ?? a[5])*100}));
+  const plan = (DATA.aplan||[]).map(a=>({ten:termBucket('G', a[2]), term:a[2], ad:a[3], id:a[4], amt:(sold[a[0]+'|'+a[3]] ?? a[5])*100}));
   const out = [], tot = {_sum:true, ddate:`${year} 年合計`, n:0, due:0, iss:0, nIss:0, ps:[], open:false};
   for(let q=1;q<=4;q++){
     const qEnd = addMonthsIso(`${year}-${pad2(q*3-2)}-01`, 3); if(qEnd <= ISS_OUT_END) continue;   // quarter already over at the balance date
@@ -2687,21 +2687,29 @@ function drawMatG(){
     const rs = rows.filter(r=>qOf(r.ddate)===q), known = plan.some(a=>+a.ad.slice(0,4)===year && qOf(a.ad)===q);
     const ps = plan.filter(a=>+a.id.slice(0,4)===year && qOf(a.id)===q && a.id >= ISS_OUT_END && (!ten || a.ten===ten));
     const due = sum(rs,'due'), iss = known ? sum(ps,'amt') : null;
-    out.push(...rs, {_sum:true, ddate:`第 ${q} 季小計${from ? `（${from}–${q*3}月）` : ''}`, n:rs.length, due, iss, nIss:ps.length, ps:known ? ps : [], diff:known ? iss - due : null});
+    // the quarter's new issues stand on the row of the same tenor: on the first one if several mature, on a row of their own if none does
+    const seen = new Set(), list = rs.map(r=>{ if(!known) return r; if(seen.has(r.ten)) return {...r, same:true}; seen.add(r.ten); return {...r, ps:ps.filter(a=>a.ten===r.ten)}; });
+    termOrder('G').forEach(b=>{ const a = ps.filter(x=>x.ten===b); if(a.length && !seen.has(b)) list.push({none:true, term:a[0].term, ten:b, due:0, ps:a}); });
+    out.push(...list, {_sum:true, ddate:`第 ${q} 季小計${from ? `（${from}–${q*3}月）` : ''}`, n:rs.length, due, iss, nIss:ps.length, diff:known ? iss - due : null});
     tot.n += rs.length; tot.due += due; if(known){ tot.iss += iss; tot.nIss += ps.length; tot.ps.push(...ps); } else tot.open = true;
   }
   tot.diff = tot.open ? null : tot.iss - tot.due; out.push(tot);
   $('q6gTitle').textContent = `${matYearLabel(year)} 到期的公債${ten ? `：原發行 ${ten.replace('年',' 年')}期` : ''}（${rows.length} 檔，合計 ${fM(sum(rows,'due'))} 億元）`;
-  // new issues added up by tenor, one line each under the subtotal (left out when only one tenor is listed)
-  const byTen = r => ten ? '' : termOrder('G').map(b=>[b, r.ps.filter(a=>a.ten===b)]).filter(x=>x[1].length)
-    .map(([b, a])=>`<div class="tensum"><span>${b.replace('年',' 年期')}（${a.length} 期）</span><span>${fM(sum(a,'amt'))}</span></div>`).join('');
-  const dash = '<span class="dim">–</span>', only = f => (v,r)=>r._sum ? '' : f(v,r);
-  table($('tb6g'), [{k:'ddate',t:'到期日',l:1},{k:'code',t:'代號',l:1,f:(v,r)=>r._sum ? `${r.n} 檔` : esc(v)},{k:'name',t:'名稱',l:1,f:only(v=>esc(v))},{k:'term',t:'年期',f:only(v=>fN(v,2).replace(/\.?0+$/,'')+' 年')},
-    {k:'due',t:'到期金額(億)',f:fM},
-    {k:'iss',t:'新發行(億)',f:(v,r)=>!r._sum ? '' : (v==null ? '<span class="dim">尚未公布</span>' : r===tot && r.open ? (r.nIss ? `<span class="dim">已公布</span> ${fM(v)}` : '<span class="dim">尚未公布</span>') : `${r.nIss ? `<span class="dim">（${r.nIss} 期）</span> ` : ''}${fM(v)}`) + byTen(r)},
+  const dash = '<span class="dim">–</span>', only = f => (v,r)=>r._sum || r.none ? '' : f(v,r);
+  const withN = (v, n) => `${fM(v)}<span class="dim">（${n} 期）</span>`;
+  // the year total also lists the announced new issues by tenor (left out when only one tenor is listed)
+  const byTen = ten ? '' : termOrder('G').map(b=>[b, tot.ps.filter(a=>a.ten===b)]).filter(x=>x[1].length)
+    .map(([b, a])=>`<div class="tensum"><span>${b.replace('年',' 年期')}</span><span>${withN(sum(a,'amt'), a.length)}</span></div>`).join('');
+  const issCell = (v,r) => {
+    if(!r._sum) return r.same ? '<span class="dim">同上</span>' : !r.ps ? '' : r.ps.length ? withN(sum(r.ps,'amt'), r.ps.length) : dash;
+    if(r===tot) return (r.open ? (r.nIss ? '<span class="dim">已公布</span> ' : '<span class="dim">尚未公布</span>') : '') + (r.nIss ? withN(v, r.nIss) : r.open ? '' : fM(v)) + byTen;
+    return v==null ? '<span class="dim">尚未公布</span>' : r.nIss ? withN(v, r.nIss) : fM(v); };
+  table($('tb6g'), [{k:'ddate',t:'到期日',l:1,f:(v,r)=>r.none ? '<span class="dim">本季無到期</span>' : esc(v)},{k:'code',t:'代號',l:1,f:(v,r)=>r._sum ? `${r.n} 檔` : r.none ? '' : esc(v)},{k:'name',t:'名稱',l:1,f:only(v=>esc(v))},
+    {k:'term',t:'年期',f:(v,r)=>r._sum ? '' : fN(v,2).replace(/\.?0+$/,'')+' 年'},{k:'cpn',t:'票面利率%',f:only(v=>fN(v,4))},{k:'idate',t:'發行日',l:1,f:only(v=>esc(v))},
+    {k:'due',t:'到期金額(億)',f:(v,r)=>r.none ? dash : fM(v)},{k:'iss',t:'新發行(億)',f:issCell},
     {k:'diff',t:'新發行−到期(億)',f:(v,r)=>!r._sum ? '' : v==null ? dash : (v>0 ? '+' : v<0 ? '−' : '') + fM(Math.abs(v))},
-    {k:'cpn',t:'票面利率%',f:only(v=>fN(v,4))},{k:'idate',t:'發行日',l:1,f:only(v=>esc(v))},{k:'amt',t:'發行金額(億)',f:only(fM)}], out, {noSort:true});
-  $('q6gNote').textContent = `到期金額為 ${ISS.outMonth} 底的流通在外餘額。新發行取自財政部每季「中央公債發行明細表」，依發行日歸入各季${ten ? '，只計同年期' : ''}；尚未公布的季別，公布後自動帶入。`;
+    {k:'amt',t:'發行金額(億)',f:only(fM)}], out, {noSort:true});
+  $('q6gNote').textContent = `到期金額為 ${ISS.outMonth} 底的流通在外餘額。新發行取自財政部每季「中央公債發行明細表」，依發行日歸入各季，並對到同一季、同年期的到期公債（同年期有多檔到期時列在第一檔）；尚未公布的季別，公布後自動帶入。`;
 }
 
 let SEL6 = {issuer:null, kind:null, year:null};
