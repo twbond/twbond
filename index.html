@@ -869,13 +869,6 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
       <div class="tw scroll" id="tb6bank"></div>
     </div>
     <div class="card">
-      <h2>市場發行金額（過去 5 年）</h2>
-      <p class="note" id="q6issNote" data-short="新台幣計價，單位：億元。">依櫃買中心「上櫃債券發行金額月報表」逐檔加總（新台幣計價），單位：億元。點選公債、金融債或公司債時，直條改依原發行年期分段。</p>
-      <div class="seg" data-for="iss"><button class="on" data-v="all">全部</button><button data-v="G">公債</button><button data-v="F">金融債</button><button data-v="C">公司債</button></div>
-      <div class="chartbox"><canvas id="c6iss"></canvas></div>
-      <div class="tw" id="tb6iss"></div>
-    </div>
-    <div class="card">
       <h2>市場到期金額（未來 5 年）</h2>
       <p class="note" id="q6matNote">依櫃買中心「流通在外餘額月報表」計算，單位：億元。以流通在外餘額計，分期還本的債券依還本方式拆到各年度；無到期日的債券不列入。</p>
       <div class="seg" data-for="mat"><button class="on" data-v="all">全部</button><button data-v="G">公債</button><button data-v="F">金融債</button><button data-v="C">公司債</button></div>
@@ -887,6 +880,13 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
         <p class="note" id="q6gNote"></p>
       </div>
       <div class="tw" id="tb6mat"></div>
+    </div>
+    <div class="card">
+      <h2>市場發行金額（過去 5 年）</h2>
+      <p class="note" id="q6issNote" data-short="新台幣計價，單位：億元。">依櫃買中心「上櫃債券發行金額月報表」逐檔加總（新台幣計價），單位：億元。點選公債、金融債或公司債時，直條改依原發行年期分段。</p>
+      <div class="seg" data-for="iss"><button class="on" data-v="all">全部</button><button data-v="G">公債</button><button data-v="F">金融債</button><button data-v="C">公司債</button></div>
+      <div class="chartbox"><canvas id="c6iss"></canvas></div>
+      <div class="tw" id="tb6iss"></div>
     </div>
   </section>
 
