@@ -513,25 +513,25 @@ body.pdf-mode .tw.sx{-webkit-mask-image:none;mask-image:none}
 /* ===== fixed-income desk theme =====
    midnight navy + white statement sheets + amber for today's yields; chart category colours (公債／公司債／金融債／ESG) are unchanged.
    signature: accounting rules: a navy rule opens every section, a double rule closes every total. */
-:root{--bg:#eef1f5; --card:#fff; --ink:#14202f; --muted:#55616f; --line:#e0e5eb; --line-strong:#b9c3ce; --rule:#14294a;
+:root{--bar-soft:#748aa8; --bar-ghost:#c8d5e5; --bg:#eef1f5; --card:#fff; --ink:#14202f; --muted:#55616f; --line:#e0e5eb; --line-strong:#b9c3ce; --rule:#14294a;
   --head:#0e1c30; --head-ink:#f4f6f9; --head-muted:rgba(226,233,243,.72); --head-line:rgba(226,233,243,.16);
   --brass:#e3b34c; --brass-ink:#7d5f12; --accent:#1d4f91; --accent-soft:#e6edf7;
   --hot:#1d5aa6; --cold:#98a3b0; --cmp:#bcc5cf; --hot-bg:#e1eaf6; --cold-bg:#eceff3; --th-bg:#f1f4f8; --zebra:#fafbfd;
-  --yc-now:#b07a12; --yc-wk:#75828f; --yc-mo:#a9b3be; --bk-buy:#1d5aa6; --bk-net:#14202f; --c-mkt-e:#1d5aa6; --c-mkt-o:#7fa8d6;
+  --yc-now:#b07a12; --yc-wk:#75828f; --yc-mo:#a9b3be; --bk-buy:#1d5aa6; --bk-net:#14202f; --c-mkt-e:#1d5aa6; --c-mkt-o:#6190c6;
   --rec-bg:#edf2f9; --mkt-e-bg:#f3f7fc; --mkt-o-bg:#faf6ec; --mkt-o-tag:#f2e7cc;
   --tm1:#a9c4e6; --tm2:#86abd9; --tm3:#6391ca; --tm4:#4378b8; --tm5:#2a62a5; --tm6:#184d8c; --tm7:#0d3a70; --tm8:#072a54; --radius:3px}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
   --head:#070e18; --head-ink:#f1f4f8; --head-muted:rgba(218,228,241,.7); --head-line:rgba(218,228,241,.14);
   --brass:#e3b858; --brass-ink:#e3b858; --accent:#86b4ee; --accent-soft:#1b2b44;
   --hot:#5c97e0; --cold:#76859a; --cmp:#4b5a6f; --hot-bg:#1b2f4d; --cold-bg:#212c3c; --th-bg:#182334; --zebra:#141e2e;
-  --yc-now:#e3b858; --yc-wk:#8c9bad; --yc-mo:#5d6c80; --bk-buy:#6aa3e8; --bk-net:#eef2f7; --c-mkt-e:#6aa3e8; --c-mkt-o:#33639f;
+  --yc-now:#e3b858; --yc-wk:#8c9bad; --yc-mo:#5d6c80; --bk-buy:#6aa3e8; --bk-net:#eef2f7; --c-mkt-e:#6aa3e8; --c-mkt-o:#3f74b5;
   --rec-bg:#162338; --mkt-e-bg:#14202f; --mkt-o-bg:#1f2023; --mkt-o-tag:#33301f;
   --tm1:#1a4a86; --tm2:#255b9e; --tm3:#346db5; --tm4:#4a82ca; --tm5:#6699da; --tm6:#86b1e6; --tm7:#a8c9f0; --tm8:#cbe0f8; --radius:3px} }
-:root[data-theme="dark"]{--bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
+:root[data-theme="dark"]{--bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0b121d; --card:#121b2a; --ink:#e3e9f1; --muted:#9dabbc; --line:#223044; --line-strong:#38495f; --rule:#4a6388;
   --head:#070e18; --head-ink:#f1f4f8; --head-muted:rgba(218,228,241,.7); --head-line:rgba(218,228,241,.14);
   --brass:#e3b858; --brass-ink:#e3b858; --accent:#86b4ee; --accent-soft:#1b2b44;
   --hot:#5c97e0; --cold:#76859a; --cmp:#4b5a6f; --hot-bg:#1b2f4d; --cold-bg:#212c3c; --th-bg:#182334; --zebra:#141e2e;
-  --yc-now:#e3b858; --yc-wk:#8c9bad; --yc-mo:#5d6c80; --bk-buy:#6aa3e8; --bk-net:#eef2f7; --c-mkt-e:#6aa3e8; --c-mkt-o:#33639f;
+  --yc-now:#e3b858; --yc-wk:#8c9bad; --yc-mo:#5d6c80; --bk-buy:#6aa3e8; --bk-net:#eef2f7; --c-mkt-e:#6aa3e8; --c-mkt-o:#3f74b5;
   --rec-bg:#162338; --mkt-e-bg:#14202f; --mkt-o-bg:#1f2023; --mkt-o-tag:#33301f;
   --tm1:#1a4a86; --tm2:#255b9e; --tm3:#346db5; --tm4:#4a82ca; --tm5:#6699da; --tm6:#86b1e6; --tm7:#a8c9f0; --tm8:#cbe0f8; --radius:3px}
 h1,.card h2{font-family:"IBM Plex Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-weight:600}
@@ -1520,7 +1520,7 @@ const kfLines = o => ({id:'kfLines', afterDatasetsDraw(ch){
   if(!ch.$kf || !ch.$kf.lines){
     const L = ch.data.datasets.map((d,k)=>{ if(!ch.isDatasetVisible(k) || ch.getDatasetMeta(k).type!=='line') return null;
       const ax = d.yAxisID || 'y', dg = ax==='y2' ? o.d2 : o.d, M = ch.getDatasetMeta(k).data;
-      const P = d.data.map((x,i)=>({v:kfVal(x), i})).filter(p=>p.v!=null && Number.isFinite(p.v)).map(p=>{ const e = kfEl(M[p.i]); return {v:p.v, x:e.x, y:e.y, c:d.borderColor, dg}; });
+      const P = d.data.map((x,i)=>({v:kfVal(x), i})).filter(p=>p.v!=null && Number.isFinite(p.v)).map(p=>{ const e = kfEl(M[p.i]); return {v:p.v, i:p.i, x:e.x, y:e.y, c:d.borderColor, dg}; });
       return P.length ? {P, ax, sec:!!d._g, n:String(d.label).split(' ')[0].replace('公債理論殖利率','公債')} : null; }).filter(Boolean);
     const mk = (p,l,up) => ({x:p.x, y:p.y, l, v:kfNum(p.v, p.dg, o.sign), c:p.c, up}), main = L.filter(x=>!x.sec), each = main.length <= (ch.width < 520 ? 2 : 3);
     const boxes = [], side = []; let items = [];
@@ -1532,6 +1532,7 @@ const kfLines = o => ({id:'kfLines', afterDatasetsDraw(ch){
       S.forEach(p=>side.push({side:1, l:'', v:kfNum(p.v, p.dg, o.sign), c:p.c, b:[a.right+4, p.y-7, ch.width, p.y+7], wl:0}));
     }
     if(o.one) L.forEach(x=>items.push(mk(x.P[0], x.n.length <= 6 ? x.n : '最新', true)));   // a single date: line name and figure beside each point
+    else if(o.pool) items.push(...kfThree(main.slice().reverse().flatMap(x=>x.P).sort((u,v)=>u.i-v.i), mk));   // yields next to an amount: one highest, lowest and latest in all (等殖 first on the same day)
     else if(each) main.forEach(x=>items.push(...kfThree(x.P, mk, !o.side)));
     else { if(!o.side) main.forEach(x=>items.push(mk(x.P[x.P.length-1], '最新', true)));
       [...new Set(main.map(x=>x.ax))].forEach(ax=>items.push(...kfThree(main.filter(x=>x.ax===ax).flatMap(x=>x.P), mk, false))); }
@@ -1547,7 +1548,29 @@ const kfLow = {id:'kfLow', afterDatasetsDraw(ch){ kfRun(ch, 'low', ()=>{ const P
   if(!P.length) return []; const lo = P.reduce((u,v)=>v.v < u.v ? v : u); return [{x:lo.x, y:lo.y, l:'最低', v:kfNum(lo.v,4), c:lo.c, up:false}]; }); }};
 const KF = {   // line charts and their number of decimals
   c2b:()=>({d:4}), c2i:()=>({d:SEL2IV==='r' ? 4 : 1}), c2is:()=>({d:1}), c2n:()=>({d:3}), c2s:()=>ALL2S ? null : {d:1, sign:true},
-  c3b:()=>({d:4, d2:1}), c3r2:()=>({d:SEL3RM==='y' ? 4 : 1}), c4:()=>({d:4}), c4iS:()=>({d:1}) };
+  c3b:()=>({d:4, d2:1}), c3r2:()=>({d:SEL3RM==='y' ? 4 : 1}), c4:()=>({d:4, pool:true}), c4iS:()=>({d:1}) };
+// bar finish: each bar is full colour at its outer end and a little lighter towards the zero line, the zero line is drawn solid,
+// and the bars of the date under the pointer stay in full colour while the others step back
+const barFinish = {id:'barFinish',
+  afterDatasetDraw(ch, {index:k, meta}){
+    if(meta.type!=='bar') return; const {ctx, chartArea:a} = ch, sc = meta.vScale, z = sc.getPixelForValue(0), hz = ch.options.indexAxis==='y', card = css('--card');
+    const act = ch.getActiveElements(), on = act.length ? act[0].index : -1, hex = card.length===4 ? card.replace(/[0-9a-f]/gi,'$&$&') : card, rgb = [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',');
+    const end = v => { const g = hz ? ctx.createLinearGradient(z,0,v,0) : ctx.createLinearGradient(0,z,0,v); g.addColorStop(0,`rgba(${rgb},.18)`); g.addColorStop(1,`rgba(${rgb},0)`); return g; };
+    const hi = hz ? a.right : a.top, lo = hz ? a.left : a.bottom, up = Math.abs(hi-z) > 1 ? end(hi) : null, dn = Math.abs(lo-z) > 1 ? end(lo) : null;
+    ctx.save(); ctx.beginPath(); ctx.rect(a.left, a.top-1, a.right-a.left, a.bottom-a.top+2); ctx.clip();
+    meta.data.forEach((el,i)=>{ const p = el.getProps(['x','y','base','width','height']), len = hz ? p.x-p.base : p.base-p.y; if(!len) return;
+      const b = hz ? [Math.min(p.x,p.base), p.y-p.height/2, Math.abs(len), p.height] : [p.x-p.width/2, Math.min(p.y,p.base), p.width, Math.abs(len)];
+      const g = len > 0 ? up : dn; if(g){ ctx.fillStyle = g; ctx.fillRect(...b); }
+      if(/\d+月/.test(String([].concat(ch.data.labels[i]).join('')))){   // a year that is not complete, e.g. 2026（1–11月）: light diagonal hatching
+        ctx.save(); ctx.beginPath(); ctx.rect(...b); ctx.clip(); ctx.strokeStyle = `rgba(${rgb},.5)`; ctx.lineWidth = 1.5; ctx.beginPath();
+        for(let q = Math.floor((b[0]-b[1]-b[3])/7)*7; q < b[0]+b[2]-b[1]; q += 7){ ctx.moveTo(q+b[1], b[1]); ctx.lineTo(q+b[1]+b[3], b[1]+b[3]); }
+        ctx.stroke(); ctx.restore(); }
+      if(on>=0 && on!==i){ ctx.fillStyle = `rgba(${rgb},.5)`; ctx.fillRect(...b); } });
+    ctx.restore(); },
+  afterDatasetsDraw(ch){
+    const k = ch.data.datasets.findIndex((d,i)=>ch.isDatasetVisible(i) && ch.getDatasetMeta(i).type==='bar'); if(k<0) return;
+    const {ctx, chartArea:a} = ch, hz = ch.options.indexAxis==='y', z = Math.round(ch.getDatasetMeta(k).vScale.getPixelForValue(0)) + .5; if(hz ? z < a.left-1 || z > a.right+1 : z < a.top-1 || z > a.bottom+1) return;
+    ctx.save(); ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .75; ctx.lineWidth = 1; ctx.beginPath(); if(hz){ ctx.moveTo(z,a.top); ctx.lineTo(z,a.bottom); } else { ctx.moveTo(a.left,z); ctx.lineTo(a.right,z); } ctx.stroke(); ctx.restore(); }};
 function chart(id, cfg){
   if(!window.Chart) return;
   if(charts[id]) charts[id].destroy();
@@ -1557,7 +1580,7 @@ function chart(id, cfg){
     scales:{x:{ticks:{color:ink,maxRotation:0,autoSkipPadding:16},grid:{color:line}}, y:{ticks:{color:ink},grid:{color:line}}}}, cfg.options||{});
   // quieter axes: no vertical grid lines, light horizontal ones, no axis borders
   Object.entries(cfg.options.scales||{}).forEach(([k,s])=>{
-    s.border = {display:false};
+    s.border = {display:false, dash:[2,4]};   // dotted guide lines
     if(k==='x' && !(cfg.data.datasets||[]).some(d=>d.type==='line' && cfg.data.labels===undefined)) s.grid = {display:false};
     else if(k!=='x') s.grid = Object.assign({color:line, drawTicks:false}, s.grid && s.grid.display===false ? {display:false} : {});
     s.ticks = Object.assign({padding:6}, s.ticks||{});
@@ -1571,7 +1594,9 @@ function chart(id, cfg){
     cfg.options.layout = Object.assign({}, cfg.options.layout||{}, {padding:{right:92, top:8}});
     cfg.plugins = (cfg.plugins||[]).concat([endLabels]);
   }
-  cfg.plugins = (cfg.plugins||[]).concat([kfReset]);
+  const hasBar = (cfg.data.datasets||[]).some(d=>(d.type || cfg.type)==='bar');
+  cfg.plugins = (hasBar ? [barFinish] : []).concat(cfg.plugins||[], [kfReset]);   // barFinish first: figures go on top of it
+  if(hasBar) Object.entries(cfg.options.scales||{}).forEach(([k,s])=>{ if(k!=='x' && s.ticks && s.ticks.stepSize==null && s.ticks.maxTicksLimit==null) s.ticks.maxTicksLimit = 7; });
   const kf = KF[id] && KF[id]();
   if(kf){
     const sc = cfg.options.scales || {}; kf.one = (cfg.data.labels||[]).length === 1; kf.side = !kf.one && !Object.entries(sc).some(([k,s])=>k!=='x' && s.position==='right' && s.display!==false);
@@ -1596,23 +1621,25 @@ function chart(id, cfg){
   cfg.options.plugins.legend.labels = Object.assign({usePointStyle:true, pointStyle:'rectRounded', boxWidth:10, boxHeight:10}, cfg.options.plugins.legend.labels||{});
   // only one to three dates (e.g. a single-day range): keep bars slim instead of filling the whole chart width
   const nLab = (cfg.data.labels || []).length;
-  if(nLab && nLab <= 3) (cfg.data.datasets||[]).forEach(d=>{ if((d.type || cfg.type)==='bar' && d.maxBarThickness==null) d.maxBarThickness = 48; });
-  // bar marks: a 2px gap in the page colour between stacked segments (and around every bar), rounded 4px corners only on the outer end of each stack
+  if(nLab && nLab <= 3) (cfg.data.datasets||[]).forEach(d=>{ if((d.type || cfg.type)==='bar' && d.maxBarThickness==null) d.maxBarThickness = 30; });
+  // bar marks: a 2px gap in the page colour between stacked segments (and around every bar), rounded 3px corners only on the outer end of each stack
   const gap = css('--card');
   const outerEnd = c => {
     const ds = c.chart.data.datasets, me = ds[c.datasetIndex], v = +c.raw || 0;
-    if(!v) return 0; if(me.stack == null) return 4;
+    if(!v) return 0; if(me.stack == null) return 3;
     for(let k = c.datasetIndex + 1; k < ds.length; k++){
       const o = ds[k];
       if((o.type || cfg.type) !== 'bar' || o.stack !== me.stack || !c.chart.isDatasetVisible(k)) continue;
       const w = +o.data[c.dataIndex] || 0; if(w && Math.sign(w) === Math.sign(v)) return 0;
     }
-    return 4;
+    return 3;
   };
   (cfg.data.datasets||[]).forEach(d=>{
     if((d.type || cfg.type) !== 'bar') return;
     if(d.borderColor == null) d.borderColor = gap;
-    if(d.borderWidth == null) d.borderWidth = d.stack ? (horiz ? {right:2} : {top:2}) : 0;
+    if(d.hoverBackgroundColor == null) d.hoverBackgroundColor = d.backgroundColor;   // keep the legend's colour under the pointer
+    if(d.maxBarThickness == null && d.barThickness == null) d.maxBarThickness = 44;   // slim columns also when there are only a few
+    if(d.borderWidth == null) d.borderWidth = d.stack ? (horiz ? {right:1.5} : {top:1.5}) : 0;
     if(d.borderRadius == null) d.borderRadius = c => { const r = outerEnd(c); return r ? (horiz ? {topRight:r, bottomRight:r, topLeft:0, bottomLeft:0} : {topLeft:r, topRight:r, bottomLeft:0, bottomRight:0}) : 0; };
     if(d.borderSkipped == null) d.borderSkipped = 'start';
   });
@@ -1739,7 +1766,7 @@ function drawNetPos(){
       ctx.fillStyle = out ? css('--ink') : '#fff';
       ctx.textAlign = (neg === out) ? 'right' : 'left'; ctx.fillText(t, el.x + (out ? (neg ? -6 : 6) : (neg ? 6 : -6)), el.y); });
     ctx.restore(); }};
-  chart('c1np', {type:'bar', plugins:[npLab], data:{labels:keys.map(k=>NP_IND[k].t), datasets:[{label:'淨額（億元）', data:keys.map(net), backgroundColor:keys.map(col), borderRadius:3, barThickness:22}]},
+  chart('c1np', {type:'bar', plugins:[npLab], data:{labels:keys.map(k=>NP_IND[k].t), datasets:[{label:'淨額（億元）', data:keys.map(net), backgroundColor:keys.map(col), borderRadius:2, barThickness:18}]},
     options:{indexAxis:'y', interaction:{mode:'nearest', intersect:true, axis:'y'},
       plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>{ const x = ind[keys[c.dataIndex]] || {lo:0, sh:0}; return [`淨額 ${c.raw>0?'+':''}${c.raw.toFixed(2)} 億`, `買超 ${x.lo.toFixed(2)} 億、賣超 ${x.sh.toFixed(2)} 億`]; }}}},
       scales:{x:{grace:'25%', title:{display:true,text:'← 淨賣超　億元　淨買超 →',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}, y:{ticks:{color:css('--ink'), font:{weight:'600'}}, grid:{display:false}}}}});
@@ -1985,7 +2012,7 @@ function renderT2(){
   const filt = r => r.type==='公債' && (tSel==='all' || r.tenor===Number(tSel)) && (mSel==='all' || r.mkt===mSel);
   chart('c2a', {type:'bar', plugins:[stackTotals], data:{labels:G.map(g=>g.key), datasets:[
     {label:'指標券', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&r.hot)),0)/YI), backgroundColor:css('--hot'), stack:'s'},
-    {label:'非指標券', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&!r.hot)),0)/YI), backgroundColor:css('--cold'), stack:'s'}]},
+    {label:'非指標券', data:G.map(g=>g.days.reduce((a,d)=>a+sum(recs(d).filter(r=>filt(r)&&!r.hot)),0)/YI), backgroundColor:css('--bar-soft'), stack:'s'}]},
     options:{layout:{padding:{top:20}}, plugins:{stackTotals:{digits:'auto'}}, scales:{x:{stacked:true,ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},y:{stacked:true,grace:'8%',title:{display:true,text:'億元',color:css('--muted')},ticks:{color:css('--muted')},grid:{color:css('--line')}}}}});
 
   const all = days.flatMap(d=>recs(d).filter(r=>r.type==='公債'));
@@ -2427,7 +2454,7 @@ function renderT4(){
   chart('c4', {data:{labels, datasets:[
     {type:'line', label:'等殖 殖利率%', data:labels.map(d=>yOf('E',d)), borderColor:css('--c-mkt-e'), backgroundColor:css('--c-mkt-e'), pointRadius:2, spanGaps:true, yAxisID:'y'},
     {type:'line', label:'處所 殖利率%', data:labels.map(d=>yOf('O',d)), borderColor:css('--c-mkt-o'), backgroundColor:css('--c-mkt-o'), borderWidth:2.5, pointRadius:2, spanGaps:true, yAxisID:'y'},
-    {type:'bar', label:'成交面額 億元（右軸）', data:labels.map(fOf), backgroundColor:css('--line'), yAxisID:'y2'}]},
+    {type:'bar', label:'成交面額 億元（右軸）', data:labels.map(fOf), backgroundColor:css('--bar-ghost'), yAxisID:'y2', maxBarThickness:22}]},
     options:{scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:20},grid:{display:false}},y:{position:'left',ticks:{color:css('--muted')},grid:{color:css('--line')}},y2:{position:'right',ticks:{color:css('--muted')},grid:{display:false}}}}});
   const cols = [{k:'d',t:'日期',l:1},{k:'mkt',t:'市場',l:1,f:mktName}];
   if(t==='公債') cols.push({k:'hot',t:'指標/非指標',l:1,f:(v,r)=>tag(r),sv:r=>r.hot?1:0});
@@ -3258,12 +3285,14 @@ function renderT10(){
   }
   // 發行金額在左軸、利率在右軸
   const rateSide = 'right', amtSide = 'left';
-  ds.push({type:'bar', label:'發行金額 億元（左軸）', data:labels.map(d=>R.filter(r=>xd(r)===d).reduce((s,r)=>s+(r.amt||0),0)), backgroundColor:css('--line-strong'), yAxisID:'y2', maxBarThickness:28, order:10});
+  ds.push({type:'bar', label:'發行金額 億元（左軸）', data:labels.map(d=>R.filter(r=>xd(r)===d).reduce((s,r)=>s+(r.amt||0),0)), backgroundColor:css('--bar-ghost'), yAxisID:'y2', maxBarThickness:26, order:10});
   // yearly totals (by the date on the axis), also written into the info line
   const yrs = {}; R.forEach(r=>{ const y = String(xd(r)).slice(0,4); yrs[y] = (yrs[y]||0) + (r.amt||0); });
   const amtTxt = v => Math.abs(v - Math.round(v)) < 0.005 ? Math.round(v).toLocaleString('zh-TW') : f2(v);
   $('q10info').innerHTML += `<br>各年度發行金額${G ? '（依標售日）' : ''}：` + Object.keys(yrs).sort().map(y=>`${y} 年 ${amtTxt(yrs[y])} 億元`).join('、');
-  // labels drawn on the chart: the amount above each bar, the yearly total at the top of each year's span (dashed line between years)
+  // labels drawn on the chart: the year at the top of each year's span (dashed line between years); the yearly totals are in the info line
+  const ratePts = ch => ch.data.datasets.flatMap((d,k)=>d.type!=='line' || !/加權平均|票面利率/.test(d.label) || !ch.isDatasetVisible(k) ? [] :
+    d.data.map((v,i)=>{ if(v==null) return null; const e = kfEl(ch.getDatasetMeta(k).data[i]); return {v, i, x:e.x, y:e.y, c:d.borderColor}; }).filter(Boolean)).sort((u,v)=>u.i-v.i);
   const barLabels = {id:'barLabels10', afterDatasetsDraw(ch){
     ch._lblBoxes = [];
     const k = ch.data.datasets.findIndex(d=>d.type==='bar'); if(k<0) return;
@@ -3271,13 +3300,9 @@ function renderT10(){
     const c = ch.ctx, area = ch.chartArea, ink = css('--muted'), strong = css('--ink') || ink;
     c.save(); c.textAlign = 'center';
     const pts = meta.data, vals = ch.data.datasets[k].data;
-    const step = pts.length > 1 ? (pts[pts.length-1].x - pts[0].x) / (pts.length - 1) : area.width;
-    c.font = '10px ' + getComputedStyle(document.body).fontFamily; c.fillStyle = ink; c.textBaseline = 'bottom';
-    const wMax = Math.max(...vals.map(v=>c.measureText(amtTxt(v||0)).width));
-    c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = css('--card');
     const boxes = ch._lblBoxes = [];
-    if(wMax <= step * 0.95) pts.forEach((p,i)=>{ if(vals[i]){ const t = amtTxt(vals[i]), w = c.measureText(t).width; c.strokeText(t, p.x, p.y - 3); c.fillText(t, p.x, p.y - 3); boxes.push([p.x - w/2, p.y - 15, p.x + w/2, p.y - 3]); } });
-    else kfRun(ch, 'amt', ()=>kfThree(pts.map((p,i)=>{ const e = kfEl(p); return {v:vals[i], x:e.x, y:e.y}; }).filter(p=>p.v), (p,l)=>({x:p.x, y:p.y, l, v:amtTxt(p.v), c:css('--ink'), up:true}), true, '金額')).forEach(q=>boxes.push(q.b));
+    // the amounts are read from the axis, the tooltip and the table; figures are written on the bars only when no rate is shown
+    if(!ratePts(ch).length) kfRun(ch, 'amt', ()=>kfThree(pts.map((p,i)=>{ const e = kfEl(p); return {v:vals[i], x:e.x, y:e.y}; }).filter(p=>p.v), (p,l)=>({x:p.x, y:p.y, l, v:amtTxt(p.v), c:css('--ink'), up:true}), true, '金額')).forEach(q=>boxes.push(q.b));
     // year spans
     const spans = []; ch.data.labels.forEach((d,i)=>{ const y = String(d).slice(0,4); const s = spans[spans.length-1]; if(s && s.y===y) s.b = i; else spans.push({y, a:i, b:i}); });
     // year labels sit just above the plot area; a label may run past a narrow year's span as long as it does not hit its neighbours
@@ -3286,7 +3311,7 @@ function renderT10(){
     spans.forEach((s,j)=>{
       const x0 = j ? (pts[s.a-1].x + pts[s.a].x) / 2 : area.left, x1 = j < spans.length-1 ? (pts[s.b].x + pts[s.b+1].x) / 2 : area.right;
       if(j){ c.strokeStyle = css('--line-strong'); c.setLineDash([3,3]); c.beginPath(); c.moveTo(x0, area.top - 14); c.lineTo(x0, area.bottom); c.stroke(); c.setLineDash([]); }
-      for(const t of [`${s.y} 年 ${amtTxt(yrs[s.y]||0)} 億`, `${s.y} 年 ${amtTxt(yrs[s.y]||0)}`, `${s.y.slice(2)}年 ${amtTxt(yrs[s.y]||0)}`]){
+      for(const t of [`${s.y} 年`, s.y]){
         const w = c.measureText(t).width;
         let cx = Math.min(Math.max((x0 + x1) / 2, area.left + w / 2), area.right - w / 2);
         if(cx - w / 2 < lastRight + 8) cx = lastRight + 8 + w / 2;
@@ -3299,33 +3324,10 @@ function renderT10(){
     });
     c.restore();
   }};
-  // rate labels next to the points: 公債 the weighted average winning rate (all tenors: each tenor's weighted average), 非公債 the coupon;
-  // a label is tried above, then below, then right of its point and left out when it would overlap another label
+  // highest, lowest and latest rate: 公債 the weighted average winning rate, 非公債 the coupon
   const rateTxt = v => { let s = Number(v).toFixed(4).replace(/0+$/,''); if(/\.\d?$/.test(s)) s = Number(v).toFixed(2); return s; };
   const rateLabels = {id:'rateLabels10', afterDatasetsDraw(ch){
-    const c = ch.ctx, area = ch.chartArea, boxes = ch._lblBoxes || [];
-    const hit = b => b[0] < area.left - 2 || b[2] > area.right + 2 || b[1] < area.top - 1 || b[3] > area.bottom ||
-                     boxes.some(o=>b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-    // too many issues for a figure at every point: highest, lowest and latest rate only
-    if(area.width / Math.max(1, ch.data.labels.length) < (SEL10.tenor==='all' ? 60 : 34)){ kfRun(ch, 'rate', ()=>{ const P = ch.data.datasets.flatMap((d,k)=>d.type!=='line' || !/加權平均|票面利率/.test(d.label) || !ch.isDatasetVisible(k) ? [] :
-        d.data.map((v,i)=>{ if(v==null) return null; const e = kfEl(ch.getDatasetMeta(k).data[i]); return {v, i, x:e.x, y:e.y, c:d.borderColor}; }).filter(Boolean)).sort((u,v)=>u.i-v.i);
-        return kfThree(P, (p,l,up)=>({x:p.x, y:p.y, l, v:rateTxt(p.v)+'%', c:p.c, up}), true, '利率'); }, boxes.slice()); return; }
-    c.save(); c.font = '600 10px ' + getComputedStyle(document.body).fontFamily; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = css('--card'); c.textBaseline = 'middle';
-    ch.data.datasets.forEach((d,k)=>{
-      if(d.type!=='line' || !/加權平均|票面利率/.test(d.label)) return;
-      const meta = ch.getDatasetMeta(k); if(meta.hidden) return;
-      c.fillStyle = d.borderColor;
-      meta.data.forEach((p,i)=>{ const v = d.data[i]; if(v==null || p.skip) return;
-        const t = rateTxt(v), w = c.measureText(t).width, h = 12;
-        for(const [x,y,al] of [[p.x, p.y - 12, 'center'], [p.x, p.y + 12, 'center'], [p.x + 7, p.y, 'left'], [p.x - 7, p.y, 'right']]){
-          const x0 = al==='center' ? x - w/2 : al==='left' ? x : x - w, b = [x0 - 1, y - h/2, x0 + w + 1, y + h/2];
-          if(hit(b)) continue;
-          c.textAlign = al; c.strokeText(t, x, y); c.fillText(t, x, y); boxes.push(b); break;
-        }
-      });
-    });
-    c.restore();
-  }};
+    kfRun(ch, 'rate', ()=>kfThree(ratePts(ch), (p,l,up)=>({x:p.x, y:p.y, l, v:rateTxt(p.v)+'%', c:p.c, up}), true, '利率'), (ch._lblBoxes||[]).slice()); }};
   $('cb10').style.display = '';
   chart('c10', {data:{labels, datasets:ds}, plugins:[barLabels, rateLabels], options:{
     layout:{padding:{top:16}},
