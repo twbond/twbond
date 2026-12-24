@@ -2365,8 +2365,6 @@ function drawCoCurve(){
   const val = (d, gi) => { const v = CO[d] && CO[d][gi][ti]; if(v==null) return null; if(SEL3RM==='y') return v; const g = curveAt(d, SEL3RT); return g==null ? null : (v-g)*100; };
   const ser = CO_G.map((g,gi)=>({label:g, data:G.map(k=>{ const v = k.days.map(x=>val(x.d, gi)).filter(v=>v!=null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; }),
     borderColor:col[gi], backgroundColor:col[gi], borderWidth:2, pointRadius:G.length>40?0:2.5, tension:0.2, spanGaps:true})).filter((_,gi)=>!SEL3RG.size || SEL3RG.has(gi));
-  if(SEL3RM==='y') ser.push({label:'公債理論殖利率', _g:1, data:G.map(k=>{ const v = k.days.map(x=>CO[x.d] ? curveAt(x.d, SEL3RT) : null).filter(v=>v!=null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; }),
-    borderColor:css('--muted'), backgroundColor:css('--muted'), borderWidth:1.4, borderDash:[2,3], pointRadius:0, tension:0.2, spanGaps:true});
   const unit = SEL3RM==='y' ? '%' : 'bp';
   chart('c3r2', {type:'line', data:{labels:G.map(g=>g.key), datasets:ser}, options:{
     plugins:{tooltip:{callbacks:{label:c=>c.raw==null ? null : `${c.dataset.label} ${SEL3RT}年：${SEL3RM==='y' ? c.raw.toFixed(4)+'%' : c.raw.toFixed(1)+' bp'}`}}},
