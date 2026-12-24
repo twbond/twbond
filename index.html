@@ -817,8 +817,10 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
       </div>
       <div class="chartbox" style="height:340px"><canvas id="c3r"></canvas></div>
       <h3 class="sub-h">信評殖利率走勢</h3>
+      <p class="note">先選年期，再選信評（可複選，點「全部信評」顯示四種）；走勢期間跟隨頁首的「歷史區間」。</p>
       <div class="row">
         <div class="seg" id="seg3rt"><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button class="on" data-v="5">5年</button><button data-v="7">7年</button><button data-v="10">10年</button></div>
+        <div class="seg" id="seg3rg" role="group" aria-label="信評（可複選）"><button class="on" data-v="all">全部信評</button><button data-v="0">twAAA</button><button data-v="1">twAA</button><button data-v="2">twA</button><button data-v="3">twBBB</button></div>
         <div class="seg" id="seg3rm"><button class="on" data-v="y">參考利率</button><button data-v="sp">與公債利差</button></div>
       </div>
       <div class="chartbox"><canvas id="c3r2"></canvas></div>
@@ -2191,6 +2193,7 @@ const CO_G = ['twAAA','twAA','twA','twBBB'];
 const CO_TL = ['1個月','3個月','6個月','1年','2年','3年','4年','5年','6年','7年','8年','9年','10年'];
 const CO_COL = () => [css('--q-g'), css('--fin'), css('--corp'), css('--esg-c4')];
 let SEL3RC = 'none', SEL3RT = 5, SEL3RM = 'y';
+const SEL3RG = new Set();   // 信評殖利率走勢圖的信評選取：CO_G 的索引（空 = 全部，可複選）
 // latest date with reference yields on or before d
 function coDate(d){ let lo = 0, hi = CO_D.length - 1, k = -1; while(lo<=hi){ const m = (lo+hi)>>1; if(CO_D[m] <= d){ k = m; lo = m+1; } else hi = m-1; } return k<0 ? null : CO_D[k]; }
 function drawCoCurve(){
@@ -2227,7 +2230,7 @@ function drawCoCurve(){
   const G = groupKeys(RD);
   const val = (d, gi) => { const v = CO[d] && CO[d][gi][ti]; if(v==null) return null; if(SEL3RM==='y') return v; const g = curveAt(d, SEL3RT); return g==null ? null : (v-g)*100; };
   const ser = CO_G.map((g,gi)=>({label:g, data:G.map(k=>{ const v = k.days.map(x=>val(x.d, gi)).filter(v=>v!=null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; }),
-    borderColor:col[gi], backgroundColor:col[gi], borderWidth:2, pointRadius:G.length>40?0:2.5, tension:0.2, spanGaps:true}));
+    borderColor:col[gi], backgroundColor:col[gi], borderWidth:2, pointRadius:G.length>40?0:2.5, tension:0.2, spanGaps:true})).filter((_,gi)=>!SEL3RG.size || SEL3RG.has(gi));
   if(SEL3RM==='y') ser.push({label:'公債理論殖利率', data:G.map(k=>{ const v = k.days.map(x=>CO[x.d] ? curveAt(x.d, SEL3RT) : null).filter(v=>v!=null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; }),
     borderColor:css('--muted'), backgroundColor:css('--muted'), borderWidth:1.4, borderDash:[2,3], pointRadius:0, tension:0.2, spanGaps:true});
   const unit = SEL3RM==='y' ? '%' : 'bp';
@@ -2236,6 +2239,9 @@ function drawCoCurve(){
     scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},
             y:{grace:'5%', title:{display:true,text:SEL3RM==='y' ? '殖利率 %' : '利差 bp',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
   document.querySelectorAll('#seg3rt button').forEach(b=>{ b.classList.toggle('on', +b.dataset.v===SEL3RT); b.onclick = ()=>{ SEL3RT = +b.dataset.v; drawCoCurve(); }; });
+  document.querySelectorAll('#seg3rg button').forEach(b=>{ const all = b.dataset.v==='all', v = +b.dataset.v;
+    b.classList.toggle('on', all ? !SEL3RG.size : SEL3RG.has(v));
+    b.onclick = ()=>{ if(all) SEL3RG.clear(); else { SEL3RG.has(v) ? SEL3RG.delete(v) : SEL3RG.add(v); if(SEL3RG.size===CO_G.length) SEL3RG.clear(); } drawCoCurve(); }; });
   document.querySelectorAll('#seg3rm button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===SEL3RM); b.onclick = ()=>{ SEL3RM = b.dataset.v; drawCoCurve(); }; });
 }
 
