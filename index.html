@@ -3321,8 +3321,9 @@ function calEvents(){
       + (a.doc ? '\n點一下看得標新聞稿' : '')}));
   const done = new Set(AUC.map(a=>a.code+'|'+a.ad));
   (DATA.aplan||[]).forEach(p=>{ const [code, re, ten, ad, id, amt] = p; if(done.has(code+'|'+ad)) return;
-    ev.push({d:ad, k:'A', plan:true, t:`${aucShort(code)} ${ten}年${re?' 增額':''}`, x:`預定標售${amt!=null ? ' '+f2(amt)+' 億元' : ''}`,
-      tip:`${code} ${aucName(code)}（${ten}年期，${re?'增額':'新發'}）預定標售\n發行日 ${id}${amt!=null ? '，發行金額 '+f2(amt)+' 億元' : ''}（財政部國庫署發行明細表）`}); });
+    const wd = id ? WEEK[new Date(id+'T00:00:00').getDay()] : '';   // settlement = the issue date
+    ev.push({d:ad, k:'A', plan:true, t:`${aucShort(code)} ${ten}年${re?' 增額':''}`, x:`預定標售${amt!=null ? ' '+f2(amt)+' 億元' : ''}${id ? `｜交割日 ${+id.slice(5,7)}/${+id.slice(8)}（${wd}）` : ''}`,
+      tip:`${code} ${aucName(code)}（${ten}年期，${re?'增額':'新發'}）預定標售\n交割日（發行日） ${id}（週${wd}）${amt!=null ? '，發行金額 '+f2(amt)+' 億元' : ''}（財政部國庫署發行明細表）`}); });
   // economic data: once released, c[4] holds the result (e.g. 年增 +2.33%), shown instead of the release time
   // a held CBC meeting also carries the decision press release: c[5] its URL, c[6] its text (lines joined by backslash + n); click shows it
   // CBC NCD auctions (kind N): held = c[4] result (得標 rate%｜bid-to-cover), c[5] release URL, c[6] text; no result yet = scheduled (dashed)
