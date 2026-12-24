@@ -152,6 +152,8 @@ th.s:hover{color:var(--accent)}
 td.l,th.l{text-align:left}
 td.c,th.c{text-align:center}
 tr.sum td{font-weight:600;border-top:1.5px solid var(--line-strong)}
+#tb6g tr.sum td{vertical-align:top}
+.tensum{display:flex;justify-content:space-between;gap:14px;font-weight:400;color:var(--muted);white-space:nowrap;margin-top:3px}
 tbody tr:hover td{background:var(--accent-soft)}
 .tag{display:inline-block;font-size:11.5px;padding:0 6px;border-radius:3px;font-weight:600;line-height:1.6}
 .tag.hot{background:var(--hot-bg);color:var(--hot)}
@@ -2678,22 +2680,25 @@ function drawMatG(){
   seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ MATG = {year, ten:b.dataset.v || null}; drawMatG(); });
   const sold = {}; (DATA.auction||[]).forEach(a=>{ sold[a[0]+'|'+a[3]] = a[5]; });
   const plan = (DATA.aplan||[]).map(a=>({ten:termBucket('G', a[2]), ad:a[3], id:a[4], amt:(sold[a[0]+'|'+a[3]] ?? a[5])*100}));
-  const out = [], tot = {_sum:true, ddate:`${year} 年合計`, n:0, due:0, iss:0, nIss:0, open:false};
+  const out = [], tot = {_sum:true, ddate:`${year} 年合計`, n:0, due:0, iss:0, nIss:0, ps:[], open:false};
   for(let q=1;q<=4;q++){
     const qEnd = addMonthsIso(`${year}-${pad2(q*3-2)}-01`, 3); if(qEnd <= ISS_OUT_END) continue;   // quarter already over at the balance date
     const from = `${year}-${pad2(q*3-2)}-01` < ISS_OUT_END ? +ISS_OUT_END.slice(5,7) : 0;       // partly over: both sides count the remaining months only
     const rs = rows.filter(r=>qOf(r.ddate)===q), known = plan.some(a=>+a.ad.slice(0,4)===year && qOf(a.ad)===q);
     const ps = plan.filter(a=>+a.id.slice(0,4)===year && qOf(a.id)===q && a.id >= ISS_OUT_END && (!ten || a.ten===ten));
     const due = sum(rs,'due'), iss = known ? sum(ps,'amt') : null;
-    out.push(...rs, {_sum:true, ddate:`第 ${q} 季小計${from ? `（${from}–${q*3}月）` : ''}`, n:rs.length, due, iss, nIss:ps.length, diff:known ? iss - due : null});
-    tot.n += rs.length; tot.due += due; if(known){ tot.iss += iss; tot.nIss += ps.length; } else tot.open = true;
+    out.push(...rs, {_sum:true, ddate:`第 ${q} 季小計${from ? `（${from}–${q*3}月）` : ''}`, n:rs.length, due, iss, nIss:ps.length, ps:known ? ps : [], diff:known ? iss - due : null});
+    tot.n += rs.length; tot.due += due; if(known){ tot.iss += iss; tot.nIss += ps.length; tot.ps.push(...ps); } else tot.open = true;
   }
   tot.diff = tot.open ? null : tot.iss - tot.due; out.push(tot);
   $('q6gTitle').textContent = `${matYearLabel(year)} 到期的公債${ten ? `：原發行 ${ten.replace('年',' 年')}期` : ''}（${rows.length} 檔，合計 ${fM(sum(rows,'due'))} 億元）`;
+  // new issues added up by tenor, one line each under the subtotal (left out when only one tenor is listed)
+  const byTen = r => ten ? '' : termOrder('G').map(b=>[b, r.ps.filter(a=>a.ten===b)]).filter(x=>x[1].length)
+    .map(([b, a])=>`<div class="tensum"><span>${b.replace('年',' 年期')}（${a.length} 期）</span><span>${fM(sum(a,'amt'))}</span></div>`).join('');
   const dash = '<span class="dim">–</span>', only = f => (v,r)=>r._sum ? '' : f(v,r);
   table($('tb6g'), [{k:'ddate',t:'到期日',l:1},{k:'code',t:'代號',l:1,f:(v,r)=>r._sum ? `${r.n} 檔` : esc(v)},{k:'name',t:'名稱',l:1,f:only(v=>esc(v))},{k:'term',t:'年期',f:only(v=>fN(v,2).replace(/\.?0+$/,'')+' 年')},
     {k:'due',t:'到期金額(億)',f:fM},
-    {k:'iss',t:'新發行(億)',f:(v,r)=>!r._sum ? '' : v==null ? '<span class="dim">尚未公布</span>' : r===tot && r.open ? (r.nIss ? `<span class="dim">已公布</span> ${fM(v)}` : '<span class="dim">尚未公布</span>') : `${fM(v)} <span class="dim">（${r.nIss} 期）</span>`},
+    {k:'iss',t:'新發行(億)',f:(v,r)=>!r._sum ? '' : (v==null ? '<span class="dim">尚未公布</span>' : r===tot && r.open ? (r.nIss ? `<span class="dim">已公布</span> ${fM(v)}` : '<span class="dim">尚未公布</span>') : `${r.nIss ? `<span class="dim">（${r.nIss} 期）</span> ` : ''}${fM(v)}`) + byTen(r)},
     {k:'diff',t:'新發行−到期(億)',f:(v,r)=>!r._sum ? '' : v==null ? dash : (v>0 ? '+' : v<0 ? '−' : '') + fM(Math.abs(v))},
     {k:'cpn',t:'票面利率%',f:only(v=>fN(v,4))},{k:'idate',t:'發行日',l:1,f:only(v=>esc(v))},{k:'amt',t:'發行金額(億)',f:only(fM)}], out, {noSort:true});
   $('q6gNote').textContent = `到期金額為 ${ISS.outMonth} 底的流通在外餘額。新發行取自財政部每季「中央公債發行明細表」，依發行日歸入各季${ten ? '，只計同年期' : ''}；尚未公布的季別，公布後自動帶入。`;
