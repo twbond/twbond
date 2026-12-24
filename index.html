@@ -397,7 +397,7 @@ button.fold[aria-expanded="true"]::before{content:'▾'}
 button.fold .dim{font-weight:400;font-size:13px}
 button.fold:hover{color:var(--accent)}
 /* phones: a button group that does not fit on one line wraps onto the next line (each choice keeps its own outline) instead of squeezing its labels */
-@media (max-width:640px){
+@media (max-width:900px){
   .seg{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;border:0;border-radius:0;overflow:visible;background:none}
   .seg button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line-strong);border-radius:var(--radius);padding:0 11px;font-size:13.5px}
   .seg button:first-child{border-left:1px solid var(--line-strong)}
@@ -550,6 +550,7 @@ tbody tr.sum:last-child td{border-bottom:3px double var(--rule)!important}
 .tag,.binfo,.rec3box .tw.scroll,.cal .ev{border-radius:2px}
 .chartbox{margin-top:4px}
 .tag.hot,.tag.new{color:var(--accent)}
+.seg button{white-space:nowrap}
 header.compact{box-shadow:0 1px 0 var(--head-line),0 4px 14px rgba(7,14,24,.22)}
 header #bPrint:hover{background:#eec46a}
 @media (max-width:600px){.card,.card.lead,.grid2 > .card{padding:14px 14px 12px}.kpi{padding:12px 14px}}
