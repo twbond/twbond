@@ -3094,7 +3094,7 @@ function renderT10(){
   const now = new Date(), from = `${now.getFullYear()-SEL10.years}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`;
   const per = `${from} 起（近 ${SEL10.years} 年）`;
   noteSet($('q10note'), G ? '公債開標結果（含增額），金額單位：億元，利率單位：%。' : '非公債發行紀錄（含增額），利率為票面利率，金額單位：億元。', G
-    ? '公債：中央銀行每期中央政府建設公債開標結果新聞稿（含增額發行），依標售日排列；發行日以櫃買中心實際上櫃發行日為準（遇休市順延時與新聞稿不同）。金額單位：億元，利率單位：%。選擇年期，查看該年期公債過去的得標狀況；圖上的柱狀為發行金額（左軸），點為得標利率（右軸）。'
+    ? '公債：中央銀行每期中央政府建設公債開標結果新聞稿（含增額發行），依標售日排列；發行日以櫃買中心實際上櫃發行日為準（遇休市順延時與新聞稿不同）。金額單位：億元，利率單位：%。選擇年期，查看該年期公債過去的得標狀況；圖上的日期為標售日（與下方得標比重圖相同），柱狀為發行金額（左軸），點為得標利率（右軸）。'
     : `非公債：輸入發行公司，列出該公司在期間內發行的公司債／金融債（含增額），依發行日排列；資料來自櫃買中心上櫃債券發行月報表${ISS && (ISS.issMonth||ISS.outMonth) ? `（涵蓋至 ${(ISS.issMonth||ISS.outMonth).replace('-','年')}月）` : ''}，之後新發行的債券與月報表未列的票面利率，以櫃買中心債券發行資料（開放資料）補入。利率為票面利率；金額單位：億元。初級利差（bp）＝票面利率 − 發行日往前兩個月那天所在一週（週一至週五）的公債殖利率：1、2、3、5、10、20、30 年各取一點，為該週該年期所有央債成交的面額加權平均殖利率（該週無成交則用櫃買中心公債理論殖利率的週平均），再依發行年期線性內插；增額發行、浮動利率與零息債券不計算。`);
   const hideExt = () => { $('q10ext').style.display = 'none'; ['c10b'].forEach(id=>{ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }); };
   const clear = msg => { $('q10info').innerHTML = msg; $('q10ten').innerHTML = ''; $('tb10').innerHTML = ''; $('cb10').style.display = 'none'; if(charts.c10){ charts.c10.destroy(); delete charts.c10; } hideExt(); };
@@ -3128,8 +3128,10 @@ function renderT10(){
   $('q10info').innerHTML = `<b>${esc(who)}</b>｜${esc(tl)}｜${esc(per)}：共 ${R.length} 次發行（新發 ${nNew}、增額 ${nRe}），發行金額合計 ${f2(tot)} 億元`;
 
   // chart: amount bars (right axis) + rate points (left axis)
-  const labels = [...new Set(R.map(r=>r.d))].sort();
-  const byDate = (f, sel=()=>true) => labels.map(d=>{ const x = R.filter(r=>r.d===d && sel(r)); const v = x.map(f).filter(v=>v!=null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; });
+  // 公債 by auction date (same dates as the winning-share chart below; the issue date is in the tooltip and table), 非公債 by issue date
+  const xd = r => G ? r.ad : r.d;
+  const labels = [...new Set(R.map(xd))].sort();
+  const byDate = (f, sel=()=>true) => labels.map(d=>{ const x = R.filter(r=>xd(r)===d && sel(r)); const v = x.map(f).filter(v=>v!=null); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null; });
   const ds = [];
   const pt = (label, data, color, extra={}) => ds.push(Object.assign({type:'line', label, data, borderColor:color, backgroundColor:color, showLine:false, pointRadius:4, pointHoverRadius:6, yAxisID:'y'}, extra));
   if(SEL10.tenor==='all'){
@@ -3143,11 +3145,11 @@ function renderT10(){
   }
   // 發行金額在左軸、利率在右軸
   const rateSide = 'right', amtSide = 'left';
-  ds.push({type:'bar', label:'發行金額 億元（左軸）', data:labels.map(d=>R.filter(r=>r.d===d).reduce((s,r)=>s+(r.amt||0),0)), backgroundColor:css('--line-strong'), yAxisID:'y2', maxBarThickness:28, order:10});
-  // yearly totals (by issue date), also written into the info line
-  const yrs = {}; R.forEach(r=>{ const y = String(r.d).slice(0,4); yrs[y] = (yrs[y]||0) + (r.amt||0); });
+  ds.push({type:'bar', label:'發行金額 億元（左軸）', data:labels.map(d=>R.filter(r=>xd(r)===d).reduce((s,r)=>s+(r.amt||0),0)), backgroundColor:css('--line-strong'), yAxisID:'y2', maxBarThickness:28, order:10});
+  // yearly totals (by the date on the axis), also written into the info line
+  const yrs = {}; R.forEach(r=>{ const y = String(xd(r)).slice(0,4); yrs[y] = (yrs[y]||0) + (r.amt||0); });
   const amtTxt = v => Math.abs(v - Math.round(v)) < 0.005 ? Math.round(v).toLocaleString('zh-TW') : f2(v);
-  $('q10info').innerHTML += `<br>各年度發行金額：` + Object.keys(yrs).sort().map(y=>`${y} 年 ${amtTxt(yrs[y])} 億元`).join('、');
+  $('q10info').innerHTML += `<br>各年度發行金額${G ? '（依標售日）' : ''}：` + Object.keys(yrs).sort().map(y=>`${y} 年 ${amtTxt(yrs[y])} 億元`).join('、');
   // labels drawn on the chart: the amount above each bar, the yearly total at the top of each year's span (dashed line between years)
   const barLabels = {id:'barLabels10', afterDatasetsDraw(ch){
     ch._lblBoxes = [];
@@ -3209,8 +3211,10 @@ function renderT10(){
   $('cb10').style.display = '';
   chart('c10', {data:{labels, datasets:ds}, plugins:[barLabels, rateLabels], options:{
     layout:{padding:{top:16}},
-    plugins:{legend:{position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}}, tooltip:{callbacks:{label:c=>c.raw==null ? null : `${c.dataset.label}：${c.dataset.yAxisID==='y2' ? f2(c.raw)+' 億元' : fN(c.raw)+'%'}`}}},
-    scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16},grid:{display:false}},
+    plugins:{legend:{position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}}, tooltip:{callbacks:{title:it=>{ if(!it[0]) return ''; const d = labels[it[0].dataIndex];
+        return G ? R.filter(r=>r.ad===d).map(r=>`標售 ${r.ad}　發行 ${r.d}　${r.code}（${tenorLabel(r.tenor)}，${r.reopen ? '增額' : '新發'}）`) : d; },
+      label:c=>c.raw==null ? null : `${c.dataset.label}：${c.dataset.yAxisID==='y2' ? f2(c.raw)+' 億元' : fN(c.raw)+'%'}`}}},
+    scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:12},grid:{display:false}},
             y:{position:rateSide,grace:'25%',title:{display:true,text:'利率 %',color:css('--muted')},ticks:{color:css('--muted')}},
             y2:{position:amtSide,beginAtZero:true,grace:'25%',title:{display:true,text:'億元',color:css('--muted')},ticks:{color:css('--muted')},grid:{display:false}}}}});
 
@@ -3219,7 +3223,7 @@ function renderT10(){
     $('q10ext').style.display = '';
     const A = R.slice().sort((a,b)=>a.ad<b.ad ? -1 : a.ad>b.ad ? 1 : a.tenor-b.tenor);
     const one = SEL10.tenor!=='all';
-    const aTitle = r => `${r.ad}　${r.code} ${r.name}（${tenorLabel(r.tenor)}，${r.reopen ? '增額' : '新發'}）`;
+    const aTitle = r => `標售 ${r.ad}　發行 ${r.d}　${r.code} ${r.name}（${tenorLabel(r.tenor)}，${r.reopen ? '增額' : '新發'}）`;
     // one chart: winning share by industry = 100% stacked bar per auction (left axis), bid-to-cover = dark points (right axis;
     // joined by a line and labelled when one tenor is selected). Tick = auction date + tenor.
     const ink = css('--ink') || '#222';
