@@ -2563,13 +2563,34 @@ function drawBroker(){
       pointRadius:rows.length>60?2:3, pointBackgroundColor:netColors, pointBorderColor:netColors, order:1}];
   const yTitle = view==='all' ? '億元（賣出以負值表示）' : view==='net' ? '億元（買超為正、賣超為負）' : '億元';
   document.querySelectorAll('#segBrk button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===view); b.onclick = ()=>{ SEG8 = b.dataset.v; drawBroker(); }; });
-  chart('cBrk', {data:{labels:rows.map(r=>r.m.replace('-','/')), datasets:sets},
+  // figures: 買進 above its bar, 賣出 below its bar, 買(賣)超 beside its point / at the bar end. The latest month comes first, then the
+  // largest amounts; a figure that would overlap one already written is left out (tooltip and table have them all).
+  // Bars narrower than 22px (long periods): only the latest month and the highest / lowest figures
+  const brkLab = {id:'brkLab', afterDatasetsDraw(ch){
+    const {ctx, chartArea:a} = ch, n = rows.length, items = [], few = a.width/n < 22;
+    const mx = Math.max(0, ...sets.flatMap(d=>d.data.map(Math.abs))), dg = mx < 100 ? 2 : mx < 1000 ? 1 : 0;
+    ch.data.datasets.forEach((d,k)=>{ if(!ch.isDatasetVisible(k)) return; const net = d.label==='買(賣)超';
+      const hi = d.data.indexOf(Math.max(...d.data)), lo = d.data.indexOf(Math.min(...d.data)), keep = net ? [n-1, hi, lo] : [n-1, d.data[lo]<0 ? lo : hi];
+      ch.getDatasetMeta(k).data.forEach((el,i)=>{ const v = d.data[i]; if(!v || (few && !keep.includes(i))) return;
+        const abs = Math.abs(v).toLocaleString('zh-TW',{minimumFractionDigits:dg,maximumFractionDigits:dg});
+        items.push({x:el.x, y:el.y, up:v>0, t:net ? (v>0?'+':'−')+abs : abs, c:net ? (v>0?css('--down'):css('--up')) : css('--ink'), gap:d.type==='line' ? 7 : 4,
+          p:(i===n-1 ? 1e9 : 0) + (net ? 1e6 : 0) + Math.abs(v)}); }); });
+    items.sort((u,v)=>v.p-u.p);
+    ctx.save(); ctx.font = '600 12px "IBM Plex Sans Condensed","IBM Plex Sans","Microsoft JhengHei",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = css('--card');
+    const placed = [];
+    items.forEach(q=>{ const w = ctx.measureText(q.t).width/2 + 2, x = Math.min(Math.max(q.x, a.left + w), ch.width - w), y = q.y + (q.up ? -1 : 1)*(q.gap + 7), b = [x-w, x+w, y-7, y+7];
+      if(placed.some(p=>b[0]<p[1] && b[1]>p[0] && b[2]<p[3] && b[3]>p[2])) return;
+      placed.push(b); ctx.strokeText(q.t, x, y); ctx.fillStyle = q.c; ctx.fillText(q.t, x, y); });
+    ch.$brkLab = [placed.length, items.length];
+    ctx.restore(); }};
+  chart('cBrk', {plugins:[brkLab], data:{labels:rows.map(r=>r.m.replace('-','/')), datasets:sets},
     options:{interaction:{mode:'index', intersect:false},
       plugins:{legend:{display:view==='all', labels:{generateLabels:ch=>Chart.defaults.plugins.legend.labels.generateLabels(ch).map(l=>{ if(l.text==='買(賣)超'){ l.fillStyle = css('--bk-net'); l.strokeStyle = css('--bk-net'); } return l; })}},
         tooltip:{callbacks:{label:c=>{ const v = c.raw, s = Math.abs(v).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
         return c.dataset.label==='買(賣)超' ? `買(賣)超：${v>0?'+':v<0?'−':''}${s} 億元` : `${c.dataset.label}：${s} 億元`; }}}},
       scales:{x:{stacked:true, ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:12},grid:{display:false}},
-              y:{stacked:true, beginAtZero:true, title:{display:true,text:yTitle,color:css('--muted')},ticks:{color:css('--muted')},
+              y:{stacked:true, beginAtZero:true, grace:'12%', title:{display:true,text:yTitle,color:css('--muted')},ticks:{color:css('--muted')},
                  grid:{color:c=>c.tick && c.tick.value===0 ? css('--muted') : css('--line')}}}}});
   const cols = [{k:'m',t:'月份',l:1,f:v=>esc(v.replace('-','/'))},{k:'eb',t:'等殖 買進',f:fBk},{k:'es',t:'等殖 賣出',f:fBk},{k:'ob',t:'處所 買進',f:fBk},{k:'os',t:'處所 賣出',f:fBk},
     {k:'buy',t:'買進合計',f:fBk},{k:'sell',t:'賣出合計',f:fBk},{k:'net',t:'買(賣)超',f:fBkNet},{k:'rk',t:'買超名次',f:(v,r)=>v?`${v} / ${r.cnt}`:'<span class="dim">當月無交易</span>'}];
