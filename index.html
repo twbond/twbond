@@ -2688,8 +2688,9 @@ function drawMatG(){
     const ps = plan.filter(a=>+a.id.slice(0,4)===year && qOf(a.id)===q && a.id >= ISS_OUT_END && (!ten || a.ten===ten));
     const due = sum(rs,'due'), iss = known ? sum(ps,'amt') : null;
     // the quarter's new issues stand on the row of the same tenor: on the first one if several mature, on a row of their own if none does
-    const seen = new Set(), list = rs.map(r=>{ if(!known) return r; if(seen.has(r.ten)) return {...r, same:true}; seen.add(r.ten); return {...r, ps:ps.filter(a=>a.ten===r.ten)}; });
-    termOrder('G').forEach(b=>{ const a = ps.filter(x=>x.ten===b); if(a.length && !seen.has(b)) list.push({none:true, term:a[0].term, ten:b, due:0, ps:a}); });
+    const seen = new Set(), list = rs.map(r=>{ if(!known) return r; if(seen.has(r.ten)) return {...r, same:true}; seen.add(r.ten);
+      const a = ps.filter(x=>x.ten===r.ten); return {...r, ps:a, diff:sum(a,'amt') - sum(rs.filter(x=>x.ten===r.ten),'due')}; });   // against everything of this tenor maturing in the quarter
+    termOrder('G').forEach(b=>{ const a = ps.filter(x=>x.ten===b); if(a.length && !seen.has(b)) list.push({none:true, term:a[0].term, ten:b, due:0, ps:a, diff:sum(a,'amt')}); });
     out.push(...list, {_sum:true, ddate:`第 ${q} 季小計${from ? `（${from}–${q*3}月）` : ''}`, n:rs.length, due, iss, nIss:ps.length, diff:known ? iss - due : null});
     tot.n += rs.length; tot.due += due; if(known){ tot.iss += iss; tot.nIss += ps.length; tot.ps.push(...ps); } else tot.open = true;
   }
@@ -2707,9 +2708,9 @@ function drawMatG(){
   table($('tb6g'), [{k:'ddate',t:'到期日',l:1,f:(v,r)=>r.none ? '<span class="dim">本季無到期</span>' : esc(v)},{k:'code',t:'代號',l:1,f:(v,r)=>r._sum ? `${r.n} 檔` : r.none ? '' : esc(v)},{k:'name',t:'名稱',l:1,f:only(v=>esc(v))},
     {k:'term',t:'年期',f:(v,r)=>r._sum ? '' : fN(v,2).replace(/\.?0+$/,'')+' 年'},{k:'cpn',t:'票面利率%',f:only(v=>fN(v,4))},{k:'idate',t:'發行日',l:1,f:only(v=>esc(v))},
     {k:'due',t:'到期金額(億)',f:(v,r)=>r.none ? dash : fM(v)},{k:'iss',t:'新發行(億)',f:issCell},
-    {k:'diff',t:'新發行−到期(億)',f:(v,r)=>!r._sum ? '' : v==null ? dash : (v>0 ? '+' : v<0 ? '−' : '') + fM(Math.abs(v))},
+    {k:'diff',t:'新發行−到期(億)',f:(v,r)=>r.same ? '<span class="dim">同上</span>' : v==null ? (r._sum ? dash : '') : (v>0 ? '+' : v<0 ? '−' : '') + fM(Math.abs(v))},
     {k:'amt',t:'發行金額(億)',f:only(fM)}], out, {noSort:true});
-  $('q6gNote').textContent = `到期金額為 ${ISS.outMonth} 底的流通在外餘額。新發行取自財政部每季「中央公債發行明細表」，依發行日歸入各季，並對到同一季、同年期的到期公債（同年期有多檔到期時列在第一檔）；尚未公布的季別，公布後自動帶入。`;
+  $('q6gNote').textContent = `到期金額為 ${ISS.outMonth} 底的流通在外餘額。新發行取自財政部每季「中央公債發行明細表」，依發行日歸入各季，並對到同一季、同年期的到期公債（同年期有多檔到期時列在第一檔，差額以該年期當季到期合計計算）；尚未公布的季別，公布後自動帶入。`;
 }
 
 let SEL6 = {issuer:null, kind:null, year:null};
