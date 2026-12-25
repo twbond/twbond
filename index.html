@@ -527,7 +527,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
   .mbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;min-width:34px;padding:0 9px;font:inherit;font-size:13.5px;color:var(--mast-ink);background:var(--mast-field);border:1px solid var(--mast-line);border-radius:var(--radius);cursor:pointer;transition:background-color .12s}
   .mbtn:hover{background:var(--mast-field-on)}
   .mbtn svg{flex:none;width:16px;height:16px}
-  #findBtn{width:212px;justify-content:flex-start;color:var(--mast-muted)}
+  #findBtn{width:184px;justify-content:flex-start;color:var(--mast-muted)}
   #findBtn kbd{margin-left:auto;font:inherit;font-size:11.5px;padding:0 5px;border:1px solid var(--mast-line);border-radius:2px}
   .mast :focus-visible{outline:2px solid var(--mast-focus);outline-offset:1px}
   /* tool bar */
@@ -610,13 +610,11 @@ body.pdf-mode .card,body.pdf-mode .card.lead{--px:12px;--py:10px;border-top:1px 
   .rng{display:none}.rngsel{display:inline-flex}
 }
 @media screen and (min-width:901px) and (max-width:1279px){
-  :root{--mh:92px;--rail:176px}
+  :root{--mh:102px;--rail:176px}
   .mast{flex-wrap:wrap;align-content:flex-start}
   .mast .brand,.mast .mtools{height:50px}
   .mtools{margin-left:auto}
-  .ribbon{order:3;flex:0 0 100%;height:42px;border-left:0;border-top:1px solid var(--mast-line)}
-  .ribbon .rb{display:flex;align-items:center;gap:8px}
-  .ribbon .y{font-size:16px;order:1}.ribbon .c{order:2}.ribbon .s{display:none}
+  .ribbon{order:3;flex:0 0 100%;height:52px;border-left:0;border-top:1px solid var(--mast-line)}
   main{padding-left:16px;padding-right:16px}
   .duo,.grid2,.irsgrid{grid-template-columns:minmax(0,1fr)}
 }
@@ -636,8 +634,8 @@ body.pdf-mode .card,body.pdf-mode .card.lead{--px:12px;--py:10px;border-top:1px 
   .ribbon{order:3;flex:0 0 100%;border-left:0;border-top:1px solid var(--mast-line)}
   .ribbon .rb{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 4px 8px 10px}
   .ribbon .rb:last-child{border-right:0}
-  .ribbon .y{order:1;font-size:17px}.ribbon .c{order:2;font-size:12px}.ribbon .s{order:3;font-size:11.5px}
-  .ribbon .sl{display:none}
+  .ribbon .y{order:1;font-size:17px}.ribbon .c{order:2;font-size:12px}.ribbon .s{order:3;justify-self:start;font-size:11.5px;line-height:1.35}
+  .ribbon .sl{display:block}
   .hrow{flex-wrap:wrap;margin:0;padding:12px 16px}
   .ctrls{justify-content:flex-start;gap:8px}
   .join .btn{min-width:40px;justify-content:center}
@@ -4037,7 +4035,7 @@ function renderRibbon(d){
     const last = b && b[6] ? String(b[6]).replace(/\//g,'-') : '';
     const md = last ? last.slice(5).replace('-','/') : '', isToday = last===d;
     return `<div class="rb" title="${esc(t+'年期指標公債 '+(b?b[1]:'')+(last?`，${isToday?'當日成交':'最近成交日 '+last}`:''))}"><span class="t"><b>${t}年</b> <span>${esc(b?b[1]:'')}</span></span>`
-      + `<span class="s">${md ? (isToday ? '當日成交' : '<span class="sl">成交 </span>'+md) : ''}</span><span class="y">${y==null?'—':y.toFixed(4)}</span><span class="c ${cls}">${chTxt}</span></div>`;
+      + `<span class="s">${md ? (isToday ? '當日成交' : '<span class="sl">最近成交 </span>'+md) : ''}</span><span class="y">${y==null?'—':y.toFixed(4)}</span><span class="c ${cls}">${chTxt}</span></div>`;
   }).join('');
 }
 Object.keys(RENDER).forEach(k=>{ const f = RENDER[k]; RENDER[k] = ()=>{ updateAsof(); f(); }; });
