@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>臺幣債券分析</title>
+<meta name="description" content="臺灣債券市場每日行情：公債與公司債／金融債成交、殖利率曲線、利差、標售結果、發行與到期、ESG 債券及行事曆。資料來源：證券櫃檯買賣中心等公開資訊。">
+<meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:url" content="https://twbond.github.io/twbond/">
+<meta property="og:title" content="臺幣債券分析"><meta property="og:description" content="臺灣債券市場每日行情：成交、殖利率曲線、利差、標售、發行與到期。">
+<meta name="theme-color" content="#0c1a2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230c1a2b'/%3E%3Cpath d='M6 24C9 14 15 10 26 8' fill='none' stroke='%238fbcf5' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='8' r='3' fill='%23e3b34c'/%3E%3C/svg%3E">
 <script>try{ var th = localStorage.getItem('tpexTheme'); if(th==='light' || th==='dark') document.documentElement.dataset.theme = th; }catch(e){}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,7 +106,7 @@ td .rt{color:var(--muted);font-size:12px;font-weight:400}
 td .who{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:4px;font-weight:400}
 td .who.g{color:var(--sec);border-color:var(--sec-line);background:var(--sec-bg)}
 #tb6iss table,#tb6mat table{table-layout:fixed}
-/* 當日公債成交明細: the three tables share the same columns and column widths */
+/* 當日公債成交明細: fixed column widths, so the columns stay put when the market changes */
 #govDay3 table{table-layout:fixed;min-width:980px}
 #govDay3 .tw{scrollbar-gutter:stable}
 /* a long table with a scrollbar stays as wide as the others */
@@ -396,7 +401,7 @@ tbody tr.sum:last-child td{border-bottom:3px double var(--rule)!important}
 .tag,.binfo,.rec3box .tw.scroll,.cal .ev{border-radius:2px}
 /* data tables: white ground and hairlines; unit on a second line under the column name; a heading over columns that belong together */
 .tw{position:relative}
-tbody tr:nth-child(even) td{background:var(--card)}
+tbody tr:nth-child(n) td{background:var(--card)}
 tbody tr:hover td{background:var(--accent-soft)}
 .tw th{background:var(--card);color:var(--ink);font-weight:600;font-size:12px;line-height:1.35;padding:7px 10px 6px;vertical-align:top;white-space:normal;word-break:keep-all}
 .tw tr.g1 th[rowspan]{vertical-align:bottom}
@@ -405,7 +410,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 .tw .hm{position:relative;display:inline-block}
 .tw .hu{display:block;white-space:nowrap;font-size:11px;font-weight:400;color:var(--muted)}
 .tw th .tip{border-bottom:0}
-.tw .so{position:absolute;left:calc(100% + 1px);top:50%;transform:translateY(-50%);font-style:normal;font-size:8px;line-height:1;color:var(--accent);opacity:0}
+.tw .so{position:absolute;margin:.55em 0 0 2px;font-style:normal;font-size:8px;line-height:1;color:var(--accent);opacity:0}
 .tw .so.on{opacity:1}
 .tw th.s:hover .so:not(.on),.tw th.s:focus-visible .so:not(.on){opacity:.45}
 .tw th[aria-sort$="ending"] .hm{color:var(--accent)}
@@ -421,6 +426,13 @@ tbody tr:hover td{background:var(--accent-soft)}
 .tag.sub,.tag.sec,.tag.esg{border-color:transparent}
 td .who{border:0;padding:0;background:none}
 td .who.g{border:0;background:none;color:var(--sec)}
+@media screen{
+  body:not(.pdf-mode) .tw .fx{position:sticky;left:0;z-index:1}
+  body:not(.pdf-mode) .tw th.fx{z-index:3}
+  body:not(.pdf-mode) .tw.sl .fx{box-shadow:inset -1px 0 0 var(--line-strong)}
+}
+@media screen and (max-width:640px){body:not(.pdf-mode) .tw .fx.fw{white-space:normal;min-width:118px;max-width:150px}body:not(.pdf-mode) .tw td.fw .tag,body:not(.pdf-mode) .tw td.fw .who{white-space:nowrap;margin-left:0}}
+.note.since{margin-top:10px}
 @media print{.tw th{background:#fff}.tw .so:not(.on){display:none}}
 body.pdf-mode .tw th{padding:4px 5px}
 body.pdf-mode .tw td{padding:4px 5px}
@@ -1020,14 +1032,11 @@ body.waitold #oldwait{display:block}body.waitold .tab{display:none!important}
     </div>
     <div class="card">
       <h2>當日公債成交明細</h2>
-      <p class="note" data-short="先列等殖＋處所合計，再分列等殖與處所。點欄位名稱可改變排序。">先列等殖＋處所合計（同一檔債券合併為一列，殖利率依成交面額加權平均；殖利率漲跌同樣依成交面額加權平均；殖利率成交區間為當日最低至最高成交殖利率），再分別列出等殖與處所；依年期由短到長排列，同一年期內指標券在前，再依成交面額由大到小。筆數只有處所資料提供，等殖以「–」表示。點欄位名稱可改變排序。</p>
+      <p class="note" data-short="可切換等殖、處所或兩者合計。點欄位名稱可改變排序。">等殖＋處所為兩市場合計（同一檔債券合併為一列，殖利率依成交面額加權平均；殖利率漲跌同樣依成交面額加權平均；殖利率成交區間為當日最低至最高成交殖利率），也可只看等殖或處所；依年期由短到長排列，同一年期內指標券在前，再依成交面額由大到小。筆數只有處所資料提供，等殖以「–」表示。點欄位名稱可改變排序。</p>
+      <div class="seg" id="segGovM"><button data-v="A">等殖＋處所</button><button data-v="E">等殖</button><button data-v="O">處所</button></div>
       <div id="govDay3">
-      <h3 class="sub-h" id="govListA">等殖＋處所</h3>
+      <h3 class="sub-h" id="govListA"></h3>
       <div class="tw scroll" id="tbGovListA"></div>
-      <h3 class="sub-h" id="govListE">等殖</h3>
-      <div class="tw scroll" id="tbGovListE"></div>
-      <h3 class="sub-h" id="govListO">處所</h3>
-      <div class="tw scroll" id="tbGovListO"></div>
       </div>
     </div>
     <div class="card">
@@ -1334,6 +1343,7 @@ body.waitold #oldwait{display:block}body.waitold .tab{display:none!important}
       <p class="note" id="q6issNote" data-short="新台幣計價，單位：億元。">依櫃買中心「上櫃債券發行金額月報表」逐檔加總（新台幣計價），單位：億元。點選公債、金融債或公司債時，直條改依原發行年期分段。</p>
       <div class="seg" data-for="iss"><button class="on" data-v="all">全部</button><button data-v="G">公債</button><button data-v="F">金融債</button><button data-v="C">公司債</button></div>
       <div id="sum6iss"></div>
+      <p class="note since" id="q6issNew"></p>
       <div class="chartbox"><canvas id="c6iss"></canvas></div>
       <div class="tw" id="tb6iss"></div>
     </div>
@@ -1345,6 +1355,7 @@ body.waitold #oldwait{display:block}body.waitold .tab{display:none!important}
       <h2>ESG 債券市場概況</h2>
       <p class="note" id="q9note">依櫃買中心永續發展債券名單，對照上櫃債券發行月報表與流通在外餘額月報表（新台幣計價），單位：億元。點選圖上的年度，該圖下方列出該年度的 ESG 債券，再點一次即可收合。</p>
       <div id="sum9"></div>
+      <p class="note since" id="q9issNew"></p>
       <div class="grid2">
         <div><h3 class="sub-h">過去 5 年發行金額（億元，依 ESG 類別）</h3>
           <div class="seg seg9" data-for="iss"><button class="on" data-v="all">全部</button><button data-v="綠色債券">綠色</button><button data-v="社會責任債券">社會責任</button><button data-v="可持續發展債券">可持續發展</button><button data-v="可持續發展連結債券">永續連結</button></div>
@@ -1848,9 +1859,10 @@ function table(el, cols, rows, opt={}){
   const parts = cols.map((c,i)=>{ const [name, unit] = headParts(c, yrs[i]), m = TH_GROUP.exec(name); return {g:m ? m[1] : '', name, sub:m ? m[2] : name, unit}; });
   const grouped = parts.some((q,i)=>i && q.g && q.g===parts[i-1].g), units = parts.some(q=>q.unit);
   const edge = parts.map((q,i)=>grouped && i>0 && q.g!==parts[i-1].g);   // a hairline where a group starts or ends
-  const cls = (c,i) => (c.l ? 'l ' : '') + (c.c && !yrs[i] ? 'c ' : '') + (edge[i] ? 'gs ' : '');
+  const cls = (c,i) => (i===fx ? fw : '') + (c.l ? 'l ' : '') + (c.c && !yrs[i] ? 'c ' : '') + (edge[i] ? 'gs ' : '');
   const th = (c,i,span) => { const q = parts[i], on = srt && st && st.k===c.k;
     return `<th scope="col" class="${cls(c,i)}${srt?'s':''}" data-k="${c.k}"${span?' rowspan="2"':''}${srt?` tabindex="0" aria-sort="${on?(st.dir>0?'ascending':'descending'):'none'}"`:''}><span class="hm">${headTip(c.t, thWrap(grouped && q.g ? q.sub : q.name))}${srt?`<i class="so${on?' on':''}">${on && st.dir>0 ? '▲' : '▼'}</i>`:''}</span>${units?`<span class="hu">${q.unit||'&nbsp;'}</span>`:''}</th>`; };
+  const fx = (()=>{ const at = k => cols.findIndex(c=>c.k===k), n = at('name'), i = n >= 0 ? n : at('code'); return i < 0 || cell.some(q=>q[i].includes(' → ')) ? 0 : i; })(), fw = cell.some(q=>q[fx] && plain(q[fx]).length > 7) ? 'fx fw ' : 'fx ';   // fw: long names, which may wrap on a phone
   const barMax = cols.map(c=>c.b ? Math.max(...lim.filter(r=>!r._sum).map(r=>Math.abs(r[c.k]||0)), 0) : 0);
   // figures of a bar column share one width, so every bar starts at the same place
   const barW = cols.map(c=>c.b ? Math.max(...lim.map(r=>String(c.f ? c.f(r[c.k],r) : r[c.k]??'').replace(/<[^>]*>/g,'').length), 0) : 0);
@@ -2380,6 +2392,7 @@ function drawYieldCurve(id='c1y'){
 // 央行 NCD 標售利率 (公債 tab): CBC 364-day / 2-year NCD auction rates by issue date (DATA.ncd, update-ncd.ps1)
 const NCD = DATA.ncd || {'364':[], '2y':[]};
 const NCD_K = [{k:'364', t:'364 天期', c:'--fin', g:1}, {k:'2y', t:'2 年期', c:'--corp', g:2}];
+let SEL2GM = 'A';   // 當日公債成交明細：A 等殖＋處所、E 等殖、O 處所
 let SEL2NR = '60', SEL2NG = 'n', SEL2NK = new Set(['364','2y']);
 let OPEN2N = false;
 function drawNcd(){
@@ -2547,18 +2560,17 @@ function renderT2(){
     {k:'tenor',t:'年期',l:1,f:v=>v+'年',sv:r=>r.tenor*1e15 + (r.hot?0:1e14) - (r.face||0)},{k:'hot',t:'指標/非指標',l:1,f:(v,r)=>tag(r),sv:r=>r.hot?1:0},
     {k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1},{k:'dy',t:'剩餘年限',f:v=>fN(v,2)},
     Y_RANGE_COL,{k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'yChg',t:'殖利率漲跌(bp)',f:fBp},
-    {k:'face',t:'成交面額(億)',f:(v,r)=>r.fE!=null ? `<span title="等殖 ${fY(r.fE)} 億、處所 ${fY(r.fO)} 億">${fY(v)}</span>` : fY(v)},{k:'count',t:'處所筆數',f:fI}];   // the same columns in all three tables
+    {k:'face',t:'成交面額(億)',f:(v,r)=>r.fE!=null ? `<span title="等殖 ${fY(r.fE)} 億、處所 ${fY(r.fO)} 億">${fY(v)}</span>` : fY(v)},{k:'count',t:'處所筆數',f:fI}];
   const RE = R.filter(r=>r.mkt==='E'), RO = R.filter(r=>r.mkt==='O');
   // 等殖＋處所: one row per bond; yield and price are face-weighted across both markets
   const byA = {};
   R.forEach(r=>{ const x = byA[r.code] || (byA[r.code] = {code:r.code, name:r.name, tenor:r.tenor, hot:r.hot, dy:r.dy, rows:[], fE:0, fO:0, count:null}); x.rows.push(r); if(r.mkt==='E') x.fE += r.face||0; else { x.fO += r.face||0; if(r.count!=null) x.count = (x.count||0) + r.count; } });
   const RA = Object.values(byA).map(x=>({...x, face:x.fE+x.fO, yAvg:wavg(x.rows,'yAvg'), yChg:wavg(x.rows,'yChg'), yR:yRange(x.rows)}));
-  $('govListA').textContent = `等殖＋處所（${RA.length} 檔，${fY(sum(RA))} 億元）`;
-  table($('tbGovListA'), govCols, RA, {sort:'tenor', sortDir:1});
-  $('govListE').textContent = `等殖（${RE.length} 筆，${fY(sum(RE))} 億元）`;
-  $('govListO').textContent = `處所（${RO.length} 筆，${fY(sum(RO))} 億元）`;
-  table($('tbGovListE'), govCols, RE, {sort:'tenor', sortDir:1});
-  table($('tbGovListO'), govCols, RO, {sort:'tenor', sortDir:1});
+  const drawGovList = () => { const [t, L, u] = {A:['等殖＋處所', RA, '檔'], E:['等殖', RE, '筆'], O:['處所', RO, '筆']}[SEL2GM];
+    $('govListA').textContent = `${t}（${L.length} ${u}，${fY(sum(L))} 億元）`;
+    table($('tbGovListA'), govCols, L, {sort:'tenor', sortDir:1});
+    document.querySelectorAll('#segGovM button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===SEL2GM); b.onclick = ()=>{ SEL2GM = b.dataset.v; drawGovList(); }; }); };
+  drawGovList();
 
   // history
   const days = rangeDays(), G = groupKeys(days);
@@ -3096,7 +3108,7 @@ function renderT4i(){
       const per = dl.map(d=>{ const x = rs.filter(r=>r.d===d && grpOf(r)===g); return x.length ? {sp:wavg(x,'rp'), x} : null; });
       return {label:g, data:per.map(p=>p ? Math.round(p.sp*100)/100 : null), per, borderColor:col, backgroundColor:col, pointRadius:dl.length>120 ? 1.5 : 3, pointHoverRadius:5, borderWidth:1.6, spanGaps:true}; });
     chart('c4iS', {type:'line', data:{labels:dl, datasets:ds}, options:{
-      plugins:{legend:{position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}},
+      plugins:{legend:{labels:{color:css('--muted'),boxWidth:12}},
         tooltip:{callbacks:{label:c=>{ const p = c.dataset.per[c.dataIndex]; if(!p) return null;
           const names = [...new Set(p.x.map(r=>r.name))].join('、');
           return `${c.dataset.label}：${fN(p.sp,2)} bp（${fY(sum(p.x))} 億，${names}）`; }}}},
@@ -3426,11 +3438,15 @@ const ISS_OUT_END = ISS && ISS.outMonth ? addMonthsIso(ISS.outMonth + '-01', 1) 
 const Y0 = new Date().getFullYear();
 const ISS_YEARS = [Y0-4, Y0-3, Y0-2, Y0-1, Y0];
 const MAT_YEARS = [Y0, Y0+1, Y0+2, Y0+3, Y0+4, Y0+5];
-// ESG tab: same number of rows as the issuance side (past 5 years) -> this year's remaining months + next 4 years
-const MAT9_YEARS = MAT_YEARS.slice(0, 5);
 const lastIssueMonth = () => { let mx = ''; (ISS.issued||[]).forEach(r=>{ if(r[5] > mx) mx = r[5]; }); return mx; };
+lastIssueMonth.m = ISS ? lastIssueMonth().slice(0,7) : '';
 // 1–11月、12月（只剩一個月時不寫成 12–12月）
 const monthSpan = (a, b) => a===b ? `${a}月` : `${a}–${b}月`;
+// issued after the month of the latest monthly report: left out of the yearly figures (market and ESG alike) and given in a line of its own
+const afterReport = d => String(d).slice(0,7) > lastIssueMonth.m;
+const issuedSince = (el, groups) => { const g = groups.map(([t, L])=>[t, L.filter(r=>r.amt && afterReport(r.d) && r.d <= todayIso)]).filter(x=>x[1].length);
+  el.style.display = g.length ? '' : 'none';
+  el.textContent = g.length ? `${+lastIssueMonth.m.slice(5) % 12 + 1} 月至今另已發行：${g.map(([t, L])=>`${t} ${nBonds(L)} 檔 ${fM(sum(L,'amt'))} 億元`).join('、')}。等櫃買中心月報公布後再列入上方統計。` : ''; };
 const issYearLabel = y => { if(y!==Y0) return String(y); const lm = lastIssueMonth(); return lm && +lm.slice(0,4)===Y0 ? `${y}（${monthSpan(1, +lm.slice(5,7))}）` : String(y); };
 const matYearLabel = y => y===Y0 && ISS.outMonth && +ISS.outMonth.slice(0,4)===Y0 ? `${y}（${monthSpan(+ISS.outMonth.slice(5,7)+1, 12)}）` : String(y);
 // adds space under the legend so the total written above the tallest bar never touches it
@@ -3570,6 +3586,8 @@ function renderT6(){
   const iss = {}, issT = {}; ISS_YEARS.forEach(y=>{ iss[y]={G:0,F:0,C:0}; issT[y]={G:{},F:{},C:{}}; });
   ISS.issued.forEach(r=>{ const y = +String(r[5]).slice(0,4); if(iss[y] && r[7]){ iss[y][r[1]] += r[7]; const b = termBucket(r[1], r[6]), m = issT[y][r[1]]; m[b] = (m[b]||0) + r[7]; } });
   stackChart('c6iss', ISS_YEARS, issYearLabel, iss, SEG6.iss, issT); sumTable($('tb6iss'), ISS_YEARS, issYearLabel, iss, $('sum6iss'), '過去 5 年發行合計');
+  { const L = t => (ISS.recent||[]).filter(r=>r[1]===t).map(r=>({code:r[0], d:r[5], amt:r[7]}));
+    issuedSince($('q6issNew'), [['公債', L('G').concat(AUC.filter(a=>a.amt && !L('G').some(r=>r.code===a.code && r.d===a.d)).map(a=>({code:a.code, d:a.d, amt:a.amt*100})))], ['金融債', L('F')], ['公司債', L('C')]]); }
   // 2) market maturities by year
   const mat = {}, matT = {}; MAT_YEARS.forEach(y=>{ mat[y]={G:0,F:0,C:0}; matT[y]={G:{},F:{},C:{}}; });
   ISS.out.forEach(o=>payments(o).forEach(p=>{ const y = +p.date.slice(0,4); if(mat[y]){ mat[y][o[1]] += p.amt; const b = termBucket(o[1], o[6]), m = matT[y][o[1]]; m[b] = (m[b]||0) + p.amt; } }));
@@ -3707,14 +3725,11 @@ const ESG_EXTRA = (()=>{ if(!ISS) return [];
   const has = new Set(ISS.issued.map(r=>r[0]));
   return Object.keys(ESG).filter(c=>{ const e = ESG[c]; return e.length >= 6 && e[5] && e[2] && !has.has(c) && !/^\d+$/.test(c); })
     .map(c=>{ const e = ESG[c], who = e[3] || muni[c.slice(0,2)] || null, i = who ? idx[norm(who)] : null; return [c, c[0]==='H' ? 'M' : typeOfCode(c), e[4], i ?? null, null, e[2], null, e[5]*100, null, who]; }); })();
-// ESG 頁的年度標籤：今年的月份以月報與補入債券中最晚的發行日為準
-const esgYearLabel = y => { if(y!==Y0) return String(y); let lm = lastIssueMonth(); ESG_EXTRA.forEach(r=>{ if(r[5] > lm) lm = r[5]; });
-  return lm && +lm.slice(0,4)===Y0 ? `${y}（${monthSpan(1, +lm.slice(5,7))}）` : String(y); };
 function esgData(){
   const catsOf = v => v==='all' ? ESG_CATS : ESG_CATS.filter(c=>v.includes(c));
   const catsIss = catsOf(SEG9.iss), catsMat = catsOf(SEG9.mat);
-  const iss = {}, mat = {}; ISS_YEARS.forEach(y=>iss[y]=[]); MAT9_YEARS.forEach(y=>mat[y]=[]);
-  ISS.issued.concat(ESG_EXTRA).forEach(r=>{ const c = esgCat(r[0]); if(!c || !catsIss.includes(c) || !r[7]) return; const y = +String(r[5]).slice(0,4); if(iss[y]) iss[y].push(r); });
+  const iss = {}, mat = {}; ISS_YEARS.forEach(y=>iss[y]=[]); MAT_YEARS.forEach(y=>mat[y]=[]);
+  ISS.issued.concat(ESG_EXTRA.filter(r=>!afterReport(r[5]))).forEach(r=>{ const c = esgCat(r[0]); if(!c || !catsIss.includes(c) || !r[7]) return; const y = +String(r[5]).slice(0,4); if(iss[y]) iss[y].push(r); });
   ISS.out.forEach(o=>{ const c = esgCat(o[0]); if(!c || !catsMat.includes(c)) return; payments(o).forEach(p=>{ const y = +p.date.slice(0,4); if(mat[y]) mat[y].push({o, amt:p.amt, date:p.date}); }); });
   return {catsIss, catsMat, iss, mat};
 }
@@ -3726,14 +3741,14 @@ function renderT9(){
   const matSum = (y,c) => d.mat[y].filter(p=>esgCat(p.o[0])===c).reduce((s,p)=>s+p.amt,0);
   const sets = (years, f, cats) => cats.map(c=>({label:ESG_SHORT[c]||c, data:years.map(y=>f(y,c)/100), backgroundColor:ESG_COLOR[c], stack:'s'}));
   // 兩張圖同尺寸：共用 Y 軸上限、固定 Y 軸寬度
-  const mx = Math.max(1, ...ISS_YEARS.map(y=>d.catsIss.reduce((s,c)=>s+issSum(y,c),0)/100), ...MAT9_YEARS.map(y=>d.catsMat.reduce((s,c)=>s+matSum(y,c),0)/100));
+  const mx = Math.max(1, ...ISS_YEARS.map(y=>d.catsIss.reduce((s,c)=>s+issSum(y,c),0)/100), ...MAT_YEARS.map(y=>d.catsMat.reduce((s,c)=>s+matSum(y,c),0)/100));
   const pick = (kind, years) => (e, els) => { if(!els || !els.length) return; const y = years[els[0].index]; SEL9[kind] = SEL9[kind]===y ? null : y; drawT9Sel(d); };
   const opts = (kind, years) => ({onClick:pick(kind, years), onHover:(e,els)=>{ e.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
     layout:{padding:{top:22}}, plugins:{legend:{display:true}},
     scales:{x:{stacked:true, ticks:{color:css('--muted'), maxRotation:0, minRotation:0, autoSkip:false}, grid:{display:false}},
             y:{stacked:true, beginAtZero:true, suggestedMax:mx*1.08, ticks:{color:css('--muted')}, grid:{color:css('--line')}, afterFit:s=>{ s.width = 56; }}}});
-  chart('c9iss', {type:'bar', plugins:[stackTotals, legendGap], data:{labels:ISS_YEARS.map(y=>twoLine(esgYearLabel(y))), datasets:sets(ISS_YEARS, issSum, d.catsIss)}, options:opts('iss', ISS_YEARS)});
-  chart('c9mat', {type:'bar', plugins:[stackTotals, legendGap], data:{labels:MAT9_YEARS.map(y=>twoLine(matYearLabel(y))), datasets:sets(MAT9_YEARS, matSum, d.catsMat)}, options:opts('mat', MAT9_YEARS)});
+  chart('c9iss', {type:'bar', plugins:[stackTotals, legendGap], data:{labels:ISS_YEARS.map(y=>twoLine(issYearLabel(y))), datasets:sets(ISS_YEARS, issSum, d.catsIss)}, options:opts('iss', ISS_YEARS)});
+  chart('c9mat', {type:'bar', plugins:[stackTotals, legendGap], data:{labels:MAT_YEARS.map(y=>twoLine(matYearLabel(y))), datasets:sets(MAT_YEARS, matSum, d.catsMat)}, options:opts('mat', MAT_YEARS)});
   // 各年度各類 ESG 債券金額
   const sumTab = (el, years, labelOf, f, head, cats) => {
     const rows = years.map(y=>{ const o = {y:labelOf(y), all:0}; cats.forEach(c=>{ o[c] = f(y,c); o.all += o[c]; }); return o; });
@@ -3747,11 +3762,12 @@ function renderT9(){
     ths.forEach((th,i)=>{ th.style.width = i===0 ? '26%' : rest; th.style.whiteSpace = 'normal'; });
     t.querySelectorAll('tbody td:first-child').forEach(td=>{ td.style.whiteSpace = 'nowrap'; });
   };
-  sumTab($('tb9iss'), ISS_YEARS, esgYearLabel, issSum, '發行年度', d.catsIss);
-  sumTab($('tb9mat'), MAT9_YEARS, matYearLabel, matSum, '到期年度', d.catsMat);
-  noteSet($('q9note'), '新台幣計價，不含轉換公司債，單位：億元。點選圖上的年度可列出該年度的 ESG 債券。', `依櫃買中心永續發展債券名單，對照上櫃債券發行月報表與流通在外餘額月報表（${ISS.outMonth}）計算，新台幣計價，單位：億元。到期金額以流通在外餘額計，分期還本依還本方式拆到各年度。發行金額另含地方政府債，以及最近一期月報之後發行的 ESG 債券（依櫃買中心名單的發行金額，無到期資料，不列入到期金額）；不含轉換公司債。櫃買中心名單只列流通在外的債券，已到期的 ESG 債券可能未列入發行金額。點選圖上的年度，該圖下方列出該年度的 ESG 債券，再點一次即可收合。`);
+  sumTab($('tb9iss'), ISS_YEARS, issYearLabel, issSum, '發行年度', d.catsIss);
+  sumTab($('tb9mat'), MAT_YEARS, matYearLabel, matSum, '到期年度', d.catsMat);
+  noteSet($('q9note'), '新台幣計價，不含轉換公司債，單位：億元。點選圖上的年度可列出該年度的 ESG 債券。', `依櫃買中心永續發展債券名單，對照上櫃債券發行月報表與流通在外餘額月報表（${ISS.outMonth}）計算，新台幣計價，單位：億元。到期金額以流通在外餘額計，分期還本依還本方式拆到各年度。發行金額另含地方政府債（依櫃買中心名單的發行金額，無到期資料，不列入到期金額）；今年只統計到最近一期月報的月份，之後發行的另列一行；不含轉換公司債。櫃買中心名單只列流通在外的債券，已到期的 ESG 債券可能未列入發行金額。點選圖上的年度，該圖下方列出該年度的 ESG 債券，再點一次即可收合。`);
   { const by = d.catsIss.map(c=>[c, ISS_YEARS.reduce((s,y)=>s+issSum(y,c),0)]), a = by.reduce((s,x)=>s+x[1],0);
-    $('sum9').innerHTML = figs([{k:'過去 5 年發行合計', v:fM(a), u:'億元', s:`${esc(esgYearLabel(ISS_YEARS[0]))} 至 ${esc(esgYearLabel(ISS_YEARS[ISS_YEARS.length-1]))}`}].concat(by.map(([c,v])=>({k:esc(ESG_SHORT[c]||c), v:fM(v), u:'億元', s:pctTxt(v,a), c:ESG_COLOR[c]}))), by.map(([c,v])=>[pctOf(v,a), ESG_COLOR[c]])); }
+    $('sum9').innerHTML = figs([{k:'過去 5 年發行合計', v:fM(a), u:'億元', s:`${esc(issYearLabel(ISS_YEARS[0]))} 至 ${esc(issYearLabel(ISS_YEARS[ISS_YEARS.length-1]))}`}].concat(by.map(([c,v])=>({k:esc(ESG_SHORT[c]||c), v:fM(v), u:'億元', s:pctTxt(v,a), c:ESG_COLOR[c]}))), by.map(([c,v])=>[pctOf(v,a), ESG_COLOR[c]])); }
+  issuedSince($('q9issNew'), d.catsIss.map(c=>[ESG_SHORT[c]||c, ESG_EXTRA.filter(r=>esgCat(r[0])===c).map(r=>({code:r[0], d:r[5], amt:r[7]}))]));
   drawT9Sel(d); drawT9Top(d);
 }
 // ESG 類別標籤用與圖例相同的顏色
@@ -3768,7 +3784,7 @@ function drawT9Sel(d){
   if(SEL9.iss==null){ $('q9selIss').textContent = '點選上方圖表的年度，查看該年度發行的 ESG 債券'; ei.innerHTML = ''; }
   else {
     const rows = issRows9(d.iss[SEL9.iss]);
-    $('q9selIss').textContent = `${esgYearLabel(SEL9.iss)} 發行的 ESG 債券（${nBonds(rows)} 檔${rows.length > nBonds(rows) ? `、${rows.length} 筆（含增額發行）` : ''}，合計 ${fM(sum(rows,'amt'))} 億元）`;
+    $('q9selIss').textContent = `${issYearLabel(SEL9.iss)} 發行的 ESG 債券（${nBonds(rows)} 檔${rows.length > nBonds(rows) ? `、${rows.length} 筆（含增額發行）` : ''}，合計 ${fM(sum(rows,'amt'))} 億元）`;
     table(ei, [c0, c1, c2, {k:'amt',t:'發行金額(億)',f:fM}, ...rest, esgStdCol, guarCol, ...RATING_COLS], rows, {sort:'idate', sortDir:1});
   }
   if(SEL9.mat==null){ $('q9selMat').textContent = '點選上方圖表的年度，查看該年度到期的 ESG 債券'; em.innerHTML = ''; }
@@ -3784,15 +3800,15 @@ function drawT9Top(d){
   const L = d.iss[Y].filter(r=>!EXCL9M || r[1]!=='M');   // 排除地方政府債時不計入
   const xb = $('q9exclM'); xb.classList.toggle('on', EXCL9M);
   xb.onclick = ()=>{ EXCL9M = !EXCL9M; SEL9TOP = {year:null, issuer:null}; drawT9Top(d); };
-  yb.innerHTML = ISS_YEARS.slice().reverse().map(y=>`<button data-y="${y}" class="${y===Y?'on':''}">${esc(esgYearLabel(y))}</button>`).join('');
+  yb.innerHTML = ISS_YEARS.slice().reverse().map(y=>`<button data-y="${y}" class="${y===Y?'on':''}">${esc(issYearLabel(y))}</button>`).join('');
   yb.querySelectorAll('button').forEach(b=>b.onclick=()=>{ TOP9Y = +b.dataset.y; SEL9TOP = {year:null, issuer:null}; drawT9Top(d); });
   // 當年度前 5 大發行人
   const g = {}; L.forEach(r=>{ const k = issuerKey9(r), c = esgCat(r[0]); (g[k] = g[k] || {k, name:issuerName9(r), amt:0, codes:new Set()}); g[k].amt += r[7]||0; g[k].codes.add(r[0]); g[k].n = g[k].codes.size; g[k][c] = (g[k][c]||0) + (r[7]||0); });
   const tot = L.reduce((s,r)=>s+(r[7]||0),0), all = Object.values(g).sort((a,b)=>b.amt-a.amt), top = all.slice(0,5);
   top.forEach((x,i)=>{ x.rank = i+1; x.pct = tot ? x.amt/tot*100 : null; });
   const top5 = sum(top,'amt');
-  $('q9topInfo').innerHTML = tot ? figs([{k:`${esc(esgYearLabel(Y))} 發行合計`, v:fM(tot), u:'億元', s:EXCL9M ? '不含地方政府債' : ''}, {k:'前 5 大發行人', v:fM(top5), u:'億元', s:pctTxt(top5,tot), c:'var(--accent)'},
-    {k:'其他發行人', v:fM(tot-top5), u:'億元', s:pctTxt(tot-top5,tot), c:'var(--rest)'}, {k:'發行檔數', v:nBonds(L), u:'檔', s:`${all.length} 家發行人`}], [[pctOf(top5,tot)],[pctOf(tot-top5,tot),'var(--rest)']]) : `${esc(esgYearLabel(Y))} 沒有符合所選類別的 ESG 債券發行。`;
+  $('q9topInfo').innerHTML = tot ? figs([{k:`${esc(issYearLabel(Y))} 發行合計`, v:fM(tot), u:'億元', s:EXCL9M ? '不含地方政府債' : ''}, {k:'前 5 大發行人', v:fM(top5), u:'億元', s:pctTxt(top5,tot), c:'var(--accent)'},
+    {k:'其他發行人', v:fM(tot-top5), u:'億元', s:pctTxt(tot-top5,tot), c:'var(--rest)'}, {k:'發行檔數', v:nBonds(L), u:'檔', s:`${all.length} 家發行人`}], [[pctOf(top5,tot)],[pctOf(tot-top5,tot),'var(--rest)']]) : `${esc(issYearLabel(Y))} 沒有符合所選類別的 ESG 債券發行。`;
   const cats = d.catsIss;   // 選取的類別一律列出（該年沒有的顯示 –）
   table($('q9top'), [{k:'rank',t:'名次',c:1},{k:'name',t:'發行人',l:1},{k:'n',t:'檔數'},{k:'amt',t:'發行金額(億)',f:fM},{k:'pct',t:'占當年比重%',f:v=>fN(v,1),b:1},
     ...(cats.length > 1 ? cats.map(c=>({k:c,t:`<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${ESG_COLOR[c]};margin-right:4px"></span>${esc(ESG_SHORT[c]||c)}(億)`,f:v=>v?fM(v):'–'})) : [])],
@@ -3803,7 +3819,7 @@ function drawT9Top(d){
   if(!SEL9TOP.issuer){ $('q9topTitle').textContent = '點選上方的發行人，查看該年度發行的 ESG 債券'; el.innerHTML = ''; return; }
   const rows = issRows9(d.iss[SEL9TOP.year].filter(r=>issuerKey9(r)===SEL9TOP.issuer));
   if(!rows.length){ SEL9TOP = {year:null, issuer:null}; drawT9Top(d); return; }
-  $('q9topTitle').textContent = `${rows[0].issuer}　${esgYearLabel(SEL9TOP.year)} 發行的 ESG 債券（${nBonds(rows)} 檔${rows.length > nBonds(rows) ? `、${rows.length} 筆（含增額發行）` : ''}，合計 ${fM(sum(rows,'amt'))} 億元）`;
+  $('q9topTitle').textContent = `${rows[0].issuer}　${issYearLabel(SEL9TOP.year)} 發行的 ESG 債券（${nBonds(rows)} 檔${rows.length > nBonds(rows) ? `、${rows.length} 筆（含增額發行）` : ''}，合計 ${fM(sum(rows,'amt'))} 億元）`;
   table(el, base9.concat([{k:'amt',t:'發行金額(億)',f:fM}, esgStdCol, guarCol, ...RATING_COLS]), rows, {sort:'idate', sortDir:1});
 }
 // 可複選：點類別切換選取；「全部」或四類全選、全部取消時回到全部
@@ -3949,9 +3965,8 @@ function renderT10(){
   const rateLabels = {id:'rateLabels10', afterDatasetsDraw(ch){
     kfRun(ch, 'rate', ()=>kfThree(ratePts(ch), (p,l,up)=>({x:p.x, y:p.y, l, v:rateTxt(p.v)+'%', c:p.c, up}), true, '利率'), (ch._lblBoxes||[]).slice()); }};
   $('cb10').style.display = '';
-  chart('c10', {data:{labels, datasets:ds}, plugins:[barLabels, rateLabels], options:{
-    layout:{padding:{top:16}},
-    plugins:{legend:{position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}}, tooltip:{callbacks:{title:it=>{ if(!it[0]) return ''; const d = labels[it[0].dataIndex];
+  chart('c10', {data:{labels, datasets:ds}, plugins:[legendGap, barLabels, rateLabels], options:{
+    plugins:{legend:{labels:{color:css('--muted'),boxWidth:12}}, tooltip:{callbacks:{title:it=>{ if(!it[0]) return ''; const d = labels[it[0].dataIndex];
         return G ? R.filter(r=>r.ad===d).map(r=>`標售 ${r.ad}　發行 ${r.d}　${r.code}（${tenorLabel(r.tenor)}，${r.reopen ? '增額' : '新發'}）`) : d; },
       label:c=>c.raw==null ? null : `${c.dataset.label}：${c.dataset.yAxisID==='y2' ? f2(c.raw)+' 億元' : fN(c.raw)+'%'}`}}},
     scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:12},grid:{display:false}},
@@ -3978,9 +3993,8 @@ function renderT10(){
       datasets:[{type:'line', label:'投標倍數（右軸）', data:A.map(r=>r.cov), yAxisID:'y2', borderColor:ink, backgroundColor:ink,
                  showLine:one, borderWidth:1.5, pointRadius:4, pointHoverRadius:6, order:0}]
         .concat(IND10.map(o=>({type:'bar', label:o.t+'（左軸）', data:A.map(r=>r[o.k]), backgroundColor:css(o.c), stack:'s', yAxisID:'y', maxBarThickness:28, order:1})))},
-      plugins:[covLabels], options:{
-      layout:{padding:{top:16}},
-      plugins:{legend:{position:'bottom', align:'center', labels:{color:css('--muted'),boxWidth:12}},
+      plugins:[legendGap, covLabels], options:{
+      plugins:{legend:{labels:{color:css('--muted'),boxWidth:12}},
         tooltip:{mode:'index', intersect:false, callbacks:{title:it=>it[0] ? aTitle(A[it[0].dataIndex]) : '',
           label:c=>c.dataset.yAxisID==='y2' ? `投標倍數：${c.raw==null ? '–' : fN(c.raw,2)+' 倍'}` : `${c.dataset.label.replace('（左軸）','')}得標：${c.raw==null ? '–' : fN(c.raw,2)+'%'}`}}},
       scales:{x:{stacked:true,ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:12},grid:{display:false}},
@@ -4488,10 +4502,34 @@ document.querySelectorAll('.card > h2').forEach(h=>{
 let cur = 't1';
 try{ const s = localStorage.getItem('tpexTab'); if(s && RENDER[s]) cur = s; }catch(e){}
 // each page has its own address (#/t2 …), so it can be bookmarked and the browser's back button works
-const hashTab = () => { const h = location.hash.replace(/^#\/?/, ''); return Object.prototype.hasOwnProperty.call(RENDER, h) ? h : ''; };
+// #/t3?d=2026-12-24&r=3 : the date and range (left out when they are the defaults) and the bond or company looked up
+const hashTab = () => { const h = location.hash.replace(/^#\/?/, '').split('?')[0]; return Object.prototype.hasOwnProperty.call(RENDER, h) ? h : ''; };
 cur = hashTab() || cur;
-function go(t){ if(t!==cur){ try{ history.pushState(null, '', '#/' + t); }catch(e){} } show(t); navOpen(false); window.scrollTo(0, 0); }
-addEventListener('popstate', ()=>{ const t = hashTab() || (location.hash ? '' : FIRST); if(t && t!==cur){ show(t); window.scrollTo(0, 0); } });
+const ASK = {t4:{q:'q4', co:'q4i'}, t6:{co:'q6co'}, t7:{q:'q7'}};   // page -> name in the address -> box on the page
+function hashOf(t){
+  const p = new URLSearchParams();
+  if(BY_RANGE.includes(t)){ const d = WANT || selDate.value, v = selRange.value;
+    if(d!==lastDataDay) p.set('d', d);
+    if(v!=='1d') p.set('r', v);
+    if(v==='custom'){ p.set('a', dFrom.value); p.set('b', dTo.value); } }
+  Object.entries(ASK[t]||{}).forEach(([k,id])=>{ const v = $(id).value.trim(); if(v) p.set(k, v); });
+  return '#/' + t + (p.size || String(p) ? '?' + p : '');
+}
+function readHash(){   // address -> controls (the page is drawn by the caller)
+  const p = new URLSearchParams(location.hash.split('?')[1] || ''), day = k => /^\d{4}-\d\d-\d\d$/.test(p.get(k)||'') && !isNaN(new Date(p.get(k))) ? p.get(k) : '', t = hashTab();
+  if(BY_RANGE.includes(t)){
+    let v = p.get('r') || '1d'; if(![...selRange.options].some(o=>o.value===v) || (v==='custom' && !(day('a') && day('b')))) v = '1d';
+    selRange.value = v; if(v==='custom'){ dFrom.value = day('a'); dTo.value = day('b'); }
+    selDateIn.value = day('d') || lastDataDay; syncCustom(); applyDate();
+  }
+  Object.entries(ASK[t]||{}).forEach(([k,id])=>{ if(p.has(k)) $(id).value = p.get(k).slice(0,60); });
+  if(t==='t6' && p.get('co')) queryCompany();
+}
+const syncUrl = () => { const h = hashOf(cur); if(h!==location.hash) try{ history.replaceState(null, '', h); }catch(e){} };
+['click','change','keyup'].forEach(k=>document.addEventListener(k, e=>{ if(k!=='keyup' || e.key==='Enter') setTimeout(syncUrl, 0); }));
+function go(t){ if(t!==cur){ try{ history.pushState(null, '', hashOf(t)); }catch(e){} } show(t); navOpen(false); window.scrollTo(0, 0); }
+addEventListener('popstate', ()=>{ const t = hashTab() || (location.hash ? '' : FIRST); if(!t) return; const other = t!==cur; if(!other && location.hash===hashOf(cur)) return;
+  readHash(); show(t); if(other) window.scrollTo(0, 0); });
 const FIRST = cur;
 function show(t){
   cur = t;
@@ -4807,7 +4845,7 @@ document.querySelectorAll('#rngSeg button').forEach(b=>{ b.title = [...selRange.
     let s = (c.closest('.qwrap') || c.closest('.chartbox')).previousElementSibling; while(s && !s.matches('h3')) s = s.previousElementSibling;
     c.setAttribute('role','img'); c.setAttribute('aria-label', '圖表：' + [h, s].filter(Boolean).map(x=>x.textContent.replace('ⓘ','').trim()).join('，')); });
   // choices tell their state; tables wider than the screen fade at the right edge until scrolled to the end
-  const edge = w => { const wide = w.scrollWidth > w.clientWidth + 2; w.classList.toggle('sx', wide && w.scrollLeft + w.clientWidth < w.scrollWidth - 2);
+  const edge = w => { const wide = w.scrollWidth > w.clientWidth + 2; w.classList.toggle('sl', wide && w.scrollLeft > 2); w.classList.toggle('sx', wide && w.scrollLeft + w.clientWidth < w.scrollWidth - 2);
     if(wide || w.scrollHeight > w.clientHeight + 2) w.tabIndex = 0; else w.removeAttribute('tabindex'); };
   let due = 0;
   const sync = () => { due = 0;
@@ -4818,6 +4856,7 @@ document.querySelectorAll('#rngSeg button').forEach(b=>{ b.title = [...selRange.
   document.addEventListener('scroll', e => { if(e.target.classList && e.target.classList.contains('tw')) edge(e.target); }, {capture:true, passive:true});
   addEventListener('resize', ask);
 })();
+try{ if(hashTab()) readHash(); }catch(e){}
 show(cur);
 if(OLD) setTimeout(loadOlder, 50);   // after the first drawing
 })();
