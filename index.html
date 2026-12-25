@@ -860,6 +860,9 @@ body.pdf-mode table{font-size:11px}
 #qPage{display:none}
 @media (max-width:900px){body.fixedpage #qbar > .c{display:none}body.fixedpage #qPage{display:block;font-size:14px;font-weight:600}}
 /* while the data files are on their way */
+#oldwait{display:none;margin:0 0 14px;padding:36px 20px;background:var(--card);border:1px solid var(--line);text-align:center;color:var(--muted)}
+#oldwait p{margin:0}#oldwait .oe,#oldwait.err .ow{display:none}#oldwait.err .oe{display:block}#oldwait button{margin-left:12px}
+body.waitold #oldwait{display:block}body.waitold .tab{display:none!important}
 #boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg);color:var(--ink);text-align:center;padding:24px}
 #boot b{font-size:18px}
 #boot span{font-size:13px;color:var(--muted)}
@@ -871,7 +874,7 @@ body.pdf-mode table{font-size:11px}
 </style>
 </head>
 <body>
-<div id="boot" role="status"><b>臺幣債券分析</b><i></i><span>正在載入資料（約 3 MB），請稍候…</span></div>
+<div id="boot" role="status"><b>臺幣債券分析</b><i></i><span>正在載入資料，請稍候…</span></div>
 <a class="skip" href="#maincol">跳到主要內容</a>
 <header>
   <h1>臺幣債券分析</h1>
@@ -956,6 +959,7 @@ body.pdf-mode table{font-size:11px}
   <div class="print-only phead" id="phead"></div>
   <div class="ctx"><span id="asof"></span><span id="meta">資料來源：證券櫃檯買賣中心</span><span id="dateNote" role="status"></span></div>
   <div id="warn"></div>
+  <div id="oldwait" role="status"><p class="ow">正在載入較早的歷史資料，完成後會自動顯示…</p><p class="oe">較早的歷史資料載入失敗，請確認網路連線。<button type="button" id="oldretry">重試</button></p></div>
 
   <!-- 1 當日總覽 -->
   <section class="tab on" id="t1">
@@ -1482,8 +1486,14 @@ body.pdf-mode table{font-size:11px}
 (function(){
   var base = 'data/';
   var v = /github\.io$/.test(location.hostname) ? '?v=' + Math.floor(Date.now() / 300000) : '';
-  ['data.js', 'issue.js', 'broker.js'].forEach(function(f){ document.write('<script src="' + base + f + v + '"><\/script>'); });
+  window.dataSrc = function(f){ return base + f + v; };
+  ['recent.js', 'issue.js', 'broker.js'].forEach(function(f){ document.write('<script src="' + dataSrc(f) + '"><\/script>'); });
 })();
+</script>
+<script>
+// recent.js = the latest 14 months; older.js (loaded after the page is drawn) = the rest. Both are made from data.js by
+// scripts/split-data.py when the website is published. Without them (local file, claude.ai) the whole data.js is loaded here.
+if(!window.BOND_DATA) document.write('<script src="' + dataSrc('data.js') + '"><\/script>');
 </script>
 <script>
 (function(){
@@ -1571,8 +1581,11 @@ if(!window.Chart){
 }
 const DAYS = DATA.days.slice().sort((a,b)=>a.d<b.d?-1:1);
 const BY_DATE = {}; DAYS.forEach(d=>BY_DATE[d.d]=d);
+let OLD = DATA.older || null;   // the older history still to be loaded (null = everything is here); see "older history" near the end
+const FIRST_DAY = OLD ? OLD.from : DAYS[0].d, N_DAYS = OLD ? OLD.n : DAYS.length;
+const PAST = OLD ? OLD.last.concat(DAYS) : DAYS;   // for "latest trade of a bond" only: before the recent days just each bond's last trades
 $('meta').textContent = `最後更新 ${DATA.updated}｜資料來源：證券櫃檯買賣中心`;
-$('meta').title = `最後更新 ${DATA.updated}｜資料來源：證券櫃檯買賣中心｜共 ${DAYS.length} 個交易日（${DAYS[0].d} 至 ${DAYS[DAYS.length-1].d}）`;
+$('meta').title = `最後更新 ${DATA.updated}｜資料來源：證券櫃檯買賣中心｜共 ${N_DAYS} 個交易日（${FIRST_DAY} 至 ${DAYS[DAYS.length-1].d}）`;
 
 // ---------- helpers ----------
 const YI = 1e8;
@@ -1741,9 +1754,12 @@ const todayIso = (()=>{ const n = new Date(); return `${n.getFullYear()}-${Strin
 // today's file is "partial" while TPEx has published only part of the day's data: treat today as not yet updated
 const DATA_DAYS = DAYS.filter(d=>!(d.partial && d.d===todayIso));
 const lastDataDay = (DATA_DAYS[DATA_DAYS.length-1] || DAYS[DAYS.length-1]).d;
-selDateIn.min = DAYS[0].d; selDateIn.max = todayIso; selDateIn.value = lastDataDay;
+selDateIn.min = FIRST_DAY; selDateIn.max = todayIso; selDateIn.value = lastDataDay;
+let WANT = null;
 function applyDate(){
   const v = selDateIn.value || lastDataDay;
+  WANT = OLD && v < DATA_DAYS[0].d ? v : null;
+  if(WANT){ selDate.value = DATA_DAYS[0].d; $('dateNote').textContent = ''; return; }   // set again once the older history is in
   const c = DATA_DAYS.filter(d=>d.d <= v), eff = c.length ? c[c.length-1].d : DATA_DAYS[0].d;
   selDate.value = eff;
   if(eff !== v){ selDateIn.value = eff; $('dateNote').textContent = `（${v} 無成交資料或尚未更新，已改為前一個有資料的日期 ${eff}）`; }
@@ -2969,7 +2985,8 @@ function openRec3(el, days, ncol, code = SEL3){
 
 // ================= TAB 4 =================
 const NAMES = {};
-DAYS.forEach(d=>{ (d.e||[]).forEach(r=>NAMES[r[0]]=r[1]); (d.o||[]).forEach(r=>NAMES[r[0]]=r[1]); });
+if(OLD) Object.assign(NAMES, OLD.names);
+else DAYS.forEach(d=>{ (d.e||[]).forEach(r=>NAMES[r[0]]=r[1]); (d.o||[]).forEach(r=>NAMES[r[0]]=r[1]); });
 $('dl4').innerHTML = Object.keys(NAMES).sort().map(c=>`<option value="${esc(c)}">${esc(NAMES[c])}</option>`).join('');
 function renderT4(){
   const q = $('q4').value.trim();
@@ -3153,7 +3170,7 @@ function bondInfoHtml(code){
   const red = redRaw.replace(/\s*[（(][^（()）]*[A-Za-z][^（()）]*[)）]\s*/g,'').trim();
   // latest trade (both markets) from the trade history
   let last = null;
-  for(let i=DAYS.length-1; i>=0 && !last; i--){ const d = DAYS[i]; const hits = (d.e||[]).filter(r=>r[0]===code).map(r=>({m:'等殖',y:r[10],f:r[13]})).concat((d.o||[]).filter(r=>r[0]===code).map(r=>({m:'處所',y:r[10],f:r[13]}))); if(hits.length) last = {d:d.d, hits}; }
+  for(let i=PAST.length-1; i>=0 && !last; i--){ const d = PAST[i]; const hits = (d.e||[]).filter(r=>r[0]===code).map(r=>({m:'等殖',y:r[10],f:r[13]})).concat((d.o||[]).filter(r=>r[0]===code).map(r=>({m:'處所',y:r[10],f:r[13]}))); if(hits.length) last = {d:d.d, hits}; }
   const r = {code, type, sub:SUB.has(code), subUnknown:!SUB_CHECKED.has(code)};
   const br = bondRating(r), orr = otherRating(r);
   const isCorp = type==='公司債' || type==='金融債';
@@ -3187,7 +3204,7 @@ function bondInfoHtml(code){
     h += item('債券評等', br ? esc(br[0] + '（' + agShort(br[1]) + '）') : '–');
     h += item(orr && orr[2].startsWith('保證人') ? '保證人評等' : '發行人評等', orr ? esc(orr[0] + '（' + agShort(orr[1]) + '）') : '–');
   }
-  h += item('最近成交', last ? esc(last.d) + '　' + last.hits.map(x=>`${x.m} ${fN(x.y)}%`).join('、') : `資料期間（${DAYS[0].d} 起）內無成交紀錄`, true);
+  h += item('最近成交', last ? esc(last.d) + '　' + last.hits.map(x=>`${x.m} ${fN(x.y)}%`).join('、') : `資料期間（${FIRST_DAY} 起）內無成交紀錄`, true);
   h += '</dl>';
   h += `<p class="note" style="margin-top:6px">資料來源：櫃買中心上櫃債券發行／流通在外餘額月報表、永續發展債券名單；ISIN 取自臺灣證券交易所國際證券辨識號碼一覽表；債券全名、擔保、次順位與評等取自公開資訊觀測站。</p>`;
   return h;
@@ -3819,7 +3836,7 @@ const LAST10 = {};
 function lastTrade10(code){
   if(code in LAST10) return LAST10[code];
   let res = null;
-  for(let i=DAYS.length-1; i>=0 && !res; i--){ const d = DAYS[i];
+  for(let i=PAST.length-1; i>=0 && !res; i--){ const d = PAST[i];
     // a code with an R suffix (e.g. A15109R) is the same bond traded before a reopening is issued
     const hs = (d.e||[]).concat(d.o||[]).filter(r=>(r[0]===code || r[0]===code+'R') && r[10]!=null);
     if(hs.length){ const f = hs.reduce((s,r)=>s+(r[13]||0),0); res = {d:d.d, y: f>0 ? hs.reduce((s,r)=>s+r[10]*(r[13]||0),0)/f : hs[0][10], r:hs.every(r=>r[0]!==code)}; } }
@@ -3845,6 +3862,7 @@ function renderT10(){
   } else {
     if(!ISS) return clear('發行資料（issue.js）未載入。');
     if(SEL10.issuer==null) return clear('請輸入發行公司名稱、統一編號或股票代號，或點選常用公司。');
+    if(OLD) return clear('正在載入較早的歷史資料，完成後會自動顯示…');   // primary spreads need government yields two months before each issue
     const set = new Set([].concat(SEL10.issuer));
     rows = ISS.issued.concat(ISS.recent||[]).filter(r=>r[1]!=='G' && set.has(r[3]) && r[5] >= from).map(r=>{
       const reopen = /增額/.test(r[2]);
@@ -4396,7 +4414,7 @@ const BY_RANGE = ['t1','t2','t3','t4','t5'];   // pages whose figures follow 資
 function updateAsof(){
   const d = selDate.value, wd = WEEK[new Date(d+'T00:00:00').getDay()], on = BY_RANGE.includes(cur), k = DATA_DAYS.findIndex(x=>x.d===d);
   document.body.classList.toggle('fixedpage', !on);
-  $('asof').innerHTML = on ? `資料日期 <b>${esc(d)}</b>（週${wd}）　統計期間 <b>${esc(rangeLabel())}</b>` : '本頁內容不隨資料日期與歷史區間變動';
+  $('asof').innerHTML = on && needOld(cur) ? `資料日期 <b>${esc(WANT||d)}</b>　統計期間 <b>${esc(selRange.selectedOptions[0].text)}</b>（載入中）` : on ? `資料日期 <b>${esc(d)}</b>（週${wd}）　統計期間 <b>${esc(rangeLabel())}</b>` : '本頁內容不隨資料日期與歷史區間變動';
   $('dPrev').disabled = k <= 0; $('dNext').disabled = $('dLast').disabled = k >= DATA_DAYS.length - 1;
   document.querySelectorAll('#rngSeg button').forEach(b=>{ const x = b.dataset.r===selRange.value; b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); });
   renderRibbon(d);
@@ -4417,7 +4435,40 @@ function renderRibbon(d){
       + `<span class="s">${md ? (isToday ? '當日成交' : '<span class="sl">最近成交 </span>'+md) : ''}</span><span class="y">${y==null?'—':y.toFixed(4)}</span><span class="c ${cls}">${chTxt}</span></div>`;
   }).join('');
 }
-Object.keys(RENDER).forEach(k=>{ const f = RENDER[k]; RENDER[k] = ()=>{ updateAsof(); f(); }; });
+Object.keys(RENDER).forEach(k=>{ const f = RENDER[k]; RENDER[k] = ()=>{ updateAsof();
+  const w = needOld(k); document.body.classList.toggle('waitold', w); if(!w) f(); }; });
+// ---------- older history ----------
+// recent.js holds the latest 14 months; older.js is fetched once the page is drawn. A page whose figures reach back further
+// (its range, the equal period before it on 總覽, or the week / month comparisons) shows a waiting card instead of partial figures.
+function needOld(t){
+  if(!OLD) return false;
+  if(!BY_RANGE.includes(t)) return false;
+  const RD = rangeDays(); if(WANT || !RD.length) return true;
+  return DAYS.indexOf(RD[0]) - Math.max(25, t==='t1' ? RD.length : 0) < 0;
+}
+function loadOlder(){
+  if(!OLD) return;
+  const s = document.createElement('script'), fail = () => { s.remove(); $('oldwait').classList.add('err'); clearTimeout(loadOlder.t); loadOlder.t = setTimeout(loadOlder, 15000); };   // tries again by itself
+  clearTimeout(loadOlder.t);
+  $('oldwait').classList.remove('err');
+  s.src = 'data/older.js?v=' + OLD.v;   // named by its content: the browser keeps it until it changes
+  s.onerror = fail;
+  s.onload = () => { const X = window.BOND_OLDER; if(!X || X.before!==OLD.before) return fail(); s.remove(); addOlder(X); window.BOND_OLDER = null; };
+  document.body.appendChild(s);
+}
+function addOlder(X){
+  const wait = needOld(cur) || (cur==='t10' && SEL10.kind!=='G') || (cur==='t2' && SEL2NG==='g');   // SEL2NG: NCD chart with the government curve since 2016
+  DAYS.unshift(...X.days); DATA_DAYS.unshift(...X.days);
+  X.days.forEach(d=>BY_DATE[d.d] = d);
+  [[CURVE, CURVE_D, X.curve], [CO, CO_D, X.co]].forEach(([m, ds, x])=>{ Object.assign(m, x); ds.unshift(...Object.keys(x).sort()); });
+  Object.assign(NP, X.np);
+  X.days.slice().reverse().forEach(d=>{ const o = document.createElement('option'); o.value = o.textContent = d.d; selDate.appendChild(o); });
+  [CACHE, GPTS, PS_CACHE].forEach(c=>Object.keys(c).forEach(k=>delete c[k]));   // worked out from the recent days only
+  OLD = null;
+  if(WANT){ selDateIn.value = WANT; applyDate(); }
+  if(wait) RENDER[cur](); else updateAsof();
+}
+$('oldretry').onclick = loadOlder;
 // ---------- layout (redesign) ----------
 // first section of each tab = the white "lead" panel; a segmented control placed right after a section's title/note moves up beside the title
 document.querySelectorAll('.tab').forEach(t=>{ const c = t.querySelector(':scope > .card'); if(c) c.classList.add('lead'); });
@@ -4527,6 +4578,7 @@ function textImage(text, widthPx, align){ // Chinese text rendered as an image (
 }
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 async function makePdf(){
+  if(document.body.classList.contains('waitold')){ notify('較早的歷史資料還在載入，請稍候再試。'); return; }
   // claude.ai link: only viewers who are allowed to download files (signed in) can get the PDF
   if(IN_CLAUDE){
     notify('檢查下載權限中…');
@@ -4624,14 +4676,14 @@ async function buildPdf(done){
 $('bPrint').onclick = makePdf;
 // custom date range
 const dFrom = $('dFrom'), dTo = $('dTo');
-dFrom.min = dTo.min = DAYS[0].d; dFrom.max = dTo.max = DAYS[DAYS.length-1].d;
+dFrom.min = dTo.min = FIRST_DAY; dFrom.max = dTo.max = DAYS[DAYS.length-1].d;
 function syncCustom(){
   const on = selRange.value==='custom';
   $('customRange').style.display = on ? 'flex' : 'none';
   if(on && !dTo.value){
     dTo.value = selDate.value;
     const s = new Date(selDate.value); s.setMonth(s.getMonth()-1);
-    dFrom.value = s.toISOString().slice(0,10) < DAYS[0].d ? DAYS[0].d : s.toISOString().slice(0,10);
+    dFrom.value = s.toISOString().slice(0,10) < FIRST_DAY ? FIRST_DAY : s.toISOString().slice(0,10);
   }
 }
 selDate.onchange = ()=>RENDER[cur]();
@@ -4702,7 +4754,7 @@ document.querySelectorAll('#rngSeg button').forEach(b=>{ b.title = [...selRange.
   const toCard = id => $(id).closest('.card').scrollIntoView({block:'start'});
   const pages = () => [...document.querySelectorAll('#nav > button')].map(b=>({t:b.textContent, go:()=>go(b.dataset.t)}));
   function build(){
-    const last = {}; DAYS.forEach(d=>[d.e, d.o].forEach(g=>(g||[]).forEach(r=>last[r[0]] = d.d)));
+    const last = {}; PAST.forEach(d=>[d.e, d.o].forEach(g=>(g||[]).forEach(r=>last[r[0]] = d.d)));
     bonds = [...$('dl7').options].map(o=>[o.value, o.textContent]).sort((a,b)=>(last[b[0]]||'').localeCompare(last[a[0]]||''));   // most recently traded first
     sections = [...document.querySelectorAll('.tab .card h2')].filter(h=>!h.id && headText(h)).map(h=>{ const tab = h.closest('.tab').id; return {t:headText(h), x:tabTitle(tab), go:()=>{ go(tab); h.closest('.card').scrollIntoView({block:'start'}); }}; });
   }
@@ -4767,6 +4819,7 @@ document.querySelectorAll('#rngSeg button').forEach(b=>{ b.title = [...selRange.
   addEventListener('resize', ask);
 })();
 show(cur);
+if(OLD) setTimeout(loadOlder, 50);   // after the first drawing
 })();
 </script>
 <script>{ const b = document.getElementById('boot'); if(b) b.remove(); }</script>
