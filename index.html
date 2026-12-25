@@ -2171,7 +2171,7 @@ function renderT2(){
   table($('tbGovDay'), [
     {k:'t',t:'年期',l:1},{k:'hc',t:'指標券代號',l:1},{k:'hE',t:'指標券 等殖',f:fY},{k:'hO',t:'指標券 處所',f:fY},
     {k:'hy',t:'指標殖利率%',f:v=>fN(v)},{k:'hchg',t:'漲跌(bp)',f:v=>fChg(v,2)},
-    {k:'cn',t:'非指標券 檔數',f:fI},{k:'cE',t:'非指標券 等殖',f:fY},{k:'cO',t:'非指標券 處所',f:fY},{k:'cy',t:'非指標券 殖利率%',f:v=>fN(v)},
+    {k:'cy',t:'非指標券 殖利率%',f:v=>fN(v)},{k:'cE',t:'非指標券 等殖',f:fY},{k:'cO',t:'非指標券 處所',f:fY},{k:'cn',t:'非指標券 檔數',f:fI},
     {k:'share',t:'指標券占比',f:v=>v==null?'–':v.toFixed(1)+'%'}], rows, {noSort:true});
 
   // daily detail: one table per market, ordered by tenor (short → long), benchmark first, then face value
