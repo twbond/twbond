@@ -425,7 +425,7 @@ nav button{padding:11px 13px 10px}
 .ribbon .rb{padding-top:36px}
 header{padding-top:12px}
 .hrow{flex-wrap:nowrap;align-items:center}
-.hrow > div:first-child{flex:1 1 320px;min-width:0}
+.hrow > div:first-of-type{flex:1 1 320px;min-width:0}
 .hrow .sub,.hrow .asof{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hrow .ctrls{flex:0 1 auto;justify-content:flex-end}
 @media (max-width:1100px){.hrow{flex-wrap:wrap}.hrow .ctrls{justify-content:flex-start}}
@@ -460,7 +460,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
 @media (min-width:901px){
   header.compact #qbar{display:flex;padding:4px 0 6px}
 }
-@media (min-width:1180px){
+@media (min-width:1392px){
   header.compact #qbar{position:absolute;top:2px;right:20px;padding:0}
   header.compact #qbar.qc{position:static;justify-content:flex-end;padding:4px 0 6px}   /* 自訂區間: too wide for the yields row */
 }
@@ -609,8 +609,6 @@ header.compact{box-shadow:0 1px 0 var(--head-line),0 4px 14px rgba(7,14,24,.22)}
 header #bPrint:hover{background:#eec46a}
 @media (max-width:600px){.card,.card.lead,.grid2 > .card{padding:14px 14px 12px}.kpi{padding:12px 14px}}
 /* ===== workspace layout: a navy index on the left (groups, the sections of the open page); a white bar with the day's yields; quiet white sheets ===== */
-.nh,.brand{display:none}
-#ptitle{display:none}
 .card,.card.lead,.grid2 > .card,.kpis{border:1px solid var(--line);border-radius:6px}
 .card,.card.lead,.grid2 > .card{padding:18px 22px;margin:0 0 18px}
 .kpis{margin-bottom:18px}
@@ -621,57 +619,72 @@ header #bPrint:hover{background:#eec46a}
 .seg button.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .seg button.on:hover{background:var(--accent-soft)}
 .btn,.seg button,select,input{transition:background-color .12s,border-color .12s}
-/* the list of sections */
-#tocbar{display:flex;align-items:center;gap:10px 14px;margin:0 0 14px;min-width:0}
-#toc{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:none;padding:2px}
-#toc::-webkit-scrollbar{display:none}
-#toc button{flex:0 0 auto;font:inherit;font-size:13px;line-height:1.35;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--muted);cursor:pointer;white-space:nowrap}
-#toc button:hover{color:var(--accent);border-color:var(--accent)}
-@media (min-width:901px){html{scroll-padding-top:88px}}
-@media (max-width:900px){
+/* page bar: white, with the page's name and the day's yields */
+header{padding:12px 24px 0;--head:var(--card);--head-ink:var(--ink);--head-muted:var(--muted);--head-line:var(--line);--brass:var(--accent);--up-h:var(--up);--down-h:var(--down);border-bottom:1px solid var(--line-strong)}
+header select,header input[type=date]{color-scheme:inherit;background:var(--card);border-color:var(--line-strong)}
+header select:hover,header input[type=date]:hover{border-color:var(--accent)}
+header select option{color:inherit;background:var(--card)}
+header #bPrint,header #bPrint:hover{color:var(--card);background:var(--accent)}
+header.compact{box-shadow:0 4px 14px rgba(7,14,24,.08)}
+#qbar{box-shadow:0 1px 0 var(--line-strong)}
+header.compact #qbar{box-shadow:none}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#ptitle{font-size:22px;font-weight:600;line-height:1.3}
+.hrow .asof{white-space:normal}
+.ribbon{border-bottom:0;margin-top:10px}
+main{padding:18px 24px 60px}
+/* the index: always on the left from 901px; on narrower screens the same index slides in from the left (目錄 button) */
+nav#nav{--head:#0e1c30;--head-ink:#f4f6f9;--head-muted:#aab6c6;--head-line:rgba(226,233,243,.16);--brass:#e3b34c;
+  position:fixed;left:0;top:0;bottom:0;z-index:60;width:var(--rail);max-width:none;margin:0;padding:0 0 20px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:0;overflow-y:auto;overscroll-behavior:contain;background:var(--head);scrollbar-width:thin;scrollbar-color:#33445c transparent}
+:root{--rail:212px}
+.brand{padding:17px 18px 8px;font-size:17px;font-weight:600;letter-spacing:.05em;color:var(--head-ink)}
+nav .nh{padding:14px 18px 4px;font-size:12px;color:var(--head-muted)}
+nav .ngap{display:none}
+nav#nav > button,header.compact nav#nav > button{flex:0 0 auto;text-align:left;font-size:14.5px;line-height:1.4;padding:7px 16px 7px 18px;color:#d3dbe6;box-shadow:none}
+nav#nav > button:hover{background:rgba(255,255,255,.06);color:#fff}
+nav#nav > button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 var(--brass)}
+#toc{flex:0 0 auto;display:flex;flex-direction:column;padding:4px 0 8px;background:rgba(255,255,255,.04)}
+nav #toc button{font-size:12.5px;line-height:1.35;min-height:26px;text-align:left;white-space:normal;padding:4px 14px 4px 30px;color:var(--head-muted)}
+nav #toc button:hover{color:#fff}
+nav #toc button.on{color:var(--brass);font-weight:600;box-shadow:none}
+nav :focus-visible{outline:2px solid var(--brass);outline-offset:-2px}
+#navBtn{flex:0 0 auto;gap:8px;background:var(--accent);color:var(--card);border-color:var(--accent);font-weight:600}
+#navBtn svg{width:15px;height:15px}
+#navBack{display:none}
+@media (min-width:901px){
   html{scroll-padding-top:58px}
-  #toc button{height:36px;border-radius:18px}
+  body{padding-left:var(--rail)}
+  header{left:var(--rail)}
+  #navBtn{display:none}
 }
-@media (max-width:600px){.card,.card.lead,.grid2 > .card{padding:15px 14px 13px}}
+@media (min-width:901px) and (max-width:1391px){html{scroll-padding-top:92px}}
+@media (min-width:901px) and (max-width:1179px){:root{--rail:184px}main{padding:16px 16px 50px}header{padding:12px 16px 0}.grid2,.irsgrid{grid-template-columns:1fr}}
+@media (max-width:900px){
+  html{scroll-padding-top:62px}
+  :root{--rail:min(290px,84vw)}
+  nav#nav{visibility:hidden;transform:translateX(-102%);transition:transform .2s ease-out,visibility 0s .2s}
+  body.navopen nav#nav{visibility:visible;transform:none;transition:transform .2s ease-out;box-shadow:0 0 40px rgba(7,14,24,.45)}
+  body.navopen #navBack{display:block;position:fixed;inset:0;z-index:55;background:rgba(7,14,24,.45)}
+  nav#nav > button{padding-top:11px;padding-bottom:11px;font-size:15px}
+  nav #toc button{min-height:38px;font-size:13.5px}
+  .hrow > div:first-of-type{flex:1 1 200px}
+  .hrow .sub{white-space:normal}
+  #navBtn{order:-1;height:40px;align-self:flex-start}
+  #qbar .qtab{order:-1;margin-left:0;font-weight:600;background:var(--accent);color:var(--card);border-color:var(--accent)}
+}
+@media (max-width:600px){.card,.card.lead,.grid2 > .card{padding:15px 14px 13px}header,main{padding-left:16px;padding-right:16px}}
 @media (min-width:1300px){
-  html{scroll-padding-top:58px}
-  body{padding-left:212px}
-  header{left:212px;padding:12px 24px 0;--head:var(--card);--head-ink:var(--ink);--head-muted:var(--muted);--head-line:var(--line);--brass:var(--accent);--up-h:var(--up);--down-h:var(--down);border-bottom:1px solid var(--line-strong)}
-  header select,header input[type=date]{color-scheme:inherit;background:var(--card);border-color:var(--line-strong)}
-  header select:hover,header input[type=date]:hover{border-color:var(--accent)}
-  header select option{color:inherit;background:var(--card)}
-  header #bPrint,header #bPrint:hover{color:var(--card);background:var(--accent)}
-  header.compact{box-shadow:0 4px 14px rgba(7,14,24,.08)}
   .hrow,.ribbon{max-width:1320px}
-  .hrow .asof{white-space:normal}
+  main{max-width:1368px}
   .hrow .ctrls label.c:last-of-type{font-size:0;gap:0}   /* the menu itself says A4 直向／橫向 */
   .kpi{padding:12px 10px 12px 16px}.kpi .d{font-size:11.5px}.kpi .v{font-size:23px}
   .tw th{padding-left:7px;padding-right:7px}.tw td{padding-left:7px;padding-right:7px}
-  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  #ptitle{display:block;font-size:22px;font-weight:600;line-height:1.3}
-  .ribbon{border-bottom:0;margin-top:10px}
-  main{max-width:1368px;padding:18px 24px 60px}
-  #tocbar{display:none}
-  nav#nav{--head:#0e1c30;--head-ink:#f4f6f9;--head-muted:#aab6c6;--head-line:rgba(226,233,243,.16);--brass:#e3b34c;
-    position:fixed;left:0;top:0;bottom:0;width:212px;margin:0;padding:0 0 20px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:0;overflow-y:auto;background:var(--head);scrollbar-width:thin;scrollbar-color:#33445c transparent}
-  .brand{display:block;padding:17px 18px 12px;font-size:17px;font-weight:600;letter-spacing:.05em;color:var(--head-ink)}
-  nav .nh{display:block;padding:14px 18px 4px;font-size:12px;color:var(--head-muted)}
-  nav .ngap{display:none}
-  nav#nav > button,header.compact nav#nav > button{flex:0 0 auto;text-align:left;font-size:14.5px;line-height:1.4;padding:7px 16px 7px 18px;color:#d3dbe6;box-shadow:none}
-  nav#nav > button:hover{background:rgba(255,255,255,.06);color:#fff}
-  nav#nav > button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 var(--brass)}
-  nav #toc{flex:0 0 auto;flex-direction:column;gap:0;overflow:visible;padding:4px 0 8px;margin:0;background:rgba(255,255,255,.04)}
-  nav #toc button{height:auto;min-height:26px;text-align:left;white-space:normal;background:none;border:0;border-radius:0;padding:4px 14px 4px 30px;font-size:12.5px;color:var(--head-muted)}
-  nav #toc button:hover{color:#fff}
-  nav #toc button.on{color:var(--brass);font-weight:600;box-shadow:none}
-  nav :focus-visible{outline:2px solid var(--brass);outline-offset:-2px}
 }
 :root{color-scheme:light}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark}}
 :root[data-theme="dark"]{color-scheme:dark}
-body.pdf-mode #tocbar{display:none!important}
 body.pdf-mode{padding-left:0!important}
-@media print{#tocbar{display:none!important}body{padding-left:0!important}}
+@media print{body{padding-left:0!important}}
 body.pdf-mode{--rule:#14294a}
 body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top:2px solid #14294a;border-radius:0;padding:10px 12px}
 @media print{:root{--rule:#000}}
@@ -681,6 +694,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
 <a class="skip" href="#maincol">跳到主要內容</a>
 <header>
   <div class="hrow">
+    <button type="button" class="btn" id="navBtn" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>目錄</button>
     <div>
       <h1>臺幣債券分析</h1>
       <div id="ptitle" aria-hidden="true">總覽</div>
@@ -715,7 +729,9 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
     </div>
   </div>
   <div class="ribbon" id="ribbon" role="group" aria-label="指標公債殖利率"></div>
-  <nav id="nav" aria-label="頁籤">
+  <div id="navBack"></div>
+  <nav id="nav" aria-label="目錄">
+    <div id="toc" role="group" aria-label="本頁內容"></div>
     <div class="brand" aria-hidden="true">臺幣債券分析</div>
     <span class="nh" aria-hidden="true">市場</span>
     <button data-t="t1" class="on">總覽</button>
@@ -739,15 +755,12 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
     <label class="c"><span class="ql">資料日期</span><input type="date" id="qDate" aria-label="資料日期"></label>
     <label class="c"><span class="ql">歷史區間</span><select id="qRange" aria-label="歷史區間"></select></label>
     <span class="c" id="qCustom" hidden><input type="date" id="qFrom" aria-label="起始日期"> 至 <input type="date" id="qTo" aria-label="結束日期"></span>
-    <button type="button" class="qtab" id="qTab" title="回到頁面頂端（換頁籤）"></button>
+    <button type="button" class="qtab" id="qTab" title="開啟目錄（換頁籤）"></button>
   </div>
 </header>
 
 <main id="maincol" tabindex="-1">
   <div class="print-only phead" id="phead"></div>
-  <div id="tocbar">
-    <div id="toc" role="group" aria-label="本頁內容"></div>
-  </div>
   <div id="warn"></div>
 
   <!-- 1 當日總覽 -->
@@ -4073,35 +4086,42 @@ function show(t){
   $('ptitle').textContent = tabTitle(t);
   buildToc();
 }
-document.querySelectorAll('#nav > button').forEach(b=>b.onclick=()=>{ show(b.dataset.t); window.scrollTo(0, 0); });
-// ---------- sections of the open page (in the left index on wide screens, a row of chips above the page otherwise) ----------
-const RAIL = matchMedia('(min-width:1300px)');
+document.querySelectorAll('#nav > button').forEach(b=>b.onclick=()=>{ show(b.dataset.t); navOpen(false); window.scrollTo(0, 0); });
+// narrow screens: the index opens over the page; a choice, a tap outside or Esc closes it
+function navOpen(on, back){ if(document.body.classList.contains('navopen')===on) return; document.body.classList.toggle('navopen', on); $('navBtn').setAttribute('aria-expanded', on);
+  if(on) document.querySelector('#nav > button.on').focus({preventScroll:true}); else if(back) (document.body.classList.contains('qon') ? $('qTab') : $('navBtn')).focus({preventScroll:true}); }
+$('navBtn').onclick = () => navOpen(true);
+$('navBack').onclick = () => navOpen(false, true);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') navOpen(false, true); });
+// ---------- sections of the open page (under its name in the left index) ----------
+const RAIL = matchMedia('(min-width:901px)');
 const tabTitle = t => document.querySelector(`#nav > button[data-t="${t}"]`).textContent;
 const headText = h => { const c = h.cloneNode(true); c.querySelectorAll('.ti').forEach(x=>x.remove()); return c.textContent.replace(/\u2060/g,'').trim(); };
 const heads = t => [...document.querySelectorAll(`#${t} .card h2`)];
 let TOC = [];
+const TOC_TABS = ['t2','t3'];   // only 公債 and 公司債/金融債 list their sections
 function buildToc(){
-  const box = $('toc'), hs = heads(cur).filter(h=>h.offsetParent!==null && headText(h)), names = hs.map(headText);
-  if(RAIL.matches){ const b = document.querySelector('#nav > button.on'); if(b.nextElementSibling!==box) b.after(box); } else if(box.parentNode.id!=='tocbar') $('tocbar').append(box);
-  box.style.display = $('tocbar').style.display = hs.length > 1 ? '' : 'none';
+  const box = $('toc'), hs = !TOC_TABS.includes(cur) ? [] : heads(cur).filter(h=>h.offsetParent!==null && headText(h)), names = hs.map(headText);
+  const b = document.querySelector('#nav > button.on'); if(b.nextElementSibling!==box) b.after(box);
+  box.style.display = hs.length > 1 ? '' : 'none';
   if(TOC.map(x=>x.n).join('|')!==names.join('|') || TOC.some((x,i)=>x.h!==hs[i])){
     TOC = hs.map((h,i)=>({h, n:names[i], b:Object.assign(document.createElement('button'), {type:'button', textContent:names[i]})}));
     box.replaceChildren(...TOC.map(x=>x.b));
-    TOC.forEach((x,i)=>x.b.onclick = ()=>goTo(x.h, i===0));
+    TOC.forEach((x,i)=>x.b.onclick = ()=>{ navOpen(false); goTo(x.h, i===0); });
   }
   spy();
 }
 const goTo = (h, first) => { const how = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
-  if(first && RAIL.matches) window.scrollTo({top:0, behavior:how}); else h.closest('.card').scrollIntoView({behavior:how, block:'start'}); };
+  if(first) window.scrollTo({top:0, behavior:how}); else h.closest('.card').scrollIntoView({behavior:how, block:'start'}); };
 function spy(){
   if(!TOC.length) return;
   const end = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4 && window.scrollY > 0;
   let k = 0; TOC.forEach((x,i)=>{ if(x.h.getBoundingClientRect().top < innerHeight*.3) k = i; }); if(end) k = TOC.length - 1;
   TOC.forEach((x,i)=>{ const on = i===k; if(x.b.classList.contains('on')===on) return; x.b.classList.toggle('on', on); if(on) x.b.setAttribute('aria-current','true'); else x.b.removeAttribute('aria-current');
-    if(on && RAIL.matches){ const n = $('nav'), a = x.b.getBoundingClientRect(); if(a.bottom > innerHeight - 8) n.scrollTop += a.bottom - innerHeight + 40; else if(a.top < 60 && k > 0) n.scrollTop -= 60 - a.top + 40; } });
+    if(on){ const n = $('nav'), a = x.b.getBoundingClientRect(); if(a.bottom > innerHeight - 8) n.scrollTop += a.bottom - innerHeight + 40; else if(a.top < 60 && k > 0) n.scrollTop -= 60 - a.top + 40; } });
 }
 addEventListener('scroll', spy, {passive:true});
-RAIL.addEventListener('change', buildToc);
+RAIL.addEventListener('change', ()=>navOpen(false));
 { let due = 0; new MutationObserver(()=>{ if(!due) due = setTimeout(()=>{ due = 0; if(!document.body.classList.contains('pdf-mode')) buildToc(); }, 120); }).observe($('maincol'), {subtree:true, childList:true, attributes:true, attributeFilter:['style','hidden']}); }
 // ---------- print / PDF (A4) ----------
 const pageStyle = document.createElement('style'); document.head.appendChild(pageStyle);
@@ -4247,7 +4267,7 @@ dFrom.onchange = dTo.onchange = ()=>RENDER[cur]();
     qD.min = selDateIn.min; qD.max = selDateIn.max; qD.value = selDateIn.value;
     qR.value = selRange.value; $('qCustom').hidden = selRange.value!=='custom'; $('qbar').classList.toggle('qc', selRange.value==='custom');
     qF.min = qT.min = dFrom.min; qF.max = qT.max = dFrom.max; qF.value = dFrom.value; qT.value = dTo.value;
-    const b = document.querySelector('#nav > button.on'); qTab.textContent = (b ? b.textContent : '') + ' ▴';
+    qTab.textContent = '目錄';
   };
   const wrap = (el, after) => { const o = el.onchange; el.onchange = e => { if(o) o.call(el, e); after(); }; };
   [selDateIn, selRange, dFrom, dTo].forEach(el=>wrap(el, sync));
@@ -4256,7 +4276,7 @@ dFrom.onchange = dTo.onchange = ()=>RENDER[cur]();
   qF.onchange = () => { dFrom.value = qF.value; dFrom.onchange(); };
   qT.onchange = () => { dTo.value = qT.value; dTo.onchange(); };
   document.querySelectorAll('#nav > button').forEach(b=>b.addEventListener('click', sync));
-  qTab.onclick = () => window.scrollTo({top:0, behavior:'smooth'});
+  qTab.onclick = () => navOpen(true);
   // narrow screens: show the bar once the header has scrolled out of view
   const narrow = matchMedia('(max-width:900px)');
   let shown = false;
