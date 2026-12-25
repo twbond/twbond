@@ -608,6 +608,70 @@ body.pdf-mode #govDay3 .tw table{min-width:0;font-size:11px}
 header.compact{box-shadow:0 1px 0 var(--head-line),0 4px 14px rgba(7,14,24,.22)}
 header #bPrint:hover{background:#eec46a}
 @media (max-width:600px){.card,.card.lead,.grid2 > .card{padding:14px 14px 12px}.kpi{padding:12px 14px}}
+/* ===== workspace layout: a navy index on the left (groups, the sections of the open page); a white bar with the day's yields; quiet white sheets ===== */
+.nh,.brand{display:none}
+#ptitle{display:none}
+.card,.card.lead,.grid2 > .card,.kpis{border:1px solid var(--line);border-radius:6px}
+.card,.card.lead,.grid2 > .card{padding:18px 22px;margin:0 0 18px}
+.kpis{margin-bottom:18px}
+.card h2{font-size:18px;line-height:1.35}
+.kpi .v{font-size:25px}
+.kpi .d{word-break:keep-all}.kpi .u{white-space:nowrap}
+/* choices: the chosen one is outlined and tinted, so that the figures stay the strongest thing on the sheet */
+.seg button.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.seg button.on:hover{background:var(--accent-soft)}
+.btn,.seg button,select,input{transition:background-color .12s,border-color .12s}
+/* the list of sections */
+#tocbar{display:flex;align-items:center;gap:10px 14px;margin:0 0 14px;min-width:0}
+#toc{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:none;padding:2px}
+#toc::-webkit-scrollbar{display:none}
+#toc button{flex:0 0 auto;font:inherit;font-size:13px;line-height:1.35;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--muted);cursor:pointer;white-space:nowrap}
+#toc button:hover{color:var(--accent);border-color:var(--accent)}
+@media (min-width:901px){html{scroll-padding-top:88px}}
+@media (max-width:900px){
+  html{scroll-padding-top:58px}
+  #toc button{height:36px;border-radius:18px}
+}
+@media (max-width:600px){.card,.card.lead,.grid2 > .card{padding:15px 14px 13px}}
+@media (min-width:1300px){
+  html{scroll-padding-top:58px}
+  body{padding-left:212px}
+  header{left:212px;padding:12px 24px 0;--head:var(--card);--head-ink:var(--ink);--head-muted:var(--muted);--head-line:var(--line);--brass:var(--accent);--up-h:var(--up);--down-h:var(--down);border-bottom:1px solid var(--line-strong)}
+  header select,header input[type=date]{color-scheme:inherit;background:var(--card);border-color:var(--line-strong)}
+  header select:hover,header input[type=date]:hover{border-color:var(--accent)}
+  header select option{color:inherit;background:var(--card)}
+  header #bPrint,header #bPrint:hover{color:var(--card);background:var(--accent)}
+  header.compact{box-shadow:0 4px 14px rgba(7,14,24,.08)}
+  .hrow,.ribbon{max-width:1320px}
+  .hrow .asof{white-space:normal}
+  .hrow .ctrls label.c:last-of-type{font-size:0;gap:0}   /* the menu itself says A4 直向／橫向 */
+  .kpi{padding:12px 10px 12px 16px}.kpi .d{font-size:11.5px}.kpi .v{font-size:23px}
+  .tw th{padding-left:7px;padding-right:7px}.tw td{padding-left:7px;padding-right:7px}
+  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #ptitle{display:block;font-size:22px;font-weight:600;line-height:1.3}
+  .ribbon{border-bottom:0;margin-top:10px}
+  main{max-width:1368px;padding:18px 24px 60px}
+  #tocbar{display:none}
+  nav#nav{--head:#0e1c30;--head-ink:#f4f6f9;--head-muted:#aab6c6;--head-line:rgba(226,233,243,.16);--brass:#e3b34c;
+    position:fixed;left:0;top:0;bottom:0;width:212px;margin:0;padding:0 0 20px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:0;overflow-y:auto;background:var(--head);scrollbar-width:thin;scrollbar-color:#33445c transparent}
+  .brand{display:block;padding:17px 18px 12px;font-size:17px;font-weight:600;letter-spacing:.05em;color:var(--head-ink)}
+  nav .nh{display:block;padding:14px 18px 4px;font-size:12px;color:var(--head-muted)}
+  nav .ngap{display:none}
+  nav#nav > button,header.compact nav#nav > button{flex:0 0 auto;text-align:left;font-size:14.5px;line-height:1.4;padding:7px 16px 7px 18px;color:#d3dbe6;box-shadow:none}
+  nav#nav > button:hover{background:rgba(255,255,255,.06);color:#fff}
+  nav#nav > button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 var(--brass)}
+  nav #toc{flex:0 0 auto;flex-direction:column;gap:0;overflow:visible;padding:4px 0 8px;margin:0;background:rgba(255,255,255,.04)}
+  nav #toc button{height:auto;min-height:26px;text-align:left;white-space:normal;background:none;border:0;border-radius:0;padding:4px 14px 4px 30px;font-size:12.5px;color:var(--head-muted)}
+  nav #toc button:hover{color:#fff}
+  nav #toc button.on{color:var(--brass);font-weight:600;box-shadow:none}
+  nav :focus-visible{outline:2px solid var(--brass);outline-offset:-2px}
+}
+:root{color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark}}
+:root[data-theme="dark"]{color-scheme:dark}
+body.pdf-mode #tocbar{display:none!important}
+body.pdf-mode{padding-left:0!important}
+@media print{#tocbar{display:none!important}body{padding-left:0!important}}
 body.pdf-mode{--rule:#14294a}
 body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top:2px solid #14294a;border-radius:0;padding:10px 12px}
 @media print{:root{--rule:#000}}
@@ -619,6 +683,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
   <div class="hrow">
     <div>
       <h1>臺幣債券分析</h1>
+      <div id="ptitle" aria-hidden="true">總覽</div>
       <div class="sub" id="meta">資料來源：證券櫃檯買賣中心</div>
       <div class="asof" id="asof"></div>
     </div>
@@ -651,19 +716,23 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
   </div>
   <div class="ribbon" id="ribbon" role="group" aria-label="指標公債殖利率"></div>
   <nav id="nav" aria-label="頁籤">
+    <div class="brand" aria-hidden="true">臺幣債券分析</div>
+    <span class="nh" aria-hidden="true">市場</span>
     <button data-t="t1" class="on">總覽</button>
     <button data-t="t2">公債</button>
     <button data-t="t10">初級標售</button>
     <button data-t="t3">公司債/金融債</button>
     <button data-t="t6">發行/到期概況</button>
+    <button data-t="t9">ESG</button>
     <span class="ngap" aria-hidden="true"></span>
+    <span class="nh" aria-hidden="true">日程</span>
     <button data-t="t12">行事曆</button>
     <button data-t="t11">董事會額度</button>
     <span class="ngap" aria-hidden="true"></span>
+    <span class="nh" aria-hidden="true">查詢</span>
     <button data-t="t4">債券成交查詢</button>
     <button data-t="t8">買賣超統計</button>
     <button data-t="t5">成交明細</button>
-    <button data-t="t9">ESG</button>
     <button data-t="t7">債券查詢</button>
   </nav>
   <div id="qbar" aria-label="資料日期與歷史區間">
@@ -676,6 +745,9 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
 
 <main id="maincol" tabindex="-1">
   <div class="print-only phead" id="phead"></div>
+  <div id="tocbar">
+    <div id="toc" role="group" aria-label="本頁內容"></div>
+  </div>
   <div id="warn"></div>
 
   <!-- 1 當日總覽 -->
@@ -3994,13 +4066,43 @@ let cur = 't1';
 try{ const s = localStorage.getItem('tpexTab'); if(s && RENDER[s]) cur = s; }catch(e){}
 function show(t){
   cur = t;
-  document.querySelectorAll('#nav button').forEach(b=>{ const on = b.dataset.t===t; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('#nav > button').forEach(b=>{ const on = b.dataset.t===t; b.classList.toggle('on', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on', s.id===t));
   try{ localStorage.setItem('tpexTab', t); }catch(e){}
   RENDER[t]();
+  $('ptitle').textContent = tabTitle(t);
+  buildToc();
 }
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
-
+document.querySelectorAll('#nav > button').forEach(b=>b.onclick=()=>{ show(b.dataset.t); window.scrollTo(0, 0); });
+// ---------- sections of the open page (in the left index on wide screens, a row of chips above the page otherwise) ----------
+const RAIL = matchMedia('(min-width:1300px)');
+const tabTitle = t => document.querySelector(`#nav > button[data-t="${t}"]`).textContent;
+const headText = h => { const c = h.cloneNode(true); c.querySelectorAll('.ti').forEach(x=>x.remove()); return c.textContent.replace(/\u2060/g,'').trim(); };
+const heads = t => [...document.querySelectorAll(`#${t} .card h2`)];
+let TOC = [];
+function buildToc(){
+  const box = $('toc'), hs = heads(cur).filter(h=>h.offsetParent!==null && headText(h)), names = hs.map(headText);
+  if(RAIL.matches){ const b = document.querySelector('#nav > button.on'); if(b.nextElementSibling!==box) b.after(box); } else if(box.parentNode.id!=='tocbar') $('tocbar').append(box);
+  box.style.display = $('tocbar').style.display = hs.length > 1 ? '' : 'none';
+  if(TOC.map(x=>x.n).join('|')!==names.join('|') || TOC.some((x,i)=>x.h!==hs[i])){
+    TOC = hs.map((h,i)=>({h, n:names[i], b:Object.assign(document.createElement('button'), {type:'button', textContent:names[i]})}));
+    box.replaceChildren(...TOC.map(x=>x.b));
+    TOC.forEach((x,i)=>x.b.onclick = ()=>goTo(x.h, i===0));
+  }
+  spy();
+}
+const goTo = (h, first) => { const how = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
+  if(first && RAIL.matches) window.scrollTo({top:0, behavior:how}); else h.closest('.card').scrollIntoView({behavior:how, block:'start'}); };
+function spy(){
+  if(!TOC.length) return;
+  const end = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 4 && window.scrollY > 0;
+  let k = 0; TOC.forEach((x,i)=>{ if(x.h.getBoundingClientRect().top < innerHeight*.3) k = i; }); if(end) k = TOC.length - 1;
+  TOC.forEach((x,i)=>{ const on = i===k; if(x.b.classList.contains('on')===on) return; x.b.classList.toggle('on', on); if(on) x.b.setAttribute('aria-current','true'); else x.b.removeAttribute('aria-current');
+    if(on && RAIL.matches){ const n = $('nav'), a = x.b.getBoundingClientRect(); if(a.bottom > innerHeight - 8) n.scrollTop += a.bottom - innerHeight + 40; else if(a.top < 60 && k > 0) n.scrollTop -= 60 - a.top + 40; } });
+}
+addEventListener('scroll', spy, {passive:true});
+RAIL.addEventListener('change', buildToc);
+{ let due = 0; new MutationObserver(()=>{ if(!due) due = setTimeout(()=>{ due = 0; if(!document.body.classList.contains('pdf-mode')) buildToc(); }, 120); }).observe($('maincol'), {subtree:true, childList:true, attributes:true, attributeFilter:['style','hidden']}); }
 // ---------- print / PDF (A4) ----------
 const pageStyle = document.createElement('style'); document.head.appendChild(pageStyle);
 function setPage(){
@@ -4011,7 +4113,7 @@ function setPage(){
 setPage();
 $('selOrient').onchange = setPage;
 function beforePrint(){
-  const tabName = document.querySelector('#nav button.on').textContent;
+  const tabName = document.querySelector('#nav > button.on').textContent;
   const rangeTxt = rangeLabel();
   const now = new Date(); const pad = n=>String(n).padStart(2,'0');
   $('phead').innerHTML = `<h1>臺幣債券分析－${esc(tabName)}</h1><div>資料日期：${esc(selDate.value)}｜歷史區間：${esc(rangeTxt)}｜資料來源：證券櫃檯買賣中心（次順位資訊：公開資訊觀測站）｜列印時間：${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}</div>`;
@@ -4105,7 +4207,7 @@ async function buildPdf(done){
       pdf.addImage(textImage(`第 ${i+1} 頁／共 ${pages.length} 頁`, footW*0.25, 'right'), 'PNG', M + (PW-2*M)*0.75, PH - FOOT, (PW-2*M)*0.25, 16*mmPerPx);
     });
 
-    const tabName = document.querySelector('#nav button.on').textContent.replace(/[／/：:\s]/g,'');
+    const tabName = document.querySelector('#nav > button.on').textContent.replace(/[／/：:\s]/g,'');
     const filename = `臺幣債券分析_${tabName}_${selDate.value}.pdf`;
     pdfBlob = pdf.output('blob'); pdfName = filename;
   } catch(e){
@@ -4145,7 +4247,7 @@ dFrom.onchange = dTo.onchange = ()=>RENDER[cur]();
     qD.min = selDateIn.min; qD.max = selDateIn.max; qD.value = selDateIn.value;
     qR.value = selRange.value; $('qCustom').hidden = selRange.value!=='custom'; $('qbar').classList.toggle('qc', selRange.value==='custom');
     qF.min = qT.min = dFrom.min; qF.max = qT.max = dFrom.max; qF.value = dFrom.value; qT.value = dTo.value;
-    const b = document.querySelector('#nav button.on'); qTab.textContent = (b ? b.textContent : '') + ' ▴';
+    const b = document.querySelector('#nav > button.on'); qTab.textContent = (b ? b.textContent : '') + ' ▴';
   };
   const wrap = (el, after) => { const o = el.onchange; el.onchange = e => { if(o) o.call(el, e); after(); }; };
   [selDateIn, selRange, dFrom, dTo].forEach(el=>wrap(el, sync));
@@ -4153,7 +4255,7 @@ dFrom.onchange = dTo.onchange = ()=>RENDER[cur]();
   qR.onchange = () => { selRange.value = qR.value; selRange.onchange(); };
   qF.onchange = () => { dFrom.value = qF.value; dFrom.onchange(); };
   qT.onchange = () => { dTo.value = qT.value; dTo.onchange(); };
-  document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click', sync));
+  document.querySelectorAll('#nav > button').forEach(b=>b.addEventListener('click', sync));
   qTab.onclick = () => window.scrollTo({top:0, behavior:'smooth'});
   // narrow screens: show the bar once the header has scrolled out of view
   const narrow = matchMedia('(max-width:900px)');
