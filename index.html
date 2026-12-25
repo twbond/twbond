@@ -946,7 +946,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
   <section class="tab" id="t8">
     <div class="card">
       <h2>券商買賣斷月排名：前 10 大買超／賣超</h2>
-      <p class="note" data-short="買賣斷合計，買(賣)超＝買進－賣出，單位：億元。點選券商可看各月買賣超。">資料來源：櫃買中心「債券營業金額月統計表（買賣斷排名）」，新台幣計價的公債、公司債與金融債；買進、賣出為等殖系統＋處所議價＋遠期交易合計，買(賣)超＝買進－賣出。單位：億元。點選券商可在下方查看該券商各月的買賣超。</p>
+      <p class="note" data-short="買賣斷合計，買(賣)超＝買進－賣出，單位：億元。點選券商可看各月買賣超；買超紅色、賣超綠色。">資料來源：櫃買中心「債券營業金額月統計表（買賣斷排名）」，新台幣計價的公債、公司債與金融債；買進、賣出為等殖系統＋處所議價＋遠期交易合計，買(賣)超＝買進－賣出。單位：億元。點選券商可在下方查看該券商各月的買賣超。</p>
       <div class="row">
         <label class="c">資料月份 <select id="selBrkMonth"></select></label>
         <span class="note" id="brkMonthNote" style="margin:0"></span>
@@ -2834,7 +2834,7 @@ function bondInfoHtml(code){
 // broker.js: months = [{m:'YYYY-MM', r:[[code,name,ebtsBuy,ebtsSell,otcBuy,otcSell,fwdBuy,fwdSell],...]}], amounts in million TWD
 const BRK = (window.BROKER_DATA && window.BROKER_DATA.months) || [];
 const fBk = v => v==null||isNaN(v) ? '–' : (v/100).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});   // million -> 億
-const fBkNet = v => v==null||isNaN(v) ? '–' : `<span class="${v>0?'down':v<0?'up':''}">${v>0?'+':''}${fBk(v)}</span>`;
+const fBkNet = v => v==null||isNaN(v) ? '–' : `<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${fBk(v)}</span>`;
 const brkRows = mo => mo.r.map(x=>{ const buy = x[2]+x[4]+x[6], sell = x[3]+x[5]+x[7]; return {code:x[0], name:x[1], buy, sell, net:buy-sell, eb:x[2], es:x[3], ob:x[4], os:x[5]}; });
 const BRK_NAME = {}; BRK.forEach(mo=>mo.r.forEach(x=>{ BRK_NAME[x[0]] = x[1]; }));   // latest name per code
 let SEL8 = null;   // broker code for the single-broker chart
@@ -2873,9 +2873,9 @@ function drawBroker(){
   const sb = sum(rows,'buy'), ss = sum(rows,'sell');
   $('brkInfo').innerHTML = `<b>${esc(SEL8)} ${esc(BRK_NAME[SEL8]||'')}</b>　${esc(rows[0].m.replace('-','/'))}～${esc(rows[rows.length-1].m.replace('-','/'))}：買進 ${fBk(sb)} 億元、賣出 ${fBk(ss)} 億元，合計買(賣)超 ${fBkNet(sb-ss)} 億元`;
   // 顯示項目（單選）：全部＝買進（藍，零軸以上）＋賣出（橘，零軸以下）＋買(賣)超折線；
-  //                   買進／賣出＝該項直條；買(賣)超＝綠（買超）／紅（賣超）直條
+  //                   買進／賣出＝該項直條；買(賣)超＝紅（買超）／綠（賣超）直條
   const view = SEG8;
-  const netColors = rows.map(r=>r.net>=0?css('--down'):css('--up'));   // 買超＝綠、賣超＝紅
+  const netColors = rows.map(r=>r.net>=0?css('--up'):css('--down'));   // 買超＝紅、賣超＝綠（與總覽一致）
   let sets;
   if(view==='buy') sets = [{type:'bar', label:'買進', data:rows.map(r=>r.buy/100), backgroundColor:css('--bk-buy')}];
   else if(view==='sell') sets = [{type:'bar', label:'賣出', data:rows.map(r=>r.sell/100), backgroundColor:css('--bk-sell')}];
@@ -2895,7 +2895,7 @@ function drawBroker(){
     const mx = Math.max(0, ...sets.flatMap(d=>d.data.map(Math.abs))), dg = mx < 100 ? 2 : mx < 1000 ? 1 : 0;
     if(few){ kfRun(ch, 'brk', ()=>ch.data.datasets.map((d,k)=>({d,k})).filter(o=>ch.isDatasetVisible(o.k)).sort((u,v)=>(v.d.type==='line')-(u.d.type==='line')).flatMap(({d,k})=>{
         const net = d.label==='買(賣)超', bar = d.type==='bar', M = ch.getDatasetMeta(k).data, P = d.data.map((v,i)=>{ const e = kfEl(M[i]); return {v, i, x:e.x, y:e.y}; }).filter(p=>p.v); if(!P.length) return [];
-        const mk = (p,l,up) => ({x:p.x, y:p.y, l, v:net ? kfNum(p.v,dg,true) : kfNum(Math.abs(p.v),dg), c:bar ? css('--ink') : (p.v>0?css('--down'):css('--up')), up:bar ? p.v>0 : up});
+        const mk = (p,l,up) => ({x:p.x, y:p.y, l, v:net ? kfNum(p.v,dg,true) : kfNum(Math.abs(p.v),dg), c:bar ? css('--ink') : (p.v>0?css('--up'):css('--down')), up:bar ? p.v>0 : up});
         if(net || view!=='all') return kfThree(P, mk);
         const L = P[P.length-1], top = P.reduce((u,p)=>Math.abs(p.v) > Math.abs(u.v) ? p : u), t = d.label;
         // a bar equal to that month's 買(賣)超 (nothing on the other side) is already written on the line
@@ -2904,7 +2904,7 @@ function drawBroker(){
     ch.data.datasets.forEach((d,k)=>{ if(!ch.isDatasetVisible(k)) return; const net = d.label==='買(賣)超';
       ch.getDatasetMeta(k).data.forEach((el,i)=>{ const v = d.data[i]; if(!v) return;
         const abs = Math.abs(v).toLocaleString('zh-TW',{minimumFractionDigits:dg,maximumFractionDigits:dg});
-        items.push({x:el.x, y:el.y, up:v>0, t:net ? (v>0?'+':'−')+abs : abs, c:net ? (v>0?css('--down'):css('--up')) : css('--ink'), gap:d.type==='line' ? 7 : 4,
+        items.push({x:el.x, y:el.y, up:v>0, t:net ? (v>0?'+':'−')+abs : abs, c:net ? (v>0?css('--up'):css('--down')) : css('--ink'), gap:d.type==='line' ? 7 : 4,
           p:(i===n-1 ? 1e9 : 0) + (net ? 1e6 : 0) + Math.abs(v)}); }); });
     items.sort((u,v)=>v.p-u.p);
     ctx.save(); ctx.font = '600 12px "IBM Plex Sans Condensed","IBM Plex Sans","Microsoft JhengHei",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
