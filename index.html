@@ -5,15 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>臺幣債券分析</title>
 <script>try{ var th = localStorage.getItem('tpexTheme'); if(th==='light' || th==='dark') document.documentElement.dataset.theme = th; }catch(e){}</script>
-<script>
-// load the data files; on the public website add a time stamp (changes every 5 minutes) so browsers
-// always fetch the newest data instead of an old cached copy
-(function(){
-  var base = 'data/';
-  var v = /github\.io$/.test(location.hostname) ? '?v=' + Math.floor(Date.now() / 300000) : '';
-  ['data.js', 'issue.js', 'broker.js'].forEach(function(f){ document.write('<script src="' + base + f + v + '"><\/script>'); });
-})();
-</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
@@ -23,7 +14,7 @@
 :root[data-theme="dark"]{--up-h:#ff8f80; --down-h:#7fd6a0; --bk-sell:#c0851f; --up:#ff7a6b; --sub-bg:rgba(226,183,90,.10); --sub-line:#6e5a2c; --sec:#a4acdf; --sec-bg:rgba(164,172,223,.12); --sec-line:#424a7a; --c-iss:#e8875a; --tm-oth:#6b6963; --tm-none:#9a978f; --esg-bg:rgba(143,208,138,.12); --esg-line:#355f32; --cal-a:#3fc18a; --cal-b:#e8b43a; --cal-c:#f0647a; --cal-f:#6c9ff5; --cal-e:#b48cf0; --cal-n:#38c6e0; --cal-tint:20%; --sub:#e2b75a; --esg:#8fd08a; --down:#6fcf8e; --corp:#d9b15c; --fin:#6aa3e8; --q-g:#4fb0a6; --q-f:#6aa3e8; --q-c:#d9b15c; --esg-c1:#a9bd62; --esg-c4:#c08fbb; --yc-start:#d9b15c; --b1:#8dbcf5; --b2:#5288d0; --b3:#3a68a6; --s1:#6aa3e8; --s2:#4fb0a6; --s3:#d9b15c; --s4:#c08fbb; --bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0a1019; --card:#111a27; --ink:#e3e9f1; --muted:#9dabbc; --line:#1f2c3e; --line-strong:#304157; --rule:#4a6388; --head:#070e18; --head-ink:#f1f4f8; --head-muted:rgba(218,228,241,.7); --head-line:rgba(218,228,241,.14); --brass:#e3b858; --brass-ink:#e3b858; --accent:#86b4ee; --accent-soft:#1a2c46; --hot:#5c97e0; --cold:#76859a; --cmp:#4b5a6f; --hot-bg:#1b2f4d; --cold-bg:#212c3c; --th-bg:#172232; --zebra:#141e2e; --yc-now:#e3b858; --yc-wk:#8c9bad; --yc-mo:#5d6c80; --bk-buy:#6aa3e8; --bk-net:#eef2f7; --c-mkt-e:#6aa3e8; --c-mkt-o:#3f74b5; --rec-bg:#162338; --mkt-e-bg:#14202f; --mkt-o-bg:#1f2023; --mkt-o-tag:#33301f; --tm1:#1a4a86; --tm2:#255b9e; --tm3:#346db5; --tm4:#4a82ca; --tm5:#6699da; --tm6:#86b1e6; --tm7:#a8c9f0; --tm8:#cbe0f8; --radius:3px; color-scheme:dark; --mast:#060c15; --mast-line:#1d2b3d; --mast-field:#101b2a; --mast-field-on:#1a2a3f}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--up-h:#ff8f80; --down-h:#7fd6a0; --bk-sell:#c0851f; --up:#ff7a6b; --sub-bg:rgba(226,183,90,.10); --sub-line:#6e5a2c; --sec:#a4acdf; --sec-bg:rgba(164,172,223,.12); --sec-line:#424a7a; --c-iss:#e8875a; --tm-oth:#6b6963; --tm-none:#9a978f; --esg-bg:rgba(143,208,138,.12); --esg-line:#355f32; --cal-a:#3fc18a; --cal-b:#e8b43a; --cal-c:#f0647a; --cal-f:#6c9ff5; --cal-e:#b48cf0; --cal-n:#38c6e0; --cal-tint:20%; --sub:#e2b75a; --esg:#8fd08a; --down:#6fcf8e; --corp:#d9b15c; --fin:#6aa3e8; --q-g:#4fb0a6; --q-f:#6aa3e8; --q-c:#d9b15c; --esg-c1:#a9bd62; --esg-c4:#c08fbb; --yc-start:#d9b15c; --b1:#8dbcf5; --b2:#5288d0; --b3:#3a68a6; --s1:#6aa3e8; --s2:#4fb0a6; --s3:#d9b15c; --s4:#c08fbb; --bar-soft:#5f799c; --bar-ghost:#2c3f59; --bg:#0a1019; --card:#111a27; --ink:#e3e9f1; --muted:#9dabbc; --line:#1f2c3e; --line-strong:#304157; --rule:#4a6388; --head:#070e18; --head-ink:#f1f4f8; --head-muted:rgba(218,228,241,.7); --head-line:rgba(218,228,241,.14); --brass:#e3b858; --brass-ink:#e3b858; --accent:#86b4ee; --accent-soft:#1a2c46; --hot:#5c97e0; --cold:#76859a; --cmp:#4b5a6f; --hot-bg:#1b2f4d; --cold-bg:#212c3c; --th-bg:#172232; --zebra:#141e2e; --yc-now:#e3b858; --yc-wk:#8c9bad; --yc-mo:#5d6c80; --bk-buy:#6aa3e8; --bk-net:#eef2f7; --c-mkt-e:#6aa3e8; --c-mkt-o:#3f74b5; --rec-bg:#162338; --mkt-e-bg:#14202f; --mkt-o-bg:#1f2023; --mkt-o-tag:#33301f; --tm1:#1a4a86; --tm2:#255b9e; --tm3:#346db5; --tm4:#4a82ca; --tm5:#6699da; --tm6:#86b1e6; --tm7:#a8c9f0; --tm8:#cbe0f8; --radius:3px; color-scheme:dark; --mast:#060c15; --mast-line:#1d2b3d; --mast-field:#101b2a; --mast-field-on:#1a2a3f}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;font-size:15px;line-height:1.55}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;font-size:14px;line-height:1.55}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .card h2{font-family:"Noto Serif TC","PMingLiU",serif;font-weight:600}
 .sub{color:var(--muted);font-size:13px}
@@ -35,7 +26,7 @@ main{max-width:1280px;margin:0 auto;padding:22px 20px 60px}
 .tab.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin-bottom:18px}
 .card h2{font-size:18px;margin:0 0 4px;letter-spacing:.02em}
-.card .note{color:var(--muted);font-size:12.5px;margin:0 0 12px;max-width:80ch;line-height:1.65}
+.card .note{color:var(--muted);font-size:12px;margin:0 0 12px;max-width:80ch;line-height:1.65}
 /* collapsible notes: one short line + 說明 toggle */
 .note .nmore{border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;font-size:12px;padding:0 2px;margin-left:4px;white-space:nowrap}
 .note .nmore:hover{text-decoration:underline}
@@ -45,7 +36,7 @@ main{max-width:1280px;margin:0 auto;padding:22px 20px 60px}
 .tip{border-bottom:1px dotted currentColor;cursor:help}
 .tip .ti{font-style:normal;font-size:.78em;opacity:.6;margin-left:2px;cursor:pointer}
 .tip:hover .ti{opacity:1}
-#tipBox{position:fixed;z-index:1000;max-width:360px;background:var(--card);color:var(--ink);border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:8px 11px;font-size:12.5px;font-weight:400;line-height:1.65;display:none;white-space:pre-line;text-align:left}
+#tipBox{position:fixed;z-index:1000;max-width:360px;background:var(--card);color:var(--ink);border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:8px 11px;font-size:12px;font-weight:400;line-height:1.65;display:none;white-space:pre-line;text-align:left}
 #tipBox b{display:block;margin-bottom:2px}
 @media print{.note .nfull{display:block!important}.note .nmore,#tipBox,.tip .ti{display:none!important}.tip{border:0}}
 body.pdf-mode .note .nfull{display:block!important}
@@ -54,7 +45,7 @@ body.pdf-mode .tip{border:0}
 /* summary figures: one ruled strip, not a row of cards */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .kpi{padding:14px 18px;border-left:1px solid var(--line);margin-left:-1px}
-.kpi .k{color:var(--muted);font-size:12.5px}
+.kpi .k{color:var(--muted);font-size:12px}
 .kpi .v{font-size:26px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.25;letter-spacing:-.01em}
 .kpi .u{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px;letter-spacing:0}
 .kpi .d{font-size:12px;color:var(--muted);margin-top:2px}
@@ -75,10 +66,10 @@ body.pdf-mode .tip{border:0}
 .grid2 > *{min-width:0}
 #tb9selIss,#tb9selMat{margin-bottom:12px}
 .tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1}
 td{font-family:"IBM Plex Sans","Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif}
 th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{color:var(--muted);font-weight:600;font-size:12.5px;background:var(--th-bg);position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line-strong)}
+th{color:var(--muted);font-weight:600;font-size:12px;background:var(--th-bg);position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line-strong)}
 tbody tr:nth-child(even) td{background:var(--zebra)}
 td.em{font-weight:600;color:var(--ink)}
 td.dim{color:var(--muted)}
@@ -91,7 +82,7 @@ tr.sum td{font-weight:600;border-top:1.5px solid var(--line-strong)}
 #tb6g tr.sum td{vertical-align:top}
 .tensum{display:flex;justify-content:space-between;gap:14px;font-weight:400;color:var(--muted);white-space:nowrap;margin-top:3px}
 tbody tr:hover td{background:var(--accent-soft)}
-.tag{display:inline-block;font-size:11.5px;padding:0 6px;border-radius:3px;font-weight:600;line-height:1.6}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:3px;font-weight:600;line-height:1.6}
 .tag.hot{background:var(--hot-bg);color:var(--hot)}
 .tag.cold{background:var(--cold-bg);color:var(--muted)}
 .tag.sub{background:var(--sub-bg);color:var(--sub);border:1px solid var(--sub-line);margin-left:6px}
@@ -147,15 +138,15 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 .rec3box tbody tr.mkt-O td{background:var(--mkt-o-bg)}
 .tag.mkt-E{background:var(--hot-bg);color:var(--accent)}
 .tag.mkt-O{background:var(--mkt-o-tag);color:var(--brass-ink)}
-.legend{font-size:12.5px;color:var(--muted);margin:0 0 10px;max-width:110ch;line-height:1.75}
+.legend{font-size:12px;color:var(--muted);margin:0 0 10px;max-width:110ch;line-height:1.75}
 .up{color:var(--up)}
 .down{color:var(--down)}
 .chartbox{position:relative;height:300px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
-.btn{font:inherit;font-size:13.5px;padding:5px 12px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:4px;cursor:pointer}
+.btn{font:inherit;font-size:13px;padding:5px 12px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:4px;cursor:pointer}
 .btn:hover{background:var(--accent-soft)}
 .empty{color:var(--muted);padding:20px;text-align:center}
-.warn{background:#fbf3df;color:#7a4f00;border:1px solid #e6cf95;padding:10px 14px;border-radius:4px;margin-bottom:16px;font-size:13.5px}
+.warn{background:#fbf3df;color:#7a4f00;border:1px solid #e6cf95;padding:10px 14px;border-radius:4px;margin-bottom:16px;font-size:13px}
 #q4{min-width:0;width:320px;max-width:100%}
 /* 行事曆 (t12): month grid, one coloured chip per event (--k = the event kind's colour) */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:12px}
@@ -169,7 +160,7 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 .cal .ev{margin-top:3px;padding:2px 5px;border-left:3px solid var(--k);background:color-mix(in srgb,var(--k) var(--cal-tint,13%),transparent);border-radius:3px;line-height:1.35;overflow-wrap:anywhere}
 .cal .ev.plan{background:transparent;border:1px dashed var(--k);border-left:3px solid var(--k)}
 .cal .ev b{font-weight:600}
-.cal .ev .x{display:block;color:var(--muted);font-size:11.5px}
+.cal .ev .x{display:block;color:var(--muted);font-size:12px}
 .cal .ev .x.r{color:var(--ink);font-weight:600}
 .cal .ev.bi{cursor:pointer}
 .cal .ev.bi:hover,.cal .ev.bi.on{outline:2px solid var(--k);outline-offset:-1px}
@@ -180,9 +171,9 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 #cal12d dd{margin:0}
 #cal12d .issbox.cbc{border-left-color:var(--cal-c)}
 .cal.calpm{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;border:1px dashed var(--line-strong,var(--line));border-radius:6px;padding:8px 10px;margin-top:12px}
-.cal.calpm .pmh{flex-basis:100%;font-size:12.5px;font-weight:600;color:var(--muted)}
-.cal.calpm .ev{margin-top:0;max-width:300px;font-size:12.5px}
-.cal.calpm .ev .x{font-size:11.5px}
+.cal.calpm .pmh{flex-basis:100%;font-size:12px;font-weight:600;color:var(--muted)}
+.cal.calpm .ev{margin-top:0;max-width:300px;font-size:12px}
+.cal.calpm .ev .x{font-size:12px}
 #cal12d .issbox.fomc{border-left-color:var(--cal-f)}
 #cal12d .issbox.auc{border-left-color:var(--cal-a)}
 #cal12d .issbox.ncd{border-left-color:var(--cal-n)}
@@ -200,7 +191,7 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 @media (max-width:700px){
   .cal .d{min-height:72px;padding:3px}
   .cal .ev{font-size:11px;padding:1px 3px}
-  .cal .ev .x{font-size:10.5px}
+  .cal .ev .x{font-size:11px}
 }
 .cal .dots{display:none}
 #cal12ag{display:none}
@@ -219,11 +210,11 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
   #cal12ag{display:block;margin-top:14px}
   .cal.ag{display:block;border:0;background:none}
   .cal.ag .agd{padding:10px 0 12px;border-top:1px solid var(--line);scroll-margin-top:12px}
-  .cal.ag .agh{font-weight:700;font-size:15px;margin-bottom:4px}
+  .cal.ag .agh{font-weight:700;font-size:14px;margin-bottom:4px}
   .cal.ag .agd.today .agh{color:var(--accent)}
   .cal.ag .agh span{font-size:12px;font-weight:600;margin-left:8px;padding:1px 7px;border-radius:10px;background:var(--accent);color:#fff}
-  .cal.ag .ev{font-size:14.5px;padding:7px 10px;margin-top:6px;border-left-width:4px;overflow-wrap:normal;word-break:normal}
-  .cal.ag .ev .x{font-size:13.5px;margin-top:2px}
+  .cal.ag .ev{font-size:14px;padding:7px 10px;margin-top:6px;border-left-width:4px;overflow-wrap:normal;word-break:normal}
+  .cal.ag .ev .x{font-size:13px;margin-top:2px}
   .cal.ag .ev.bi::after{content:'點一下看詳細內容 ›';display:block;font-size:12px;color:var(--muted);margin-top:3px}
   .cal.ag .ev.bi.on::after{content:'再點一下收合'}
   .cal.calpm .ev{font-size:14px;padding:6px 10px;max-width:none;flex:1 1 100%}
@@ -233,7 +224,7 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
   .cal.ag #cal12d .issbox{margin:8px 0 4px}
   #cal12d{scroll-margin-top:12px}
   #cal12d .issbox{padding:10px 11px}
-  #cal12d .issbox h3{font-size:15px;line-height:1.45}
+  #cal12d .issbox h3{font-size:14px;line-height:1.45}
   #cal12d .cbcdoc{font-size:14px;line-height:1.7}
   #cal12d dl{grid-template-columns:1fr;gap:0}
   #cal12d dt{margin-top:6px}
@@ -288,11 +279,11 @@ body.pdf-mode header,body.pdf-mode .row,body.pdf-mode #warn,body.pdf-mode .legen
 body.pdf-mode main{padding:0 0 10px;margin:0;max-width:none}
 body.pdf-mode .print-only{display:block}
 body.pdf-mode .phead{border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:10px}
-body.pdf-mode .phead h1{font-size:19px;margin:0}
-body.pdf-mode .phead div{font-size:11.5px;color:#333}
+body.pdf-mode .phead h1{font-size:18px;margin:0}
+body.pdf-mode .phead div{font-size:12px;color:#333}
 body.pdf-mode .tw,body.pdf-mode .tw.scroll{overflow:visible;max-height:none}
 body.pdf-mode th{position:static}
-body.pdf-mode table{font-size:11.5px}
+body.pdf-mode table{font-size:12px}
 body.pdf-mode th,body.pdf-mode td{padding:3px 5px;white-space:normal}
 body.pdf-mode .card{margin-bottom:10px;padding:10px 12px}
 body.pdf-mode .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}
@@ -302,19 +293,19 @@ body.pdf-mode .grid2{display:block}
 body.pdf-mode .chartbox{height:280px}
 @media (max-width:600px){
   main{padding-left:16px;padding-right:16px}
-  .kpi .v{font-size:19px}
+  .kpi .v{font-size:18px}
   .kpis{grid-template-columns:1fr 1fr}
 }
-body{font-family:"IBM Plex Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:15px}
+body{font-family:"IBM Plex Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:14px}
 td,.kpi .v{font-family:var(--f-fig)}
-table{font-size:13.5px}
+table{font-size:13px}
 th{font-size:12px;letter-spacing:.01em}
 th,td{padding:7px 10px}
 .sub,.kpi .k,.kpi .d,.kpi .u,.tag,.legend{font-size:12px}
-.card .note{font-size:13.5px;line-height:1.7;max-width:72ch}
-.kpi .v{font-size:24px;font-weight:500}
+.card .note{font-size:13px;line-height:1.7;max-width:72ch}
+.kpi .v{font-size:26px;font-weight:500}
 .card h2{font-size:18px;margin:0}
-h3.sub-h{font-size:15px}
+h3.sub-h{font-size:14px}
 /* sections */
 .card{background:transparent;border:0;border-top:1px solid var(--line-strong);border-radius:0;padding:20px 0 6px;margin:0 0 8px}
 .card .chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 6px}
@@ -328,10 +319,10 @@ h3.sub-h{font-size:15px}
 .grid2 > .card{border-top:1px solid var(--line-strong)}
 .kpis{border-radius:8px;margin-bottom:24px}
 /* controls */
-select,input[type=text],input[type=date]{height:32px;padding:0 10px;border-radius:var(--radius);font-size:13.5px}
-.btn{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:var(--radius);font-size:13.5px;font-weight:500}
+select,input[type=text],input[type=date]{height:32px;padding:0 10px;border-radius:var(--radius);font-size:13px}
+.btn{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:var(--radius);font-size:13px;font-weight:500}
 .seg{border-radius:var(--radius)}
-.seg button{height:30px;padding:0 13px;font-size:13.5px}
+.seg button{height:30px;padding:0 13px;font-size:13px}
 .seg button.on{font-weight:600}
 /* collapsible sub-section title: ▸ closed, ▾ open */
 button.fold{font:inherit;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -342,7 +333,7 @@ button.fold:hover{color:var(--accent)}
 /* phones: a button group that does not fit on one line wraps onto the next line (each choice keeps its own outline) instead of squeezing its labels */
 @media (max-width:900px){
   .seg{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;border:0;border-radius:0;overflow:visible;background:none}
-  .seg button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line-strong);border-radius:var(--radius);padding:0 11px;font-size:13.5px}
+  .seg button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line-strong);border-radius:var(--radius);padding:0 11px;font-size:13px}
   .seg button:first-child{border-left:1px solid var(--line-strong)}
   .seg button.on{border-color:var(--accent)}
   .row{flex-wrap:wrap}
@@ -358,7 +349,7 @@ body.pdf-mode .card:not(.lead) .tw{border:0}
 .skip{position:fixed;left:12px;top:-60px;z-index:60;padding:8px 14px;border-radius:var(--radius);background:var(--accent);color:var(--card);font-weight:600}
 .skip:focus{top:8px}
 main:focus{outline:none}
-.tip .ti{position:relative;font-size:11.5px;opacity:1}
+.tip .ti{position:relative;font-size:12px;opacity:1}
 .tip .ti::before{content:"";position:absolute;inset:-6px -7px}
 .note .nmore{padding:4px 6px;margin:-4px 0 -4px 2px}
 .legend .tip{border-bottom:0}
@@ -391,7 +382,7 @@ body.pdf-mode .tw.sx{-webkit-mask-image:none;mask-image:none}
    midnight navy + white statement sheets + amber for today's yields; chart category colours (公債／公司債／金融債／ESG) are unchanged.
    signature: accounting rules: a navy rule opens every section, a double rule closes every total. */
 .card h2{font-family:"IBM Plex Sans","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-weight:600}
-.card h2{font-size:17px;letter-spacing:.01em}
+.card h2{font-size:16px;letter-spacing:.01em}
 main{padding-top:18px}
 .card,.card.lead,.grid2 > .card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--rule);border-radius:0 0 3px 3px;padding:16px 20px 16px;margin:0 0 16px}
 .card:not(.lead) .tw{border:0;border-radius:0}
@@ -407,7 +398,7 @@ tbody tr.sum:last-child td{border-bottom:3px double var(--rule)!important}
 .tw{position:relative}
 tbody tr:nth-child(even) td{background:var(--card)}
 tbody tr:hover td{background:var(--accent-soft)}
-.tw th{background:var(--card);color:var(--ink);font-weight:600;font-size:12.5px;line-height:1.35;padding:7px 10px 6px;vertical-align:top;white-space:normal;word-break:keep-all}
+.tw th{background:var(--card);color:var(--ink);font-weight:600;font-size:12px;line-height:1.35;padding:7px 10px 6px;vertical-align:top;white-space:normal;word-break:keep-all}
 .tw tr.g1 th[rowspan]{vertical-align:bottom}
 .tw td.chain{white-space:normal;word-break:keep-all;min-width:170px;max-width:250px}
 .tw td{padding:8px 10px;line-height:1.4}
@@ -452,13 +443,13 @@ body.pdf-mode #govDay3 .tw table{min-width:0;font-size:11px}
 .qtab tbody tr:hover td,.qtab tbody tr.on td{background:var(--zebra)}
 .qtab tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .qtab .qk{display:inline-block;width:18px;height:0;border-top:3px solid;margin-right:7px;vertical-align:middle}
-.qtab .qn{font-weight:700;font-size:15px;color:var(--ink)}
+.qtab .qn{font-weight:700;font-size:14px;color:var(--ink)}
 .qtab .qd{display:block;font-size:11px;line-height:1.2;color:var(--muted)}
 .qtab .ql{font-size:12px;color:var(--muted)}
 .qtab .qb{position:relative;display:inline-block;width:54px;height:4px;border-radius:2px;background:var(--line-strong);margin:0 9px;vertical-align:middle}
 .qtab .qb i{position:absolute;top:-3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}
 .qtab.many td{padding-top:3px;padding-bottom:3px}
-.qtab.many .qn{font-size:13.5px}
+.qtab.many .qn{font-size:13px}
 .qtab.many .qd{display:inline;margin-right:6px}
 @container (min-width:700px){.qgrid.multi{grid-template-columns:minmax(0,1fr) minmax(350px,max-content)}.qgrid.multi .chartbox{height:var(--qh,300px)}}
 @container (max-width:380px){.qtab .qb{width:22px;margin:0 9px}.qtab th,.qtab td{padding-left:3px;padding-right:3px}.qtab td:first-child{padding-left:29px}}
@@ -474,7 +465,7 @@ body.pdf-mode #govDay3 .tw table{min-width:0;font-size:11px}
 .card,.card.lead,.grid2 > .card{padding:18px 22px;margin:0 0 18px}
 .kpis{margin-bottom:18px}
 .card h2{font-size:18px;line-height:1.35}
-.kpi .v{font-size:25px}
+.kpi .v{font-size:26px}
 .kpi .d{word-break:keep-all}
 .kpi .u{white-space:nowrap}
 /* choices: the chosen one is outlined and tinted, so that the figures stay the strongest thing on the sheet */
@@ -494,8 +485,8 @@ main{padding:18px 24px 60px}
   main{max-width:1368px}
   /* the menu itself says A4 直向／橫向 */
   .kpi{padding:12px 10px 12px 16px}
-  .kpi .d{font-size:11.5px}
-  .kpi .v{font-size:23px}
+  .kpi .d{font-size:12px}
+  .kpi .v{font-size:22px}
   .tw th{padding-left:7px;padding-right:7px}
   .tw td{padding-left:7px;padding-right:7px}
 }
@@ -519,16 +510,16 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
   .ribbon .rb{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"t s" "y c";align-content:center;align-items:baseline;gap:1px 8px;padding:0 13px;min-width:0;border-right:1px solid var(--mast-line);white-space:nowrap}
   .ribbon .t{grid-area:t;font-size:12px;color:var(--mast-muted)}
   .ribbon .t b{font-weight:600;color:var(--mast-ink)}
-  .ribbon .s{grid-area:s;justify-self:end;font-size:11.5px;color:var(--mast-muted);font-variant-numeric:tabular-nums}
-  .ribbon .y{grid-area:y;font-family:var(--f-fig);font-size:19px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
-  .ribbon .c{grid-area:c;justify-self:end;font-family:var(--f-fig);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .ribbon .s{grid-area:s;justify-self:end;font-size:12px;color:var(--mast-muted);font-variant-numeric:tabular-nums}
+  .ribbon .y{grid-area:y;font-family:var(--f-fig);font-size:18px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+  .ribbon .c{grid-area:c;justify-self:end;font-family:var(--f-fig);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
   .ribbon .c.up{color:var(--mast-up)}.ribbon .c.down{color:var(--mast-down)}.ribbon .c.flat{color:var(--mast-muted);font-weight:400}
   .mtools{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 16px}
-  .mbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;min-width:34px;padding:0 9px;font:inherit;font-size:13.5px;color:var(--mast-ink);background:var(--mast-field);border:1px solid var(--mast-line);border-radius:var(--radius);cursor:pointer;transition:background-color .12s}
+  .mbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;min-width:34px;padding:0 9px;font:inherit;font-size:13px;color:var(--mast-ink);background:var(--mast-field);border:1px solid var(--mast-line);border-radius:var(--radius);cursor:pointer;transition:background-color .12s}
   .mbtn:hover{background:var(--mast-field-on)}
   .mbtn svg{flex:none;width:16px;height:16px}
   #findBtn{width:184px;justify-content:flex-start;color:var(--mast-muted)}
-  #findBtn kbd{margin-left:auto;font:inherit;font-size:11.5px;padding:0 5px;border:1px solid var(--mast-line);border-radius:2px}
+  #findBtn kbd{margin-left:auto;font:inherit;font-size:12px;padding:0 5px;border:1px solid var(--mast-line);border-radius:2px}
   .mast :focus-visible{outline:2px solid var(--mast-focus);outline-offset:1px}
   /* tool bar */
   .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;min-height:52px;margin-left:var(--rail);padding:8px 20px;background:var(--card);border-bottom:1px solid var(--line-strong)}
@@ -550,7 +541,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
   #customRange{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
   body.fixedpage .bydate{display:none!important}
   /* context line above the figures */
-  .ctx{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+  .ctx{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 10px;font-size:12px;color:var(--muted)}
   .ctx b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
   .ctx #meta{margin-left:auto}
   #dateNote{flex-basis:100%;color:var(--sub);font-weight:600}
@@ -565,7 +556,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
   nav#nav > button:hover{background:var(--th-bg)}
   nav#nav > button.on{font-weight:600;color:var(--accent);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
   #toc{flex:0 0 auto;display:flex;flex-direction:column;margin:4px 0 6px 28px;border-left:1px solid var(--line-strong)}
-  nav #toc button{font-size:12.5px;line-height:1.4;min-height:26px;padding:4px 12px;margin-left:-1px;color:var(--muted);border-left:2px solid transparent}
+  nav #toc button{font-size:12px;line-height:1.4;min-height:26px;padding:4px 12px;margin-left:-1px;color:var(--muted);border-left:2px solid transparent}
   nav #toc button:hover{color:var(--ink)}
   nav #toc button.on{color:var(--accent);font-weight:600;border-left-color:var(--accent)}
   nav :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -577,13 +568,13 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
 .card,.card.lead,.grid2 > .card,.kpis{--px:18px;--py:14px;border:1px solid var(--line-strong);border-radius:var(--radius)}
 .card,.card.lead,.grid2 > .card{padding:var(--py) var(--px);margin:0 0 12px}
 .card > h2,.card > .chead{margin:calc(var(--py)*-1) calc(var(--px)*-1) 12px;padding:9px var(--px);background:var(--th-bg);border-bottom:1px solid var(--line-strong)}
-.card h2{font-size:15.5px;line-height:1.45}
+.card h2{font-size:16px;line-height:1.45}
 .card > .chead{padding-top:6px;padding-bottom:6px;min-height:41px}
 .kpis{margin-bottom:12px}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .kpi{padding:10px 18px}
 .card .note{max-width:96ch}
-.kpi .v{font-size:24px;font-weight:600}
+.kpi .v{font-size:26px;font-weight:600}
 .kpi .d{font-size:12px}
 .tw td{padding-top:6px;padding-bottom:6px}
 .duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px;margin-bottom:12px}
@@ -599,16 +590,16 @@ body.pdf-mode .card,body.pdf-mode .card.lead{--px:12px;--py:10px;border-top:1px 
 .nx > button{cursor:pointer;transition:background-color .12s}
 .nx > button:hover{background:var(--accent-soft)}
 .nx > button:focus-visible{outline-offset:-3px}
-.nx .nk,.nx .nt{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.nx .nk,.nx .nt{grid-column:1/-1;font-size:12px;color:var(--muted)}
 .nx b{font-family:var(--f-fig);font-size:22px;font-weight:600;line-height:1.3;white-space:nowrap}
-.nx .nd{font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nx .nd{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .nx .nt{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nx .none b,.nx .none .nt{color:var(--muted);font-weight:400}
 .calbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .calbar .row{margin:0}
 .calbar .calkinds{margin-left:auto}
 #q12title{font-size:26px;font-weight:600;line-height:1.2;min-width:4.6em}
-#q12title small{margin-left:8px;font-size:15px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+#q12title small{margin-left:8px;font-size:14px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
 #q12kind{display:flex;flex-wrap:wrap;gap:6px;border:0;overflow:visible;border-radius:0}
 #q12kind button{display:inline-flex;align-items:center;height:32px;padding:0 10px;font-size:13px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:var(--radius)}
 #q12kind button .kchip{opacity:.35;margin-right:7px}
@@ -619,7 +610,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{--px:12px;--py:10px;border-top:1px 
 .cal .ev .eh{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .cal .ev .eh b{min-width:0}
 .cal em,.agl em{font-style:normal;font-family:var(--f-fig);font-weight:600;font-variant-numeric:tabular-nums}
-.cal .ev .eh em{flex:none;font-size:13.5px}
+.cal .ev .eh em{flex:none;font-size:13px}
 .cal .ev .eh em small{margin-left:1px;font-size:11px;font-weight:400;color:var(--muted)}
 .cal .ev .x em,.cal .ev .x i{display:inline-block;font-style:normal}
 .cal .ev .x em{margin-right:6px;font-size:14px;color:var(--ink)}
@@ -636,16 +627,16 @@ body.pdf-mode .card,body.pdf-mode .card.lead{--px:12px;--py:10px;border-top:1px 
 @media (min-width:641px){
   .cal.mon{border:0;border-top:1px solid var(--line-strong)}
   .cal.mon.slim{grid-template-columns:minmax(0,.4fr) repeat(5,minmax(0,1fr)) minmax(0,.4fr)}
-  .cal.mon .h{padding:7px 8px;text-align:left;font-size:12.5px;background:none;border-right:0;border-bottom:1px solid var(--line-strong)}
+  .cal.mon .h{padding:7px 8px;text-align:left;font-size:12px;background:none;border-right:0;border-bottom:1px solid var(--line-strong)}
   .cal.mon .d{min-height:92px;padding:6px 7px 9px;border-right:1px solid var(--line)}
   .cal.mon .d:nth-child(7n){border-right:0}
   .cal.mon .ev{margin-top:5px}
   .cal .d.we{background:var(--th-bg)}
 }
 .cal.mon .n{display:flex;align-items:center;gap:6px;min-height:24px}
-.cal.mon .n span{font-family:var(--f-fig);font-size:15px;font-weight:600;color:var(--ink)}
+.cal.mon .n span{font-family:var(--f-fig);font-size:14px;font-weight:600;color:var(--ink)}
 .cal.mon .out .n span,.cal.mon .we .n span{font-weight:400;color:var(--muted)}
-.cal.mon .n small{margin-left:auto;font-size:11.5px;font-weight:400;color:var(--muted);white-space:nowrap}
+.cal.mon .n small{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}
 .cal.mon .n i{font-style:normal;font-size:12px;font-weight:600;color:var(--accent)}
 .cal.mon .d.today{box-shadow:inset 0 3px 0 var(--accent);background:var(--accent-soft)}
 .cal.mon .d.today .n span{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;font-weight:600;color:var(--card);background:var(--accent)}
@@ -659,18 +650,18 @@ body.pdf-mode .card,body.pdf-mode .card.lead{--px:12px;--py:10px;border-top:1px 
 .agl .ad{display:grid;grid-template-columns:128px minmax(0,1fr);border-top:1px solid var(--line)}
 .agl .ad:first-child{border-top:0}
 .agl .adh{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:baseline;gap:0 7px;padding:9px 0}
-.agl .adh b{font-family:var(--f-fig);font-size:20px;font-weight:600;line-height:1.25}
+.agl .adh b{font-family:var(--f-fig);font-size:18px;font-weight:600;line-height:1.25}
 .agl .adh span{font-size:13px}
-.agl .adh i{grid-column:1/-1;font-style:normal;font-size:12.5px;color:var(--muted)}
+.agl .adh i{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--muted)}
 .agl .today .adh i{color:var(--accent);font-weight:600}
 .agl .adl{padding:5px 0}
-.agl .ai{display:grid;grid-template-columns:178px minmax(0,190px) 72px minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:6px 10px;font-size:13.5px;border-radius:var(--radius)}
+.agl .ai{display:grid;grid-template-columns:178px minmax(0,190px) 72px minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:6px 10px;font-size:13px;border-radius:var(--radius)}
 .agl .ai.bi{cursor:pointer}
 .agl .ai.bi:hover{background:var(--accent-soft)}
-.agl .ak{white-space:nowrap;padding-left:9px;font-size:12.5px;line-height:1.3;color:var(--muted);border-left:3px solid var(--k)}
-.agl .ak small{margin-left:5px;font-size:11.5px;padding:0 4px;border:1px dashed var(--line-strong)}
+.agl .ak{white-space:nowrap;padding-left:9px;font-size:12px;line-height:1.3;color:var(--muted);border-left:3px solid var(--k)}
+.agl .ak small{margin-left:5px;font-size:12px;padding:0 4px;border:1px dashed var(--line-strong)}
 .agl .ai em{text-align:right;white-space:nowrap}
-.agl .am{font-size:12.5px;line-height:1.55;color:var(--muted)}
+.agl .am{font-size:12px;line-height:1.55;color:var(--muted)}
 @media screen and (max-width:1279px){.nx{grid-template-columns:repeat(3,minmax(0,1fr))}.nx > :nth-child(3){border-right:0}.calbar .calkinds{margin-left:0}
   .agl .ai{grid-template-columns:178px minmax(0,1fr) auto}.agl .am{grid-column:2/-1}}
 @media screen and (max-width:640px){
@@ -682,7 +673,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{--px:12px;--py:10px;border-top:1px 
   .cal.mon .n{display:block;min-height:0}.cal.mon .n small,.cal.mon .n i{display:none}
   .cal.mon .d.today .n span{min-width:26px;height:26px;border-radius:13px}
   .cal.ag .ev.kB{border-left-width:3px}
-  .cal.ag .ev .eh em{font-size:15.5px}.cal.ag .ev .x em{font-size:15.5px}
+  .cal.ag .ev .eh em{font-size:16px}.cal.ag .ev .x em{font-size:16px}
   .cal.ag .ev.kC.bi::after,.cal.ag .ev.kF.bi::after{color:inherit}
   .agl .ad{grid-template-columns:1fr}.agl .adh{display:flex;padding:10px 0 0}.agl .adh i{margin-left:auto}
   .agl .ai{grid-template-columns:minmax(0,1fr) auto;padding:7px 0}.agl .ak,.agl .am{grid-column:1/-1}
@@ -700,9 +691,9 @@ body.pdf-mode .agl .ai{grid-template-columns:178px 130px 60px minmax(0,1fr)}
 .fig11{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));margin-top:14px;border-top:1px solid var(--line-strong)}
 .fig11 > div{padding:10px 14px 11px;border-left:1px solid var(--line);min-width:0}
 .fig11 > div:first-child{padding-left:0;border-left:0}
-.fig11 > div > span,.fig11 > div > i{display:block;font-style:normal;font-size:12.5px;color:var(--muted)}
+.fig11 > div > span,.fig11 > div > i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
 .fig11 > div > b{display:block;color:var(--ink);font-family:var(--f-fig);font-size:26px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fig11 b small{margin-left:4px;font-size:12.5px;font-weight:400;color:var(--muted)}
+.fig11 b small{margin-left:4px;font-size:12px;font-weight:400;color:var(--muted)}
 main{--rest:color-mix(in srgb,var(--accent) 24%,var(--card))}
 body.pdf-mode main{--rest:#c8d4e8}
 .bar11{display:block;height:8px;overflow:hidden}
@@ -710,20 +701,20 @@ body.pdf-mode main{--rest:#c8d4e8}
 .bar11.big{display:flex;height:12px;background:var(--rest);margin-bottom:4px}
 #top11 .sub-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:18px}
 #top11 .note{margin:6px 0 0}
-.lg11{font-size:12.5px;font-weight:400;color:var(--muted)}
+.lg11{font-size:12px;font-weight:400;color:var(--muted)}
 .lg11 i{display:inline-block;width:10px;height:10px;margin:0 5px 0 0;background:var(--rest)}
 .lg11 i + i,.lg11 i:not(.u){margin-left:12px}
 .lg11 i.u{background:var(--accent)}
 .rk11{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--n),auto);grid-auto-flow:column;gap:0 32px}
-.rk11 button{display:grid;grid-template-columns:20px 104px minmax(0,1fr) 68px;align-items:center;gap:0 10px;min-height:34px;padding:4px 6px;font:inherit;font-size:13.5px;text-align:left;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;transition:background-color .12s}
+.rk11 button{display:grid;grid-template-columns:20px 104px minmax(0,1fr) 68px;align-items:center;gap:0 10px;min-height:34px;padding:4px 6px;font:inherit;font-size:13px;text-align:left;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;transition:background-color .12s}
 .rk11 button:hover,.rk11 button[aria-expanded=true]{background:var(--accent-soft)}
 .rk11 button:focus-visible{outline-offset:-2px}
 .rk11 .no{color:var(--muted);font-family:var(--f-fig);font-variant-numeric:tabular-nums}
 .rk11 .nm{font-weight:600;overflow-wrap:anywhere;line-height:1.3}
 .rk11 .bar11{height:12px}
 .rk11 .bar11 > span{display:block;height:100%;background:var(--rest)}
-.rk11 b{font-family:var(--f-fig);font-size:15px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
-.rk11 b small{margin-left:2px;font-size:11.5px;font-weight:400;color:var(--muted)}
+.rk11 b{font-family:var(--f-fig);font-size:14px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.rk11 b small{margin-left:2px;font-size:12px;font-weight:400;color:var(--muted)}
 .ub11{display:inline-grid;grid-template-columns:72px 3.2em;align-items:center;gap:8px}
 .ub11 .bar11{background:var(--rest)}
 .co11{font-weight:600}
@@ -752,8 +743,8 @@ body.pdf-mode #tb11 td:nth-child(2),body.pdf-mode #tb11 td:nth-child(9){white-sp
 .fig11:has(+ :not(.bar11)),.fig11:last-child{border-bottom:1px solid var(--line);margin-bottom:12px}
 .card .note:has(> .fig11){max-width:none}
 .bhead{gap:4px 10px;margin:10px 0 0}
-.bhead b{font-size:17px;font-weight:600;color:var(--ink)}
-.bhead .bt{font-size:12.5px;color:var(--muted)}
+.bhead b{font-size:16px;font-weight:600;color:var(--ink)}
+.bhead .bt{font-size:12px;color:var(--muted)}
 .bhead + .fig11{margin-top:8px}
 .binfo{border:0;border-radius:0;margin-top:0}
 .binfo div{padding:8px 14px 9px 0;border-right:0}
@@ -790,7 +781,7 @@ body.pdf-mode .fig11 > div + div{border-left:1px solid var(--line);border-top:0;
 #findList .fg{padding:10px 18px 4px;font-size:12px;color:var(--muted)}
 #findList .fi{display:flex;align-items:baseline;gap:12px;padding:7px 18px;cursor:pointer;font-size:14px}
 #findList .fi b{font-weight:600;font-variant-numeric:tabular-nums}
-#findList .fi span{margin-left:auto;font-size:12.5px;color:var(--muted);text-align:right}
+#findList .fi span{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
 #findList .fi[aria-selected="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
 #findNone{padding:22px 18px;color:var(--muted);font-size:14px}
 #findNone[hidden]{display:none}
@@ -824,7 +815,7 @@ body.pdf-mode .fig11 > div + div{border-left:1px solid var(--line);border-top:0;
   .ribbon{order:3;flex:0 0 100%;border-left:0;border-top:1px solid var(--mast-line)}
   .ribbon .rb{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:8px 4px 8px 10px}
   .ribbon .rb:last-child{border-right:0}
-  .ribbon .y{order:1;font-size:17px}.ribbon .c{order:2;font-size:12px}.ribbon .s{order:3;justify-self:start;font-size:11.5px;line-height:1.35}
+  .ribbon .y{order:1;font-size:16px}.ribbon .c{order:2;font-size:12px}.ribbon .s{order:3;justify-self:start;font-size:12px;line-height:1.35}
   .ribbon .sl{display:block}
   .hrow{flex-wrap:wrap;margin:0;padding:12px 16px}
   .ctrls{justify-content:flex-start;gap:8px}
@@ -835,8 +826,8 @@ body.pdf-mode .fig11 > div + div{border-left:1px solid var(--line);border-top:0;
   nav#nav{top:0;visibility:hidden;transform:translateX(-102%);transition:transform .2s ease-out,visibility 0s .2s}
   body.navopen nav#nav{visibility:visible;transform:none;transition:transform .2s ease-out}
   body.navopen #navBack{display:block;position:fixed;inset:0;z-index:55;background:rgba(5,14,26,.5)}
-  nav#nav > button{padding-top:11px;padding-bottom:11px;font-size:15px}
-  nav #toc button{min-height:40px;font-size:13.5px}
+  nav#nav > button{padding-top:11px;padding-bottom:11px;font-size:14px}
+  nav #toc button{min-height:40px;font-size:13px}
   #qbar{position:fixed;left:0;right:0;top:0;z-index:20;align-items:center;gap:8px;padding:7px 12px;background:var(--card);border-bottom:1px solid var(--line-strong);font-size:13px}
   body.qon #qbar{display:flex;flex-wrap:wrap}
   #qbar label.c,#qbar .c{display:inline-flex;align-items:center;gap:6px}
@@ -848,9 +839,39 @@ body.pdf-mode .fig11 > div + div{border-left:1px solid var(--line);border-top:0;
   .kpi{padding:10px 14px}
   #find{margin-top:12px}
 }
+/* ===== finish ===== */
+@media screen and (min-width:901px){
+  /* the curve is as tall as the table beside it */
+  #t1 .duo > .card:first-child{display:flex;flex-direction:column}
+  #t1 .duo > .card:first-child .chartbox{flex:1 1 262px;min-height:262px}
+  /* the long list uses the height of the window */
+  #tb5.tw.scroll{max-height:max(560px,calc(100vh - 340px))}
+  /* wide tables: closer columns, so that the last one is not cut off */
+  #tb5 th,#tb5 td,#tb10 th,#tb10 td{padding-left:3.5px;padding-right:3.5px}
+  #tb11 th,#tb11 td{padding-left:6px;padding-right:6px}
+  #tb5 th:last-child,#tb5 td:last-child,#tb10 th:last-child,#tb10 td:last-child,#tb11 th:last-child,#tb11 td:last-child{padding-right:11px}
+}
+.kpi .v{white-space:nowrap}
+body.pdf-mode #kpi1:has(> :nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+body.pdf-mode table{font-size:11px}
+@media screen and (min-width:901px) and (max-width:1279px){#kpi1:has(> :nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media screen{.tw th:last-child,.tw td:last-child{padding-right:11px}}
+/* pages that do not follow the date: the bar at the top keeps the index and the page name */
+#qPage{display:none}
+@media (max-width:900px){body.fixedpage #qbar > .c{display:none}body.fixedpage #qPage{display:block;font-size:14px;font-weight:600}}
+/* while the data files are on their way */
+#boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg);color:var(--ink);text-align:center;padding:24px}
+#boot b{font-size:18px}
+#boot span{font-size:13px;color:var(--muted)}
+#boot i{position:relative;overflow:hidden;width:220px;height:3px;background:var(--line-strong)}
+#boot i::after{content:'';position:absolute;inset:0;width:40%;background:var(--accent);animation:boot 1.2s ease-in-out infinite}
+@keyframes boot{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#boot i::after{animation:none;width:100%}}
+@media print{#boot{display:none}}
 </style>
 </head>
 <body>
+<div id="boot" role="status"><b>臺幣債券分析</b><i></i><span>正在載入資料（約 3 MB），請稍候…</span></div>
 <a class="skip" href="#maincol">跳到主要內容</a>
 <header>
   <h1>臺幣債券分析</h1>
@@ -922,6 +943,7 @@ body.pdf-mode .fig11 > div + div{border-left:1px solid var(--line);border-top:0;
     <label class="c"><span class="ql">歷史區間</span><select id="qRange" aria-label="歷史區間"></select></label>
     <span class="c" id="qCustom" hidden><input type="date" id="qFrom" aria-label="起始日期"> 至 <input type="date" id="qTo" aria-label="結束日期"></span>
     <button type="button" class="qtab" id="qTab" title="開啟目錄（換頁籤）"></button>
+    <span id="qPage"></span>
   </div>
 </header>
 <dialog id="find" aria-label="搜尋">
@@ -1122,7 +1144,7 @@ body.pdf-mode .fig11 > div + div{border-left:1px solid var(--line);border-top:0;
         <div class="seg" id="seg3b"><button class="on" data-v="all">全部</button><button data-v="c">公司債殖利率</button><button data-v="f">金融債殖利率</button><button data-v="rp">利差</button></div>
       </div>
       <div class="chartbox"><canvas id="c3b"></canvas></div>
-      <p class="note" style="margin-top:6px">點選圖上任一月份（或日期），下方會列出該期間符合目前選項（種類、年期、順位）的成交明細與利差，再點一次即可收合。</p>
+      <p class="note" style="margin-top:6px">點選圖上任一月份（或日期），下方會列出該期間符合目前選項（種類、年期、順位）的成交明細與利差，再點一次即可收合。圓點是有成交的日期；淡色點線只是把前後兩次成交連起來，中間沒有成交。</p>
       <div id="p3b" style="display:none">
         <h3 class="sub-h" id="p3bTitle"></h3>
         <p class="note" id="p3bSum"></p>
@@ -1455,6 +1477,15 @@ body.pdf-mode .fig11 > div + div{border-left:1px solid var(--line);border-top:0;
 </main>
 
 <script>
+// load the data files; on the public website add a time stamp (changes every 5 minutes) so browsers
+// always fetch the newest data instead of an old cached copy
+(function(){
+  var base = 'data/';
+  var v = /github\.io$/.test(location.hostname) ? '?v=' + Math.floor(Date.now() / 300000) : '';
+  ['data.js', 'issue.js', 'broker.js'].forEach(function(f){ document.write('<script src="' + base + f + v + '"><\/script>'); });
+})();
+</script>
+<script>
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1551,9 +1582,11 @@ const MKT = {E:'等殖', O:'處所'};
 const typeOf = c => c[0]==='A' ? '公債' : c[0]==='B' ? '公司債' : c[0]==='G' ? '金融債' : '其他';
 const bucket = dy => dy==null ? null : dy<=1.5 ? 1 : dy<=2.5 ? 2 : dy<=4 ? 3 : dy<=6 ? 5 : dy<=12 ? 10 : dy<=25 ? 20 : 30;
 const fY = v => v==null||isNaN(v) ? '–' : (v/YI).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
-const fN = (v,d=4) => v==null||isNaN(v) ? '–' : Number(v).toFixed(d);
+// figures use the real minus sign (as wide as the plus sign), never a hyphen
+const minusOf = t => String(t).replace(/-(?=[\d.])/g, '−');
+const fN = (v,d=4) => v==null||isNaN(v) ? '–' : minusOf(Number(v).toFixed(d));
 const fI = v => v==null ? '–' : Number(v).toLocaleString('zh-TW');
-const fChg = (v,d=4) => v==null ? '–' : `<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${Number(v).toFixed(d)}</span>`;
+const fChg = (v,d=4) => v==null ? '–' : `<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${minusOf(Number(v).toFixed(d))}</span>`;
 // yield change: TPEx files give it in percentage points; shown in basis points (1bp = 0.01%)
 const toBp = v => v==null || isNaN(v) ? null : Math.round(v*100*100)/100;
 const fBp = v => fChg(toBp(v), 2);
@@ -1833,13 +1866,18 @@ const mktName = v => MKT[v];
 const charts = {};
 const SHORT_IDS = ['c1','c2a','c2iv','c3a'];   // daily volume charts: horizontal bars when the range has 1 to 3 dates
 const END_LABEL_IDS = ['c1y','c1yo','c2ic','c3r'];          // yield curves: line names at the right end
-if(window.Chart){ Chart.defaults.font.family = '"IBM Plex Sans Condensed","IBM Plex Sans","PingFang TC","Microsoft JhengHei",sans-serif'; Chart.defaults.font.size = 12; }
-const endLabels = {id:'endLabels', afterDatasetsDraw(ch){
-  const {ctx, chartArea:a} = ch, items = [];
+if(window.Chart){ Chart.defaults.font.family = '"IBM Plex Sans Condensed","IBM Plex Sans","PingFang TC","Microsoft JhengHei",sans-serif'; Chart.defaults.font.size = 12;
+  const num = Chart.defaults.scales.linear.ticks.callback; Chart.defaults.scales.linear.ticks.callback = function(...a){ return minusOf(num.apply(this, a)); }; }
+const endItems = (ch, final) => { const items = [];
   ch.data.datasets.forEach((d,i)=>{ if(!ch.isDatasetVisible(i)) return; const pts = ch.getDatasetMeta(i).data.filter(p=>!p.skip && Number.isFinite(p.y)); if(!pts.length) return;
-    const p = pts[pts.length-1]; items.push({t:d.endLabel || d.label, c:d.borderColor, x:p.x, y:p.y, w:(d.borderWidth||1) > 2}); });
+    const e = pts[pts.length-1], p = final ? kfEl(e) : e; items.push({t:d.endLabel || d.label, c:d.borderColor, x:p.x, y:p.y, w:(d.borderWidth||1) > 2}); });
   items.sort((u,v)=>u.y-v.y);
   for(let k=1;k<items.length;k++) if(items[k].y - items[k-1].y < 14) items[k].y = items[k-1].y + 14;   // keep labels apart
+  return items; };
+// the room taken by those names, so that a figure is not written over them
+const endBoxes = ch => endItems(ch, true).map(it=>{ const x = Math.min(it.x, ch.chartArea.right) + 8; return [x, it.y-8, ch.width, it.y+8]; });
+const endLabels = {id:'endLabels', afterDatasetsDraw(ch){
+  const {ctx, chartArea:a} = ch, items = endItems(ch);
   ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   items.forEach(it=>{ ctx.font = (it.w ? '600 ' : '') + '12px "IBM Plex Sans","PingFang TC","Microsoft JhengHei",sans-serif'; ctx.fillStyle = it.c; ctx.fillText(it.t, Math.min(it.x, a.right) + 8, it.y); });
   ctx.restore(); }};
@@ -1850,6 +1888,7 @@ const KF_FONT = '"IBM Plex Sans Condensed","IBM Plex Sans","PingFang TC","Micros
 const kfReset = {id:'kfReset', afterUpdate(ch){ ch.$kf = null; }};
 const kfEl = el => el.getProps(['x','y','base','width'], true);   // final position, also while the chart is still animating
 const kfNum = (v, dg, sign) => (sign ? (v>0?'+':v<0?'−':'') + Math.abs(v).toLocaleString('zh-TW',{minimumFractionDigits:dg,maximumFractionDigits:dg}) : v.toLocaleString('zh-TW',{minimumFractionDigits:dg,maximumFractionDigits:dg}));
+const LAST_ROOM = 66;   // room at the right of a bar chart for the figure of the latest bar
 const kfVal = v => v==null ? null : typeof v==='object' ? v.y : +v;
 function kfGeom(ch){   // what a figure should not cover: points along the lines, and the bars
   const pts = [], rects = [];
@@ -1969,7 +2008,7 @@ function quoteTable(ch, tab, o){
 const kfCurve = o => ({id:'kfCurve', afterDatasetsDraw(ch){ kfRun(ch, 'curve', ()=>ch.data.datasets.flatMap((d,k)=>{ if(!o.main(d,k) || !ch.isDatasetVisible(k)) return [];
   const M = ch.getDatasetMeta(k).data, P = d.data.map((x,i)=>({v:kfVal(x), i})).filter(p=>p.v!=null).map(p=>{ const e = kfEl(M[p.i]); return {v:p.v, x:e.x, y:e.y}; }); if(!P.length) return [];
   const vs = P.map(p=>p.v), hi = Math.max(...vs), lo = Math.min(...vs), rank = p => p.v===hi || p.v===lo ? 0 : 1;
-  return P.sort((u,v)=>rank(u)-rank(v)).map(p=>({x:p.x, y:p.y, l:'', v:kfNum(p.v, 4), tc:d.borderColor, up:k===0, opt:rank(p)>0, over:4})); })); }});
+  return P.sort((u,v)=>rank(u)-rank(v)).map(p=>({x:p.x, y:p.y, l:'', v:kfNum(p.v, 4), tc:d.borderColor, up:k===0, opt:rank(p)>0, over:4})); }), END_LABEL_IDS.includes(ch.canvas.id) ? endBoxes(ch) : []); }});
 const kfLow = {id:'kfLow', afterDatasetsDraw(ch){ kfRun(ch, 'low', ()=>{ const P = ch.data.datasets.flatMap((d,k)=>d._gov || d._cmp || !ch.isDatasetVisible(k) ? [] : d.data.map((x,i)=>{ const e = kfEl(ch.getDatasetMeta(k).data[i]); return {v:x.y, x:e.x, y:e.y, c:d.borderColor}; }));
   if(!P.length) return []; const lo = P.reduce((u,v)=>v.v < u.v ? v : u); return [{x:lo.x, y:lo.y, l:'最低', v:kfNum(lo.v,4), c:lo.c, up:false, tag:true}]; }); }};
 // per chart: decimals, heading of the first column, name of a line at its end (name) and in the table (full)
@@ -2033,7 +2072,10 @@ function finishLines(id, cfg){
     if(curve){ if(main){ d.pointRadius = 3.5; d.pointBackgroundColor = card; d.pointBorderColor = d.borderColor; d.pointBorderWidth = 2; d.pointHoverBackgroundColor = d.borderColor; } return; }
     d.pointBorderWidth = 1.5; if(!Array.isArray(d.pointBorderColor)) d.pointBorderColor = card; if(d.pointBackgroundColor==null) d.pointBackgroundColor = d.borderColor;
     if(DOT_IDS.includes(id)){ if(id==='c2s') d.pointRadius = 3; return; }
-    d.pointRadius = c => { const i = c.dataIndex; return i===last ? 4.5 : n <= 3 || (!d.spanGaps && ok(i) && !ok(i-1) && !ok(i+1)) ? 3 : 0; }; });
+    // traded on few of the dates: every trade is a dot, and the stretch without trades is only a faint dotted link
+    const span = V.length > 5 && d.spanGaps && n > 1 && n < V.length*.6 && !d.stepped, sparse = span && main;
+    if(span){ const pale = hexRgb(String(d.borderColor)); d.segment = {borderDash:c=>c.p0.skip || c.p1.skip ? [2,4] : undefined, borderColor:c=>(c.p0.skip || c.p1.skip) && pale ? `rgba(${pale},.45)` : undefined}; }
+    d.pointRadius = c => { const i = c.dataIndex; return i===last ? 4.5 : n <= 3 || (sparse && ok(i)) || (!d.spanGaps && ok(i) && !ok(i-1) && !ok(i+1)) ? 3 : 0; }; });
   // a single line on its own: a light wash below it
   if(L.length===1 && all.length===1 && !curve){ const d = L[0], hex = d.borderColor, rgb = /^#[0-9a-f]{6}$/i.test(hex) && [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',');
     if(rgb){ d.fill = 'start'; d.backgroundColor = c => { const a = c.chart.chartArea; if(!a) return hex; const g = c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,`rgba(${rgb},.2)`); g.addColorStop(1,`rgba(${rgb},0)`); return g; }; } }
@@ -2106,6 +2148,7 @@ function chart(id, cfg){
     cfg.options.scales = {x:Object.assign({}, y, {grid:{color:css('--line'), drawTicks:false}}), y:Object.assign({}, x, {grid:{display:false}})};
     cfg.options.layout = Object.assign({}, cfg.options.layout||{}, {padding:{top:4, right:56}});
   }
+  else if(SHORT_IDS.includes(id) && (cfg.data.labels||[]).length > 12) cfg.options.layout = Object.assign({}, cfg.options.layout||{}, {padding:{right:LAST_ROOM}});   // the latest figure stands beside its bar
   cfg.options.plugins.legend = Object.assign({position:'top', align:'end'}, cfg.options.plugins.legend||{});
   cfg.options.plugins.legend.labels = Object.assign({usePointStyle:true, pointStyle:'rectRounded', boxWidth:10, boxHeight:10}, cfg.options.plugins.legend.labels||{});
   // only one to three dates (e.g. a single-day range): keep bars slim instead of filling the whole chart width
@@ -2187,7 +2230,7 @@ function renderT1(){
     let chg = b[4];
     if(!single){ const p0 = benchOf(prevDay,t); chg = (p0 && p0[2]!=null && b[2]!=null) ? (b[2]-p0[2])*100 : null; }
     return {t:t+'年期', code:codes.join(' → ')||'–', name:[...new Set(codes.map(c=>NAMES[c]||''))].join(' → '), fE:sum(ge), fO:sum(go), cO:sum(go,'count'), f:sum(g),
-      days:new Set(g.map(r=>r.d)).size, yR:yRange(g), y:b[2], chg, last:b[6]||'', traded:g.length>0};
+      days:new Set(g.map(r=>r.d)).size, yR:yRange(g), y:b[2], chg, last:(b[6]||'').replace(/\//g,'-'), traded:g.length>0};
   });
   brows.push({_sum:true,t:'合計',code:'',name:'',fE:sum(brows,'fE'),fO:sum(brows,'fO'),cO:sum(brows,'cO'),f:sum(brows,'f'),days:null,yR:null,y:null,chg:null,last:''});
   const noTrade = single ? '當日無成交' : '區間無成交';
@@ -2253,7 +2296,7 @@ function drawNetPos(){
   const npLab = {id:'npLab', afterDatasetsDraw(ch){ const {ctx} = ch, m = ch.getDatasetMeta(0); if(!ch.isDatasetVisible(0)) return; ctx.save();
     ctx.font = '600 12px ' + getComputedStyle(document.body).fontFamily; ctx.textBaseline = 'middle'; ctx.fillStyle = css('--ink');
     m.data.forEach((el,i)=>{ const v = ch.data.datasets[0].data[i]; if(v==null) return; const neg = v < 0;
-      const t = `${v>0?'+':''}${v.toFixed(2)}`, w = ctx.measureText(t).width, a = ch.chartArea;
+      const t = minusOf(`${v>0?'+':''}${v.toFixed(2)}`), w = ctx.measureText(t).width, a = ch.chartArea;
       // no room outside the bar (it reaches the edge of the plot) → write it inside, near the bar's end, in white
       const out = neg ? el.x - 6 - w >= a.left : el.x + 6 + w <= a.right;
       ctx.fillStyle = out ? css('--ink') : '#fff';
@@ -2261,7 +2304,7 @@ function drawNetPos(){
     ctx.restore(); }};
   chart('c1np', {type:'bar', plugins:[npLab], data:{labels:keys.map(k=>NP_IND[k].t), datasets:[{label:'淨額（億元）', data:keys.map(net), backgroundColor:keys.map(col), borderRadius:2, barThickness:18}]},
     options:{indexAxis:'y', interaction:{mode:'nearest', intersect:true, axis:'y'},
-      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>{ const x = ind[keys[c.dataIndex]] || {lo:0, sh:0}; return [`淨額 ${c.raw>0?'+':''}${c.raw.toFixed(2)} 億`, `買超 ${x.lo.toFixed(2)} 億、賣超 ${x.sh.toFixed(2)} 億`]; }}}},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>{ const x = ind[keys[c.dataIndex]] || {lo:0, sh:0}; return [minusOf(`淨額 ${c.raw>0?'+':''}${c.raw.toFixed(2)} 億`), `買超 ${x.lo.toFixed(2)} 億、賣超 ${x.sh.toFixed(2)} 億`]; }}}},
       scales:{x:{grace:'25%', title:{display:true,text:'← 淨賣超　億元　淨買超 →',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}, y:{ticks:{color:css('--ink'), font:{weight:'600'}}, grid:{display:false}}}}});
 
   // per bond over the range
@@ -2273,7 +2316,7 @@ function drawNetPos(){
   const list = Object.values(by).sort((a,b)=>b.lo-a.lo);
   const LIM = 50;
   $('note1npt').textContent = list.length ? `共 ${list.length} 檔，依買超合計由大到小排列${list.length>LIM?`，顯示前 ${LIM} 檔`:''}；各行業欄位為淨額（億元，正值淨買超、負值淨賣超），滑鼠移到數字上可看買超與賣超。` : '';
-  const fNet = (v, q) => v==null ? '<span class="dim">–</span>' : `<span class="${v>0?'up':v<0?'down':'dim'}" title="買超 ${q[0].toFixed(2)} 億、賣超 ${q[1].toFixed(2)} 億">${v>0?'+':''}${v.toFixed(2)}</span>`;
+  const fNet = (v, q) => v==null ? '<span class="dim">–</span>' : `<span class="${v>0?'up':v<0?'down':'dim'}" title="買超 ${q[0].toFixed(2)} 億、賣超 ${q[1].toFixed(2)} 億">${v>0?'+':''}${minusOf(v.toFixed(2))}</span>`;
   const indCols = keys.map(k=>({k:'n'+k, t:NP_IND[k].t+'淨額', f:(v,r)=>fNet(r.n[k], r.q[k])}));
   const cols = [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:(v,r)=>esc(v)+(r.type==='公債' && r.hot ? ' <span class="tag hot">指標券</span>' : '')},{k:'type',t:'種類',l:1},
     {k:'dy',t:'剩餘年限',f:v=>v==null?'–':fN(v,2)+' 年'},...indCols,{k:'lo',t:'買超合計(億)',f:v=>v.toFixed(2)},{k:'fE',t:'等殖成交面額(億)',f:fY}];
@@ -2292,9 +2335,10 @@ function drawNetPos(){
   const npSum = {id:'npSum', afterDatasetsDraw(ch){ kfRun(ch, 'np', ()=>{ const vis = ch.data.datasets.map((d,k)=>k).filter(k=>ch.isDatasetVisible(k)); if(!vis.length) return [];
     const side = sg => ch.data.labels.map((_,i)=>{ let v = 0, x = 0, y = null; vis.forEach(k=>{ const q = +ch.data.datasets[k].data[i]||0; if(Math.sign(q)!==sg) return; const e = kfEl(ch.getDatasetMeta(k).data[i]); v += q; x = e.x; y = y==null ? e.y : sg>0 ? Math.min(y,e.y) : Math.max(y,e.y); }); return v ? {v, x, y} : null; }).filter(Boolean);
     return [[1,'淨買超'],[-1,'淨賣超']].flatMap(([sg,t])=>{ const P = side(sg); if(!P.length) return []; const L = P[P.length-1], top = P.reduce((u,p)=>Math.abs(p.v) > Math.abs(u.v) ? p : u);
-      const mk = (p,l) => ({x:p.x, y:p.y, l:t+l, v:kfNum(p.v, 2, true), c:css('--ink'), up:sg>0}); return top===L ? [mk(L, P.length>1 ? '最新・最高' : '')] : [mk(L,'最新'), mk(top,'最高')]; }); }); }};
+      const mk = (p,l) => ({x:p.x, y:p.y, l:t+l, v:kfNum(p.v, 2, true), c:css('--ink'), up:sg>0}); return top===L ? [mk(L, P.length>1 ? '最新・最高' : '')] : [Object.assign(mk(L,''), {l:'最新', over:LAST_ROOM}), mk(top,'最高')]; }); }); }};
   chart('c1np2', {type:'bar', plugins:[npSum], data:{labels:G.map(g=>g.key), datasets:ds}, options:{
-    plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label} ${c.raw>0?'+':''}${c.raw.toFixed(2)} 億`}}},
+    layout:{padding:{right:G.length > 1 ? LAST_ROOM : 0}},
+    plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label} ${c.raw>0?'+':''}${minusOf(c.raw.toFixed(2))} 億`}}},
     scales:{x:{stacked:true, ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16}, grid:{display:false}},
             y:{stacked:true, grace:'16%', title:{display:true,text:'淨額 億元',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
 }
@@ -2386,7 +2430,7 @@ function drawAucNcd(){
   const xs = rows.map(r=>ts(r.d));
   // spread figures: by default only the latest point of each line (to its right); with 顯示全部數字 every point,
   // above it (below for a negative spread), latest first, skipping any that would overlap one already drawn
-  const fS = v => `${v>=0?'+':''}${v.toFixed(1)}`;
+  const fS = v => `${v>=0?'+':''}${minusOf(v.toFixed(1))}`;
   const spLab = {id:'spLab2s', afterDatasetsDraw(ch){ const {ctx, chartArea:a} = ch; ctx.save(); ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = css('--card');
     const halo = (t, x, y) => { ctx.strokeText(t, x, y); ctx.fillText(t, x, y); };   // a ring of the card colour keeps a figure readable over the lines
     const fam = getComputedStyle(document.body).fontFamily, vis = ch.data.datasets.map((d,i)=>ch.isDatasetVisible(i) ? {d, pts:ch.getDatasetMeta(i).data} : null).filter(Boolean);
@@ -2402,11 +2446,11 @@ function drawAucNcd(){
     layout:{padding:{right:ALL2S ? 12 : 44, top:6}},
     interaction:{mode:'nearest', intersect:true},
     plugins:{tooltip:{callbacks:{title:its=>its.length ? its[0].raw.r.d : '', label:c=>{ const p = c.raw, r = p.r, x = r['n'+p.n.k];
-      return [`${r.code} ${aucShort(r.code)} ${r.tenor}年${r.reopen?' 增額':' 新發'}：最高得標 ${fN(r.hi)}%`, `NCD ${p.n.t}（${x[0]} 開標）：${fN(x[2],3)}%`, `利差：${p.y>=0?'+':''}${p.y.toFixed(1)} bp`]; }}}},
+      return [`${r.code} ${aucShort(r.code)} ${r.tenor}年${r.reopen?' 增額':' 新發'}：最高得標 ${fN(r.hi)}%`, `NCD ${p.n.t}（${x[0]} 開標）：${fN(x[2],3)}%`, `利差：${p.y>=0?'+':''}${minusOf(p.y.toFixed(1))} bp`]; }}}},
     scales:{x:{type:'linear', min:Math.min(...xs) - 15*864e5, max:Math.max(...xs) + 15*864e5, ticks:{color:css('--muted'), maxRotation:0, autoSkipPadding:24, callback:ym}, grid:{display:false}},
             y:{grace:'10%', title:{display:true,text:'利差 bp',color:css('--muted')}, ticks:{color:css('--muted')},
                grid:{color:c=>c.tick && c.tick.value===0 ? css('--muted') : css('--line'), lineWidth:c=>c.tick && c.tick.value===0 ? 1.4 : 1}}}}});
-  const sp = v => v==null ? '–' : `<b>${v>=0?'+':''}${v.toFixed(1)}</b>`;
+  const sp = v => v==null ? '–' : `<b>${v>=0?'+':''}${minusOf(v.toFixed(1))}</b>`;
   const cols = [{k:'d',t:'標售日',l:1},{k:'code',t:'期別',l:1,f:(v,r)=>`${esc(v)} ${esc(aucShort(v))}<span class="dim">（${r.tenor}年${r.reopen?'・增額':'・新發'}）</span>`},
     {k:'hi',t:'最高得標利率%',f:v=>fN(v)},{k:'wa',t:'加權平均得標利率%',f:v=>fN(v)}];
   NCD_K.forEach(n=>{ if(!SEL2SK.has(n.k)) return;
@@ -2686,14 +2730,14 @@ function renderT3(){
   // KPIs follow the history range (sum of face value; spread = face-weighted average over the range)
   let KD = rangeDays(); if(!KD.length) KD = [curDay()];
   const RK = KD.flatMap(d=>recs(d)).filter(r=>r.type!=='公債');
-  const per = KD.length===1 ? `${KD[0].d}（單日）` : `${KD[0].d} 至 ${KD[KD.length-1].d}（${KD.length} 個交易日）`;
-  const kpi = (k,v,u='億元') => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div><div class="d">${esc(per)}</div></div>`;
+  const kpi = (k,v,d,u='億元') => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div><div class="d">${d}</div></div>`;
   const C = RK.filter(r=>r.type==='公司債'), F = RK.filter(r=>r.type==='金融債');
   const rp = wavg(RK,'rp');
-  $('kpi3').innerHTML = kpi('公司債 成交面額', fY(sum(C))) + kpi('金融債 成交面額', fY(sum(F)))
-    + kpi('公司債 等殖／處所', fY(sum(C.filter(r=>r.mkt==='E')))+' / '+fY(sum(C.filter(r=>r.mkt==='O'))))
-    + kpi('金融債 等殖／處所', fY(sum(F.filter(r=>r.mkt==='E')))+' / '+fY(sum(F.filter(r=>r.mkt==='O'))))
-    + kpi('加權平均利差', rp==null?'–':rp.toFixed(1), 'bp');
+  const nOf = a => `${new Set(a.map(r=>r.code)).size} 檔`, onM = (a,m) => sum(a.filter(r=>r.mkt===m)), all3 = sum(RK);
+  const mkt = m => `公司債 ${fY(onM(C,m))}、金融債 ${fY(onM(F,m))}`;
+  $('kpi3').innerHTML = kpi('公司債成交面額', fY(sum(C)), `${pctTxt(sum(C), all3)}，${nOf(C)}`) + kpi('金融債成交面額', fY(sum(F)), `${pctTxt(sum(F), all3)}，${nOf(F)}`)
+    + kpi('等殖成交面額', fY(onM(RK,'E')), mkt('E')) + kpi('處所成交面額', fY(onM(RK,'O')), mkt('O'))
+    + kpi('加權平均利差', rp==null?'–':rp.toFixed(1), '公司債＋金融債', 'bp');
   table($('tbCorpDay'), [
     {k:'type',t:'種類',l:1},{k:'mkt',t:'市場',l:1,f:mktName},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'face',t:'成交面額(億)',f:fY},{k:'dy',t:'剩餘年限',f:v=>fN(v,2)},
     Y_RANGE_COL,{k:'yAvg',t:'平均殖利率%',f:v=>fN(v)},{k:'yChg',t:'殖利率漲跌(bp)',f:fBp},{k:'rp',t:'利差(bp)',f:v=>fN(v,2)},
@@ -3152,7 +3196,7 @@ function bondInfoHtml(code){
 // ================= TAB 8 買賣超統計（券商買賣斷月排名）=================
 // broker.js: months = [{m:'YYYY-MM', r:[[code,name,ebtsBuy,ebtsSell,otcBuy,otcSell,fwdBuy,fwdSell],...]}], amounts in million TWD
 const BRK = (window.BROKER_DATA && window.BROKER_DATA.months) || [];
-const fBk = v => v==null||isNaN(v) ? '–' : (v/100).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});   // million -> 億
+const fBk = v => v==null||isNaN(v) ? '–' : minusOf((v/100).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2}));   // million -> 億
 const fBkNet = v => v==null||isNaN(v) ? '–' : `<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${fBk(v)}</span>`;
 const brkRows = mo => mo.r.map(x=>{ const buy = x[2]+x[4]+x[6], sell = x[3]+x[5]+x[7]; return {code:x[0], name:x[1], buy, sell, net:buy-sell, eb:x[2], es:x[3], ob:x[4], os:x[5]}; });
 const BRK_NAME = {}; BRK.forEach(mo=>mo.r.forEach(x=>{ BRK_NAME[x[0]] = x[1]; }));   // latest name per code
@@ -3343,7 +3387,7 @@ const TYPE_ORDER = ['G','F','C'], TYPE_NAME = {G:'公債', F:'金融債', C:'公
 // clearly separated hues for the three bond types: navy / orange / green
 const typeColor = t => css(t==='G' ? '--b1' : t==='F' ? '--b2' : '--b3');   // bars only: one blue in three depths
 const SEG6 = {iss:'all', mat:'all'};
-const fM = v => v==null||isNaN(v) ? '–' : (v/100).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});   // million -> 億
+const fM = v => v==null||isNaN(v) ? '–' : minusOf((v/100).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2}));   // million -> 億
 const pad2 = n => String(n).padStart(2,'0');
 const addMonthsIso = (iso, months) => { if(!iso) return null; const [y,m,d] = iso.split('-').map(Number); const tot = y*12 + (m-1) + months;
   const ny = Math.floor(tot/12), nm = tot%12 + 1, dim = new Date(ny, nm, 0).getDate(); return `${ny}-${pad2(nm)}-${pad2(Math.min(d, dim))}`; };
@@ -3368,8 +3412,10 @@ const MAT_YEARS = [Y0, Y0+1, Y0+2, Y0+3, Y0+4, Y0+5];
 // ESG tab: same number of rows as the issuance side (past 5 years) -> this year's remaining months + next 4 years
 const MAT9_YEARS = MAT_YEARS.slice(0, 5);
 const lastIssueMonth = () => { let mx = ''; (ISS.issued||[]).forEach(r=>{ if(r[5] > mx) mx = r[5]; }); return mx; };
-const issYearLabel = y => { if(y!==Y0) return String(y); const lm = lastIssueMonth(); return lm && +lm.slice(0,4)===Y0 ? `${y}（1–${+lm.slice(5,7)}月）` : String(y); };
-const matYearLabel = y => y===Y0 && ISS.outMonth && +ISS.outMonth.slice(0,4)===Y0 ? `${y}（${+ISS.outMonth.slice(5,7)+1}–12月）` : String(y);
+// 1–11月、12月（只剩一個月時不寫成 12–12月）
+const monthSpan = (a, b) => a===b ? `${a}月` : `${a}–${b}月`;
+const issYearLabel = y => { if(y!==Y0) return String(y); const lm = lastIssueMonth(); return lm && +lm.slice(0,4)===Y0 ? `${y}（${monthSpan(1, +lm.slice(5,7))}）` : String(y); };
+const matYearLabel = y => y===Y0 && ISS.outMonth && +ISS.outMonth.slice(0,4)===Y0 ? `${y}（${monthSpan(+ISS.outMonth.slice(5,7)+1, 12)}）` : String(y);
 // adds space under the legend so the total written above the tallest bar never touches it
 const legendGap = {id:'legendGap', beforeInit(ch){ const lg = ch.legend; if(!lg || lg._gapPatched) return; const fit = lg.fit; lg.fit = function(){ fit.call(this); this.height += 20; }; lg._gapPatched = true; }};
 // writes the stack total (億元, integer) above each bar; follows the legend when a type is hidden
@@ -3386,7 +3432,7 @@ const stackTotals = {id:'stackTotals', afterDatasetsDraw(ch){
   ctx.save(); ctx.font = '600 12px "IBM Plex Sans Condensed","IBM Plex Sans","Microsoft JhengHei",sans-serif'; ctx.fillStyle = css('--ink');
   if(ch.options.indexAxis === 'y'){ ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     idx.forEach(i=>ctx.fillText(fmt(tots[i]), Math.max(...vis.map(k=>ch.getDatasetMeta(k).data[i].x)) + 6, ch.getDatasetMeta(vis[0]).data[i].y)); ctx.restore(); return; }
-  const foc = focusOf(ch), fnt = f => (f ? '600 15px ' : '12px ') + '"IBM Plex Sans Condensed","IBM Plex Sans","Microsoft JhengHei",sans-serif';
+  const foc = focusOf(ch), fnt = f => (f ? '600 14px ' : '12px ') + '"IBM Plex Sans Condensed","IBM Plex Sans","Microsoft JhengHei",sans-serif';
   const av = opt.noLast || /mat/i.test(ch.canvas.id) ? null : avgOf(ch, tots);
   if(av){ const a = ch.chartArea, y = ch.getDatasetMeta(vis[0]).vScale.getPixelForValue(av.v), hb = ((ch.legend||{}).legendHitBoxes||[]), s = `${av.name} ${fmt(av.v)}`;
     ctx.save(); ctx.strokeStyle = ctx.fillStyle = css('--muted'); ctx.lineWidth = 1.25; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(a.left, y); ctx.lineTo(a.right, y); ctx.stroke();
@@ -3396,7 +3442,7 @@ const stackTotals = {id:'stackTotals', afterDatasetsDraw(ch){
     ctx.beginPath(); ctx.moveTo(a.left, ly); ctx.lineTo(a.left+20, ly); ctx.stroke(); ctx.setLineDash([]); ctx.fillText(s, a.left+26, ly); ctx.restore(); }
   const P = idx.map(i=>({v:tots[i], x:kfEl(ch.getDatasetMeta(vis[0]).data[i]).x, y:Math.min(...vis.map(k=>kfEl(ch.getDatasetMeta(k).data[i]).y)), i, w:ctx.measureText(fmt(tots[i])).width*(i===foc ? 1.25 : 1)}));
   if(P.every((p,k)=>!k || p.x - P[k-1].x >= (p.w + P[k-1].w)/2 + 5)){ ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; P.forEach(p=>{ const f = p.i===foc || foc<0; ctx.font = fnt(f); ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = css('--card'); ctx.strokeText(fmt(p.v), p.x, p.y - 4); ctx.fillStyle = css(f ? '--ink' : '--muted'); ctx.fillText(fmt(p.v), p.x, p.y - 4); }); }
-  else kfRun(ch, 'tot', ()=>kfThree(P, (p,l)=>({x:p.x, y:p.y, l, v:fmt(p.v), c:css('--ink'), up:true}), !opt.noLast));
+  else kfRun(ch, 'tot', ()=>kfThree(P, (p,l)=>({x:p.x, y:p.y, l, v:fmt(p.v), c:css('--ink'), up:true, over:l.startsWith('最新') && SHORT_IDS.includes(ch.canvas.id) ? LAST_ROOM : 0}), !opt.noLast));
   ctx.restore(); }};
 // 單選一種債券時，直條依「原發行年期」分段；主要年期各自一段，其餘歸「其他」，99 年以上（永續）或無年期歸「無到期日」
 const TERM_MAIN = {G:[2,5,7,10,15,20,30], C:[2,3,5,7,10,15], F:[2,3,5,7,10,15]};
@@ -3465,7 +3511,7 @@ function drawMatG(){
     const seen = new Set(), list = rs.map(r=>{ if(!known) return r; if(seen.has(r.ten)) return {...r, same:true}; seen.add(r.ten);
       const a = ps.filter(x=>x.ten===r.ten); return {...r, ps:a, diff:sum(a,'amt') - sum(rs.filter(x=>x.ten===r.ten),'due')}; });   // against everything of this tenor maturing in the quarter
     termOrder('G').forEach(b=>{ const a = ps.filter(x=>x.ten===b); if(a.length && !seen.has(b)) list.push({none:true, term:a[0].term, ten:b, due:0, ps:a, diff:sum(a,'amt')}); });
-    out.push(...list, {_sum:true, ddate:`第 ${q} 季小計${from ? `（${from}–${q*3}月）` : ''}`, n:rs.length, due, iss, nIss:ps.length, diff:known ? iss - due : null});
+    out.push(...list, {_sum:true, ddate:`第 ${q} 季小計${from ? `（${monthSpan(from, q*3)}）` : ''}`, n:rs.length, due, iss, nIss:ps.length, diff:known ? iss - due : null});
     tot.n += rs.length; tot.due += due; if(known){ tot.iss += iss; tot.nIss += ps.length; tot.ps.push(...ps); } else tot.open = true;
   }
   tot.diff = tot.open ? null : tot.iss - tot.due; out.push(tot);
@@ -3646,7 +3692,7 @@ const ESG_EXTRA = (()=>{ if(!ISS) return [];
     .map(c=>{ const e = ESG[c], who = e[3] || muni[c.slice(0,2)] || null, i = who ? idx[norm(who)] : null; return [c, c[0]==='H' ? 'M' : typeOfCode(c), e[4], i ?? null, null, e[2], null, e[5]*100, null, who]; }); })();
 // ESG 頁的年度標籤：今年的月份以月報與補入債券中最晚的發行日為準
 const esgYearLabel = y => { if(y!==Y0) return String(y); let lm = lastIssueMonth(); ESG_EXTRA.forEach(r=>{ if(r[5] > lm) lm = r[5]; });
-  return lm && +lm.slice(0,4)===Y0 ? `${y}（1–${+lm.slice(5,7)}月）` : String(y); };
+  return lm && +lm.slice(0,4)===Y0 ? `${y}（${monthSpan(1, +lm.slice(5,7))}）` : String(y); };
 function esgData(){
   const catsOf = v => v==='all' ? ESG_CATS : ESG_CATS.filter(c=>v.includes(c));
   const catsIss = catsOf(SEG9.iss), catsMat = catsOf(SEG9.mat);
@@ -3761,7 +3807,7 @@ const AUC = (DATA.auction||[]).map(a=>({code:a[0], reopen:!!a[1], tenor:a[2], ad
   sBk:a[12]??null, sSe:a[13]??null, sBl:a[14]??null, sIn:a[15]??null, url:a[16]||'', doc:a[17]||null}));   // + press release URL and text   // winning share % by industry: banks, securities, bills finance, insurance
 const IND10 = [{k:'sBk',t:'銀行業',c:'--s1'},{k:'sSe',t:'證券業',c:'--s2'},{k:'sBl',t:'票券業',c:'--s3'},{k:'sIn',t:'保險業',c:'--s4'}];
 const SEL10 = {kind:'G', years:1, tenor:null, issuer:null};
-const f2 = v => v==null||isNaN(v) ? '–' : Number(v).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f2 = v => v==null||isNaN(v) ? '–' : minusOf(Number(v).toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2}));
 // A15109 -> 115年甲類第9期
 const aucName = c => { const m = /^A(\d\d)(\d)(\d\d)$/.exec(c); return m ? `${100 + +m[1]}年${m[2]==='1'?'甲':'乙'}類第${+m[3]}期` : c; };
 const tenorLabel = t => t==null ? '–' : (Number.isInteger(+t) ? t : fN(t,1)) + '年';
@@ -4402,7 +4448,8 @@ function show(t){
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on', s.id===t));
   try{ localStorage.setItem('tpexTab', t); }catch(e){}
   RENDER[t]();
-  $('ptitle').textContent = tabTitle(t);
+  $('ptitle').textContent = $('qPage').textContent = tabTitle(t);
+  document.title = `${tabTitle(t)}｜臺幣債券分析`;
   buildToc();
 }
 document.querySelectorAll('#nav > button').forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -4722,5 +4769,6 @@ document.querySelectorAll('#rngSeg button').forEach(b=>{ b.title = [...selRange.
 show(cur);
 })();
 </script>
+<script>{ const b = document.getElementById('boot'); if(b) b.remove(); }</script>
 </body>
 </html>
