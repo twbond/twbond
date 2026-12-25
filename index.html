@@ -552,7 +552,57 @@ th{color:var(--ink);border-bottom:1.5px solid var(--rule)}
 tr.sum td{border-top:1px solid var(--rule);background:var(--card)}
 tbody tr.sum:last-child td{border-bottom:3px double var(--rule)!important}
 .tag,.binfo,.rec3box .tw.scroll,.cal .ev{border-radius:2px}
+/* data tables: white ground and hairlines; unit on a second line under the column name; a heading over columns that belong together */
+.tw{position:relative}
+tbody tr:nth-child(even) td{background:var(--card)}
+tbody tr:hover td{background:var(--accent-soft)}
+.tw th{background:var(--card);color:var(--ink);font-weight:600;font-size:12.5px;line-height:1.35;padding:7px 10px 6px;vertical-align:top;white-space:normal;word-break:keep-all}
+.tw tr.g1 th[rowspan]{vertical-align:bottom}
+.tw td.chain{white-space:normal;word-break:keep-all;min-width:170px;max-width:250px}
+.tw td{padding:8px 10px;line-height:1.4}
+.tw .hm{position:relative;display:inline-block}
+.tw .hu{display:block;white-space:nowrap;font-size:11px;font-weight:400;color:var(--muted)}
+.tw th .tip{border-bottom:0}
+.tw .so{position:absolute;left:calc(100% + 1px);top:50%;transform:translateY(-50%);font-style:normal;font-size:8px;line-height:1;color:var(--accent);opacity:0}
+.tw .so.on{opacity:1}.tw th.s:hover .so:not(.on),.tw th.s:focus-visible .so:not(.on){opacity:.45}
+.tw th[aria-sort$="ending"] .hm{color:var(--accent)}
+.tw tr.g1 th.hg{text-align:center;height:28px;box-sizing:border-box;padding:5px 10px 4px;border-bottom:1px solid var(--line-strong);color:var(--accent);z-index:2}
+.tw tr.g2 th{top:28px}
+.tw th.gs,.tw td.gs{border-left:1px solid var(--line)}
+.tw td.nil,.tw td.nil span,.tw td.nil .dim{color:var(--muted);font-weight:400}
+.tw tr.sum td{font-weight:700}.tw tr.sum td.nil{font-weight:400}
+.tw tbody tr.subrow td{background:var(--card)}.tw tbody tr.subrow:hover td{background:var(--accent-soft)}
+.tw tbody tr.sel td,.tw tbody tr.sel:hover td{background:var(--accent-soft)}
+.tag.sub,.tag.sec,.tag.esg{border-color:transparent}
+td .who{border:0;padding:0;background:none}
+td .who.g{border:0;background:none;color:var(--sec)}
+@media print{.tw th{background:#fff}.tw .so:not(.on){display:none}}
+body.pdf-mode .tw th{padding:4px 5px}body.pdf-mode .tw td{padding:4px 5px}body.pdf-mode .tw td.chain{min-width:0;max-width:130px}
+body.pdf-mode .tw .so:not(.on){display:none}body.pdf-mode .tw table.wide th{word-break:normal;padding:4px 3px}body.pdf-mode .tw table.wide td{padding:4px 3px}
+body.pdf-mode #govDay3 .tw table{min-width:0;font-size:11px}
 .chartbox{margin-top:4px}
+/* trend charts with several lines: the chart and, beside it, one row per line (latest, change, lowest to highest) */
+.qwrap{container-type:inline-size;margin-top:4px}
+.qgrid{display:grid;gap:10px 22px;align-items:center}
+.qtab table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.qtab th{position:static;background:none;color:var(--muted);font-weight:500;font-size:12px;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+.qtab td{background:none;text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.qtab th:first-child,.qtab td:first-child{text-align:left;padding-left:4px;white-space:normal}
+.qtab td:first-child{padding-left:29px;text-indent:-25px}
+.qtab tbody tr{cursor:pointer}
+.qtab tbody tr td,.qtab tbody tr:nth-child(even) td,.qtab tbody tr:hover td{background:none}
+.qtab tbody tr:hover td,.qtab tbody tr.on td{background:var(--zebra)}
+.qtab tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.qtab .qk{display:inline-block;width:18px;height:0;border-top:3px solid;margin-right:7px;vertical-align:middle}
+.qtab .qn{font-weight:700;font-size:15px;color:var(--ink)}
+.qtab .qd{display:block;font-size:11px;line-height:1.2;color:var(--muted)}
+.qtab .ql{font-size:12px;color:var(--muted)}
+.qtab .qb{position:relative;display:inline-block;width:54px;height:4px;border-radius:2px;background:var(--line-strong);margin:0 9px;vertical-align:middle}
+.qtab .qb i{position:absolute;top:-3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}
+.qtab.many td{padding-top:3px;padding-bottom:3px}.qtab.many .qn{font-size:13.5px}.qtab.many .qd{display:inline;margin-right:6px}
+@container (min-width:700px){.qgrid.multi{grid-template-columns:minmax(0,1fr) minmax(350px,max-content)}.qgrid.multi .chartbox{height:var(--qh,300px)}}
+@container (max-width:380px){.qtab .qb{width:22px;margin:0 9px}.qtab th,.qtab td{padding-left:3px;padding-right:3px}.qtab td:first-child{padding-left:29px}}
+@media print{.qgrid .chartbox,.qgrid.multi .chartbox{height:auto}}
 .tag.hot,.tag.new{color:var(--accent)}
 .seg button{white-space:nowrap}
 header.compact{box-shadow:0 1px 0 var(--head-line),0 4px 14px rgba(7,14,24,.22)}
@@ -728,7 +778,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
     </div>
     <div class="card">
       <h2>公債標售與 NCD 利差</h2>
-      <p class="note" data-short="2、5、10 年期公債標售的最高得標利率，減去當時最近一次 NCD 的得標利率（bp）。">每次 2 年、5 年、10 年期公債標售（新發與增額）的最高得標利率，減去標售日當天或之前最近一次已開標的央行 NCD 加權平均得標利率，單位 bp。公債年期與 NCD 期別都可單選或複選（至少選一項）。顏色代表公債年期；NCD 364 天期為實線、2 年期為虛線。圖上標出每條線最近一次標售的利差；按「顯示全部數字」可標出每次標售的利差（數字會互相重疊的點略過不標，滑鼠移到點上或展開下方明細可看）。資料來源：中央銀行公債開標結果新聞稿（2023 年 11 月起）與 NCD 標售資料；2024 年 2 月以前的 NCD 以發行日代替開標日。</p>
+      <p class="note" data-short="2、5、10 年期公債標售的最高得標利率，減去當時最近一次 NCD 的得標利率（bp）。">每次 2 年、5 年、10 年期公債標售（新發與增額）的最高得標利率，減去標售日當天或之前最近一次已開標的央行 NCD 加權平均得標利率，單位 bp。公債年期與 NCD 期別都可單選或複選（至少選一項）。顏色代表公債年期；NCD 364 天期為實線、2 年期為虛線。圖旁的表列出每條線最近一次、最低與最高的利差；按「顯示全部數字」可標出每次標售的利差（數字會互相重疊的點略過不標，滑鼠移到點上或展開下方明細可看）。資料來源：中央銀行公債開標結果新聞稿（2023 年 11 月起）與 NCD 標售資料；2024 年 2 月以前的 NCD 以發行日代替開標日。</p>
       <div class="row">
         <div class="seg" id="seg2st"><button class="on" data-v="2">2 年</button><button class="on" data-v="5">5 年</button><button class="on" data-v="10">10 年</button></div>
         <div class="seg" id="seg2sk"><button class="on" data-v="364">NCD 364 天期</button><button data-v="2y">NCD 2 年期</button></div>
@@ -786,7 +836,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #cfcfcf;border-top
     <div class="kpis" id="kpi3"></div>
     <div class="card">
       <h2>當日公司債/金融債成交明細</h2>
-      <p class="note" data-short="利差單位 bp，成交面額單位：億元。點欄位名稱可排序。">利差＝當日成交殖利率 − 對應的公債殖利率（bp）。公債殖利率在 1、2、3、5、10、20、30 年各取一點：該年期（依剩餘年限分組）當日所有央債成交（指標與非指標、等殖與處所）的面額加權平均殖利率；當日該年期無公債成交時，改用櫃買中心公布的公債理論殖利率（零息殖利率曲線，Cubic B-Spline）；再依這檔債券的剩餘年限線性內插（短於 1 年取 1 年、長於 30 年取 30 年；永續債不計算）。成交面額單位：億元。評等取自公開資訊觀測站，分兩欄：「債券評等」為債券本身的評等，沒有則顯示「--」；「發行人/保證人評等」對有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。點欄位名稱可依評等高低排序。</p>
+      <p class="note" data-short="利差單位 bp，成交面額單位：億元。點欄位名稱可排序。">利差＝當日成交殖利率 − 對應的公債殖利率（bp）。公債殖利率在 1、2、3、5、10、20、30 年各取一點：該年期（依剩餘年限分組）當日所有央債成交（指標與非指標、等殖與處所）的面額加權平均殖利率；當日該年期無公債成交時，改用櫃買中心公布的公債理論殖利率（零息殖利率曲線，Cubic B-Spline）；再依這檔債券的剩餘年限線性內插（短於 1 年取 1 年、長於 30 年取 30 年；永續債不計算）。成交面額單位：億元。評等取自公開資訊觀測站，分兩欄：「債券評等」為債券本身的評等，沒有則顯示「–」；「發行人/保證人評等」對有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。點欄位名稱可依評等高低排序。</p>
       <p class="legend">標籤：<span class="tip" data-tip="次順位"><span class="tag sub" style="margin-left:0">次順位</span></span>　<span class="tip" data-tip="順位未確認"><span class="tag unk">順位未確認</span></span>　<span class="tip" data-tip="擔保"><span class="tag sec">O銀保</span></span>　<span class="tip" data-tip="ESG"><span class="tag esg">綠色債券</span></span></p>
       <div class="tw scroll" id="tbCorpDay"></div>
     </div>
@@ -1136,9 +1186,9 @@ const GLOSS = {
   '剩餘年限': '距到期日的剩餘年限（以期間內最後成交日計）。',
   '加權殖利率': '依成交面額加權平均的殖利率（%）。',
   '利差': '利差＝當日成交殖利率 − 對應的公債殖利率（bp）。公債殖利率在 1、2、3、5、10、20、30 年各取一點：該年期（依剩餘年限分組）當日所有央債成交（指標與非指標、等殖與處所）的面額加權平均殖利率；當日該年期無公債成交時，改用櫃買中心公布的公債理論殖利率（零息殖利率曲線，Cubic B-Spline）；再依這檔債券的剩餘年限線性內插（短於 1 年取 1 年、長於 30 年取 30 年；永續債不計算）。走勢圖為兩市場合計的面額加權平均。櫃買中心處所行情表原有的「與公債殖利率之差異點」保留在成交明細的 CSV 匯出中。',
-  '債券評等': '債券本身的信用評等，取自公開資訊觀測站；沒有則顯示「--」。點欄位名稱可依評等高低排序。',
+  '債券評等': '債券本身的信用評等，取自公開資訊觀測站；沒有則顯示「–」。點欄位名稱可依評等高低排序。',
   '發行人/保證人評等': '有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。取自公開資訊觀測站。',
-  '次順位': '底色標示的是次順位債券，依公開資訊觀測站登載的債券全名與擔保情形判斷。',
+  '次順位': '左側有色條、名稱旁有標籤的是次順位債券，依公開資訊觀測站登載的債券全名與擔保情形判斷。',
   '順位未確認': '該債券已到期下櫃，無法查詢順位。',
   '擔保': '有擔保債券，標籤為擔保機構簡稱加「保」（例如第一商業銀行保證＝一銀保；滑鼠移到標籤上可看擔保機構全名；查不到擔保機構時顯示「有擔」），依公開資訊觀測站資料判斷；與次順位同時符合時兩個標籤並列。',
   'ESG': 'ESG（永續發展）債券，依櫃買中心「永續發展債券」名單標示類別：綠色債券、社會責任債券、可持續發展債券、永續連結債券（可持續發展連結債券）。',
@@ -1151,12 +1201,12 @@ const GLOSS = {
   '剩餘額度': '剩餘額度＝決議額度－已發行面額（計入最近一次決議的部分）。',
   '計入額度': '「先進先出」：每檔債券依發行日先後，計入發行日之前通過、仍在有效期間且有剩餘的最早一次決議（有效期間推定為決議日起 1 年；採總括申報者推定為 2 年 3 個月）。新決議通過後仍用舊額度發行的債券，不會占用新決議。'
 };
-const tipT = (k, label) => `<span class="tip" tabindex="0" data-tip="${k}">${label||k}<i class="ti">ⓘ</i></span>`;
+const tipT = (k, label) => `<span class="tip" tabindex="0" data-tip="${k}">${label||k}⁠<i class="ti">ⓘ</i></span>`;
 // header text -> glossary key (table() wraps these automatically)
 const HEAD_TIP = {'剩餘年限':'剩餘年限','剩餘年期':'剩餘年限','年期(剩餘年)':'剩餘年限','利差(bp)':'利差','債券評等':'債券評等','發行人/保證人評等':'發行人/保證人評等',
   '指標/非指標':'指標券','加權殖利率%':'加權殖利率','平均殖利率%':'加權殖利率','新發/增額':'新發/增額','最近成交殖利率%':'最近成交殖利率','成交利率區間%':'成交利率區間',
   '總括申報':'總括申報','剩餘額度(億)':'剩餘額度','計入額度':'計入額度'};
-const headTip = t => HEAD_TIP[t] ? tipT(HEAD_TIP[t], t) : t;
+const headTip = (t, label) => HEAD_TIP[t] ? tipT(HEAD_TIP[t], label||t) : label||t;
 function noteSet(el, short, full){
   if(!el) return;
   const o = !!full && el.classList.contains('open');   // keep it open across re-renders
@@ -1230,7 +1280,7 @@ const yRange = rows => { let lo = null, hi = null;
   return lo==null && hi==null ? null : [lo==null?hi:lo, hi==null?lo:hi]; };
 const yRangeOf = r => r.yR !== undefined ? r.yR : yRange([r]);
 const fRange = v => !v ? '–' : v[0]===v[1] ? fN(v[0]) : `${fN(v[0])}–${fN(v[1])}`;
-const Y_RANGE_COL = {k:'yR',t:'殖利率成交區間%',c:1,f:(v,r)=>fRange(yRangeOf(r)),sv:r=>{ const v = yRangeOf(r); return v ? v[0] : null; }};
+const Y_RANGE_COL = {k:'yR',t:'殖利率成交區間%',f:(v,r)=>fRange(yRangeOf(r)),sv:r=>{ const v = yRangeOf(r); return v ? v[0] : null; }};
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function wavg(rows, key, wkey='face'){ let s=0,w=0; rows.forEach(r=>{ if(r[key]!=null && r[wkey]){ s+=r[key]*r[wkey]; w+=r[wkey]; } }); return w? s/w : null; }
 const sum = (rows,key='face') => rows.reduce((a,r)=>a+(r[key]||0),0);
@@ -1277,7 +1327,7 @@ const nameCell = (v,r) => esc(v) + subTag(r) + secTag(r.code) + esgTag(r.code);
 const RATINGS = DATA.ratings2 || {};         // code -> [bond grade, agency, date, issuer grade, agency, date]
 const GRATINGS = DATA.guarRatings || {};     // code -> [guarantor grade, agency, date]
 const agShort = s => String(s||'').replace(/[（(〈].*$/,'').trim();
-const NO_RT = '<span class="dim">--</span>';
+const NO_RT = '<span class="dim">–</span>';
 const bondRating = r => { const x = RATINGS[r.code]; return x && x[0] ? [x[0], x[1]] : null; };
 const otherRating = r => {   // -> [grade, agency, who]
   const g = SECURED.has(r.code) ? GRATINGS[r.code] : null;
@@ -1426,14 +1476,44 @@ function groupKeys(days){ // returns [{key, days:[]}]
 // key figures in bold, secondary figures in grey
 const EM_KEYS = new Set(['face','f','yAvg','y','hy']);
 const DIM_KEYS = new Set(['dy','dur','pAvg','p','value','yHigh','yLow']);
+// header text -> [name, unit]: the unit goes on a small second line. Amounts always say 億, years 年
+const TH_GROUP = /^(等殖|處所|指標券|非指標券|NCD .+?期) (.+)$/;
+const headParts = (c, yr) => { const t = c.t; let m;
+  if((m = /^(.+?)(%?)（([^）]+)）$/.exec(t))) return [m[1], (m[2] ? '%，' : '') + m[3]];
+  if((m = /^(.+)\((bp|億|剩餘年)\)$/.exec(t))) return [m[1], m[2]];
+  if((m = /^(.+)%$/.exec(t))) return [m[1], '%'];
+  if(c.f===fY || c.f===fM || c.f===fBk || c.f===fBkNet) return [t, '億'];
+  if(yr || /^剩餘年[限期]$/.test(t)) return [t, '年'];
+  if(/殖利率$/.test(t)) return [t, '%'];
+  return [t, '']; };
+// a name of more than 4 characters may take two lines, but only between words
+const thWrap = s => s.length<5 || /[<&]/.test(s) ? s : s.replace(/殖利率|得標利率|利率|得標|區間|漲跌|天數|檔數|筆數|金額|面額|總額|額度|比重|評等|債券|百元價|決議日|\//g, (w,i)=> w==='/' ? '/<wbr>' : i<2 ? w : '<wbr>'+w);
 function table(el, cols, rows, opt={}){
   const st = el._sort || (opt.sort ? {k:opt.sort, dir:opt.sortDir||-1} : null);
   let data = rows.slice();
   if(st){ const c = cols.find(c=>c.k===st.k); if(c){ const g = c.sv || (r=>r[c.k]); data.sort((a,b)=>{ const x=g(a), y=g(b); if(x==null) return 1; if(y==null) return -1; return (x<y?-1:x>y?1:0)*st.dir; }); } }
   const lim = opt.limit ? data.slice(0,opt.limit) : data;
-  let h = '<table><thead><tr>' + cols.map(c=>`<th class="${c.l?'l ':''}${c.c?'c ':''}${opt.sortable!==false&&!opt.noSort?'s':''}" data-k="${c.k}"${opt.sortable!==false&&!opt.noSort?` tabindex="0" aria-sort="${st&&st.k===c.k?(st.dir>0?'ascending':'descending'):'none'}"`:''}>${headTip(c.t)}${st&&st.k===c.k?(st.dir>0?' ▲':' ▼'):''}</th>`).join('') + '</tr></thead><tbody>';
+  const srt = opt.sortable!==false && !opt.noSort, plain = x => String(x).replace(/<[^>]*>/g,'').trim();
+  // cells first: a column of "9.46 年" becomes plain figures with 年 in the header
+  const cell = lim.map(r=>cols.map(c=>{ const x = c.f ? c.f(r[c.k],r) : esc(r[c.k]); return x==null ? '' : String(x); }));
+  const yrs = cols.map((c,i)=>!c.l && cell.some(q=>/^[\d.,]+ 年$/.test(q[i])) && cell.every(q=>!plain(q[i]) || /^([\d.,]+ 年|–)$/.test(plain(q[i]))));
+  // columns that share a first word (等殖 檔數, 等殖 面額 …) get that word as a heading above them
+  const parts = cols.map((c,i)=>{ const [name, unit] = headParts(c, yrs[i]), m = TH_GROUP.exec(name); return {g:m ? m[1] : '', name, sub:m ? m[2] : name, unit}; });
+  const grouped = parts.some((q,i)=>i && q.g && q.g===parts[i-1].g), units = parts.some(q=>q.unit);
+  const edge = parts.map((q,i)=>grouped && i>0 && q.g!==parts[i-1].g);   // a hairline where a group starts or ends
+  const cls = (c,i) => (c.l ? 'l ' : '') + (c.c && !yrs[i] ? 'c ' : '') + (edge[i] ? 'gs ' : '');
+  const th = (c,i,span) => { const q = parts[i], on = srt && st && st.k===c.k;
+    return `<th scope="col" class="${cls(c,i)}${srt?'s':''}" data-k="${c.k}"${span?' rowspan="2"':''}${srt?` tabindex="0" aria-sort="${on?(st.dir>0?'ascending':'descending'):'none'}"`:''}><span class="hm">${headTip(c.t, thWrap(grouped && q.g ? q.sub : q.name))}${srt?`<i class="so${on?' on':''}">${on && st.dir>0 ? '▲' : '▼'}</i>`:''}</span>${units?`<span class="hu">${q.unit||'&nbsp;'}</span>`:''}</th>`; };
+  let h = `<table${cols.length>13?' class="wide"':''}><thead>`;
+  if(grouped){ h += '<tr class="g1">'; for(let i=0;i<cols.length;i++){ const g = parts[i].g; if(!g){ h += th(cols[i],i,true); continue; } let n = 1; while(i+n<cols.length && parts[i+n].g===g) n++;
+      h += `<th scope="colgroup" colspan="${n}" class="hg${edge[i]?' gs':''}">${g}</th>`; i += n-1; }
+    h += '</tr><tr class="g2">' + cols.map((c,i)=>parts[i].g ? th(c,i,false) : '').join('') + '</tr>'; }
+  else h += '<tr>' + cols.map((c,i)=>th(c,i,false)).join('') + '</tr>';
+  h += '</thead><tbody>';
   if(!lim.length) h += `<tr><td colspan="${cols.length}" class="empty">當日沒有成交資料</td></tr>`;
-  lim.forEach(r=>{ const rc = r._sum ? 'sum' : (opt.rowClass ? opt.rowClass(r) : ''); h += '<tr' + (rc?` class="${rc}"`:'') + '>' + cols.map(c=>`<td class="${(c.l?'l ':'')+(c.c?'c ':'')+(EM_KEYS.has(c.k)?'em':DIM_KEYS.has(c.k)?'dim':'')}">${c.f? c.f(r[c.k],r) : esc(r[c.k])}</td>`).join('') + '</tr>'; });
+  lim.forEach((r,j)=>{ const rc = r._sum ? 'sum' : (opt.rowClass ? opt.rowClass(r) : ''); h += '<tr' + (rc?` class="${rc}"`:'') + '>' + cols.map((c,i)=>{ const x = yrs[i] ? cell[j][i].replace(/ 年$/,'') : cell[j][i], v = plain(x);
+    const q = /^(–|[+−-]?0(\.0+)?%?)$/.test(v) ? ' nil' : '';   // no figure, or zero: written quietly so that the real figures stand out
+    return `<td class="${cls(c,i)}${EM_KEYS.has(c.k)?'em':DIM_KEYS.has(c.k)?'dim':''}${q}${v.includes(' → ')?' chain':''}">${x}</td>`; }).join('') + '</tr>'; });
   h += '</tbody></table>';
   el.innerHTML = h;
   if(opt.onClick && lim.length){
@@ -1480,9 +1560,9 @@ function kfGeom(ch){   // what a figure should not cover: points along the lines
 }
 // items: {x, y, l:prefix, v:figure, c:colour of the mark, up:preferred side, opt:leave out when there is no room right at the point}
 function kfPlace(ch, items, boxes){
-  const {ctx, chartArea:a} = ch, g = kfGeom(ch), out = [], H = 15;
-  items.forEach(q=>{
-    ctx.font = '11px '+KF_FONT; const wl = q.l ? ctx.measureText(q.l).width + 4 : 0; ctx.font = '600 12px '+KF_FONT; const w = wl + ctx.measureText(q.v).width + 6;
+  const {ctx, chartArea:a} = ch, g = kfGeom(ch), out = [];
+  items.forEach(q=>{ const H = q.tag ? 20 : 15;
+    ctx.font = '11px '+KF_FONT; const wl = q.l ? ctx.measureText(q.l).width + 4 : 0; ctx.font = '600 12px '+KF_FONT; const w = wl + ctx.measureText(q.v).width + (q.tag ? 14 : 6);
     let best = null;
     for(const dist of q.opt ? [0] : [0,8,16,28,42,58,76,96]) for(const dx of [0,-w/2-8,w/2+8,-w,w]) for(const dir of dist===0 && Math.abs(dx)===w/2+8 ? [-1,1,0] : [-1,1]){   // dir 0 = beside the point
       const x0 = Math.min(Math.max(q.x + dx - w/2, a.left + 1), a.right + (q.over||0) - w), y0 = dir ? q.y + dir*(6 + dist) + (dir<0 ? -H : 0) : q.y - H/2, b = [x0, y0, x0+w, y0+H];
@@ -1497,19 +1577,26 @@ function kfPlace(ch, items, boxes){
   });
   return out;
 }
-const kfDot = (ctx, q, card) => { ctx.beginPath(); ctx.arc(q.x, q.y, 3.6, 0, Math.PI*2); ctx.fillStyle = q.c; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = card; ctx.stroke(); };
+// a line colour as text or as the ground of a tag: moved towards the ink until it reads (4.5:1) on the card
+const hexRgb = h => { h = h.trim().replace('#',''); if(h.length===3) h = [...h].map(x=>x+x).join(''); return /^[0-9a-f]{6}$/i.test(h) ? [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)) : null; };
+const lumOf = c => c.map(v=>{ v /= 255; return v<=.03928 ? v/12.92 : ((v+.055)/1.055)**2.4; }).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+const toneOf = c => { const a = hexRgb(String(c)), k = hexRgb(css('--card')), n = hexRgb(css('--ink')); if(!a || !k || !n) return c; const lk = lumOf(k); let m = a;
+  for(let j=0;j<=10;j++){ m = a.map((v,i)=>Math.round(v + (n[i]-v)*j/10)); const l = lumOf(m); if((Math.max(l,lk)+.05)/(Math.min(l,lk)+.05) >= 4.5) break; } return `rgb(${m.join(',')})`; };
+const kfDot = (ctx, q, card) => { ctx.beginPath(); ctx.arc(q.x, q.y, 3.6, 0, Math.PI*2); ctx.fillStyle = q.tag ? card : q.c; ctx.fill(); ctx.lineWidth = q.tag ? 2.2 : 1.5; ctx.strokeStyle = q.tag ? q.c : card; ctx.stroke(); };
 function kfDraw(ch, out){
   const {ctx} = ch, card = css('--card'), ink = css('--ink'), mut = css('--muted');
   ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.setLineDash([]);
   out.forEach(q=>{ if(q.side || !q.dir) { if(!q.side && q.c) kfDot(ctx, q, card); return; } const nx = Math.min(Math.max(q.x, q.b[0]), q.b[2]), ny = q.dir<0 ? q.b[3] : q.b[1];
-    if(Math.hypot(nx-q.x, ny-q.y) > 13){ ctx.strokeStyle = mut; ctx.lineWidth = 1; ctx.globalAlpha = .65; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(nx, ny); ctx.stroke(); ctx.globalAlpha = 1; }
+    if(Math.hypot(nx-q.x, ny-q.y) > 13){ ctx.strokeStyle = q.tag ? q.c : mut; ctx.lineWidth = 1; ctx.globalAlpha = q.tag ? 1 : .65; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(nx, ny); ctx.stroke(); ctx.globalAlpha = 1; }
     if(q.c) kfDot(ctx, q, card); });
   out.forEach(q=>{ const y = (q.b[1]+q.b[3])/2;
+    if(q.tag){ ctx.fillStyle = toneOf(q.c); ctx.beginPath(); ctx.roundRect(q.b[0], q.b[1], q.b[2]-q.b[0], 20, 3); ctx.fill(); ctx.fillStyle = card;
+      ctx.font = '11px '+KF_FONT; ctx.fillText(q.l, q.b[0]+7, y+.5); ctx.font = '600 12px '+KF_FONT; ctx.fillText(q.v, q.b[0]+7+q.wl, y+.5); return; }
     if(q.side){ if(q.c){ ctx.fillStyle = q.c; ctx.fillRect(q.b[0], y-5, 3, 10); } }
     else { ctx.globalAlpha = .84; ctx.fillStyle = card; ctx.fillRect(q.b[0], q.b[1], q.b[2]-q.b[0], q.b[3]-q.b[1]); ctx.globalAlpha = 1; }
     let x = q.b[0] + (q.side && q.c ? 6 : 3);
     if(q.l){ ctx.font = '11px '+KF_FONT; ctx.fillStyle = mut; ctx.fillText(q.l, x, y+.5); x += q.wl; }
-    if(q.v){ ctx.font = '600 12px '+KF_FONT; ctx.fillStyle = ink; ctx.fillText(q.v, x, y+.5); } });
+    if(q.v){ ctx.font = '600 12px '+KF_FONT; ctx.fillStyle = q.tc ? toneOf(q.tc) : ink; ctx.fillText(q.v, x, y+.5); } });
   ctx.restore();
 }
 const kfRun = (ch, name, build, boxes=[]) => { ch.$kf = ch.$kf || {}; if(!ch.$kf[name]) ch.$kf[name] = kfPlace(ch, build(), boxes); kfDraw(ch, ch.$kf[name]); return ch.$kf[name]; };
@@ -1520,42 +1607,79 @@ function kfThree(P, mk, last=true, name=''){
   if(last) add(L,'最新'); if(!one){ add(hi,'最高'); add(lo,'最低'); }
   return [...m].map(([p,t])=>mk(p, name + t.join('・'), p!==lo || one));
 }
-// line charts: the latest figure of every line in the right margin (inside the plot when there is an axis on the right); highest and
-// lowest of every line for up to 3 lines (2 on a phone), with more lines only the highest and lowest of the whole chart
+// line charts. Several lines: only their names at the right end; the figures are in the table beside the chart (quoteTable), and the
+// line picked there gets its highest and lowest as tags in its own colour. One line: the tags are always on it, the latest figure at its end
 const kfLines = o => ({id:'kfLines', afterDatasetsDraw(ch){
-  const a = ch.chartArea, {ctx} = ch;
-  if(!ch.$kf || !ch.$kf.lines){
-    const L = ch.data.datasets.map((d,k)=>{ if(!ch.isDatasetVisible(k) || ch.getDatasetMeta(k).type!=='line') return null;
-      const ax = d.yAxisID || 'y', dg = ax==='y2' ? o.d2 : o.d, M = ch.getDatasetMeta(k).data;
-      const P = d.data.map((x,i)=>({v:kfVal(x), i})).filter(p=>p.v!=null && Number.isFinite(p.v)).map(p=>{ const e = kfEl(M[p.i]); return {v:p.v, i:p.i, x:e.x, y:e.y, c:d.borderColor, dg}; });
-      return P.length ? {P, ax, sec:!!d._g, n:String(d.label).split(' ')[0].replace('公債理論殖利率','公債')} : null; }).filter(Boolean);
-    const mk = (p,l,up) => ({x:p.x, y:p.y, l, v:kfNum(p.v, p.dg, o.sign), c:p.c, up}), main = L.filter(x=>!x.sec), each = main.length <= (ch.width < 520 ? 2 : 3);
-    const boxes = [], side = []; let items = [];
+  const a = ch.chartArea, {ctx} = ch; ch.$kf = ch.$kf || {};
+  const pts = k => { const d = ch.data.datasets[k], M = ch.getDatasetMeta(k).data, dg = d.yAxisID==='y2' ? o.d2 : o.d;
+    return d.data.map((x,i)=>({v:kfVal(x), i})).filter(p=>p.v!=null && Number.isFinite(p.v)).map(p=>{ const e = kfEl(M[p.i]); return {v:p.v, i:p.i, x:e.x, y:e.y, c:d.borderColor, dg}; }); };
+  const mk = (p,l,up) => ({x:p.x, y:p.y, l, v:kfNum(p.v, p.dg, o.sign), c:p.c, up, tag:true});
+  if(!ch.$kf.lines){
+    const L = ch.data.datasets.map((d,k)=>{ if(!ch.isDatasetVisible(k) || ch.getDatasetMeta(k).type!=='line') return null; const P = pts(k); return P.length ? {P, k, d, n:o.name(d)} : null; }).filter(Boolean);
+    const side = []; let items = [];
     if(o.side){
-      const S = L.map(x=>{ const p = x.P[x.P.length-1]; return Object.assign({}, p, {y0:p.y}); }).sort((u,v)=>u.y-v.y), gap = Math.min(15, Math.max(11, (a.bottom-a.top)/Math.max(1,S.length)));
+      const S = L.map(x=>{ const p = x.P[x.P.length-1]; return Object.assign({}, p, {k:x.k, n:x.n}); }).sort((u,v)=>u.y-v.y), gap = Math.min(15, Math.max(11, (a.bottom-a.top)/Math.max(1,S.length)));
       S.forEach((p,i)=>{ if(i && p.y - S[i-1].y < gap) p.y = S[i-1].y + gap; });
       const over = S.length ? S[S.length-1].y - (a.bottom-4) : 0; if(over>0) for(let i=S.length-1, lim=a.bottom-4; i>=0 && S[i].y > lim; i--, lim-=gap) S[i].y = lim;
-      if(S.length){ const top = S[0].y - 15 >= a.top - 4, y = top ? S[0].y - 15 : S[S.length-1].y + 15; side.push({side:1, l:'最新', v:'', b:[a.right+4, y-7, ch.width, y+7], wl:0}); }
-      S.forEach(p=>side.push({side:1, l:'', v:kfNum(p.v, p.dg, o.sign), c:p.c, b:[a.right+4, p.y-7, ch.width, p.y+7], wl:0}));
+      S.forEach(p=>side.push({side:1, k:p.k, l:'', v:o.multi ? p.n : kfNum(p.v, p.dg, o.sign), tc:p.c, b:[a.right+4, p.y-7, ch.width, p.y+7], wl:0}));
+      if(!o.multi && S.length){ const y = S[0].y - 15 >= a.top - 4 ? S[0].y - 15 : S[0].y + 15; side.push({side:1, l:'最新', v:'', b:[a.right+4, y-7, ch.width, y+7], wl:0}); }
     }
-    if(o.one) L.forEach(x=>items.push(mk(x.P[0], x.n.length <= 6 ? x.n : '最新', true)));   // a single date: line name and figure beside each point
-    else if(o.pool) items.push(...kfThree(main.slice().reverse().flatMap(x=>x.P).sort((u,v)=>u.i-v.i), mk));   // yields next to an amount: one highest, lowest and latest in all (等殖 first on the same day)
-    else if(each) main.forEach(x=>items.push(...kfThree(x.P, mk, !o.side)));
-    else { if(!o.side) main.forEach(x=>items.push(mk(x.P[x.P.length-1], '最新', true)));
-      [...new Set(main.map(x=>x.ax))].forEach(ax=>items.push(...kfThree(main.filter(x=>x.ax===ax).flatMap(x=>x.P), mk, false))); }
-    ch.$kf = ch.$kf || {}; ch.$kf.lines = side.concat(kfPlace(ch, items, boxes));
+    if(o.one) L.forEach(x=>items.push(Object.assign(mk(x.P[0], x.n, true), {tag:false})));   // a single date: line name and figure beside each point
+    else if(o.pool) items = kfThree(L.slice().reverse().flatMap(x=>x.P).sort((u,v)=>u.i-v.i), mk);   // yields next to an amount: one highest, lowest and latest in all (等殖 first on the same day)
+    else if(!o.multi && !o.plain) L.forEach(x=>items.push(...kfThree(x.P, mk, !o.side)));
+    ch.$kf.side = side; ch.$kf.lines = kfPlace(ch, items, []);
   }
-  kfDraw(ch, ch.$kf.lines); }});
+  const hl = o.multi ? ch.$hl : null;
+  ch.$kf.side.forEach(q=>{ ctx.save(); if(hl!=null && q.k!==hl) ctx.globalAlpha = .3; kfDrawSide(ch, q); ctx.restore(); });
+  kfDraw(ch, ch.$kf.lines);
+  if(hl!=null && !o.plain && ch.isDatasetVisible(hl)) kfRun(ch, 'h'+hl, ()=>kfThree(pts(hl), mk, false)); }});
+const kfDrawSide = (ch, q) => { const {ctx} = ch; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = (q.v ? '600 12px ' : '11px ')+KF_FONT; ctx.fillStyle = q.v ? toneOf(q.tc) : css('--muted'); ctx.fillText(q.v || q.l, q.b[0]+3, (q.b[1]+q.b[3])/2+.5); };
+// ---------- the table beside a chart with several lines ----------
+// first call: the chart box moves into a wrapper with room for the table; with one line (or one date) the table is hidden
+function quoteBox(id, rows){
+  const box = $(id).closest('.chartbox'); let g = box.closest('.qgrid');
+  if(!g){ if(!rows) return null; const w = document.createElement('div'); w.className = 'qwrap'; w.innerHTML = '<div class="qgrid"><div class="qtab"></div></div>'; box.before(w); g = w.firstChild; g.prepend(box); }
+  const tab = g.querySelector('.qtab'); g.classList.toggle('multi', rows>0); tab.hidden = !rows; tab.classList.toggle('many', rows>7); if(!rows) tab.innerHTML = '';
+  g.style.setProperty('--qh', Math.min(560, Math.max(300, rows>7 ? 30 + rows*27 : 40 + rows*42)) + 'px');
+  return tab;
+}
+function quoteTable(ch, tab, o){
+  const lab = ch.data.labels || [], nLab = lab.length, R = ch.data.datasets.map((d,k)=>{
+    const P = d.data.map((x,i)=>({v:kfVal(x), i, d:lab[i] || (x && (x.d || (x.r && x.r.d))) || ''})).filter(p=>p.v!=null && Number.isFinite(p.v)); if(!P.length) return null;
+    let hi = P[0], lo = P[0]; P.forEach(p=>{ if(p.v > hi.v) hi = p; if(p.v <= lo.v) lo = p; });
+    const now = P[P.length-1], bp = d.yAxisID==='y2' || o.d<3, dg = d.yAxisID==='y2' ? o.d2 : o.d;
+    return {d, k, now, hi, lo, bp, y2:d.yAxisID==='y2', chg:P.length>1 ? (now.v-P[0].v)*(bp ? 1 : 100) : null, from:P[0], f:v=>kfNum(v, dg, o.sign), late:nLab ? now.i < nLab-1 : true}; }).filter(Boolean);
+  R.sort((u,v)=>u.y2-v.y2 || v.now.v-u.now.v);   // same order as the line ends on the chart
+  const mix = new Set(R.map(r=>r.bp)).size > 1, unit = r => r.bp ? 'bp' : '%';
+  tab.innerHTML = `<table><thead><tr><th>${o.head}</th><th>最新${mix || !R.length ? '' : ' '+unit(R[0])}</th><th>區間漲跌 bp</th><th>最低 － 最高</th></tr></thead><tbody>` + R.map(r=>{
+    const at = r.hi.v===r.lo.v ? 50 : (r.now.v-r.lo.v)/(r.hi.v-r.lo.v)*100, dash = (r.d.borderDash||[]), st = !dash.length ? 'solid' : dash[0] < 1 ? 'dotted' : 'dashed';
+    return `<tr tabindex="0" data-k="${r.k}"><td title="${esc(r.d.label)}"><span class="qk" style="border-top-style:${st};border-top-color:${r.d.borderColor}"></span>${esc(o.full(r.d))}</td>`
+      + `<td title="${esc(r.now.d)}">${r.late && R.length>7 ? `<span class="qd">${esc(String(r.now.d).slice(5).replace('-','/'))}</span>` : ''}<span class="qn">${r.f(r.now.v)}</span>${mix ? ' <span class="ql">'+unit(r)+'</span>' : ''}${r.late && R.length<=7 ? `<span class="qd">${esc(String(r.now.d))}</span>` : ''}</td>`
+      + `<td title="${esc(r.from.d)} 至 ${esc(r.now.d)}">${fChg(r.chg, 1)}</td>`
+      + `<td class="ql" title="最低 ${r.f(r.lo.v)}（${esc(r.lo.d)}）、最高 ${r.f(r.hi.v)}（${esc(r.hi.d)}）">${r.f(r.lo.v)}<span class="qb"><i style="left:${at.toFixed(1)}%;background:${r.d.borderColor}"></i></span>${r.f(r.hi.v)}</td></tr>`; }).join('') + '</tbody></table>';
+  // pointing at a row (or its keyboard focus) lifts its line on the chart; a click or Enter keeps it until the next one
+  let pin = null; const rows = [...tab.querySelectorAll('tbody tr')], show = k => { ch.$hl = k; rows.forEach(r=>r.classList.toggle('on', +r.dataset.k===k)); if(ch.ctx) ch.draw(); };
+  rows.forEach(r=>{ const k = +r.dataset.k, flip = () => { pin = pin===k ? null : k; show(pin); };
+    if(matchMedia('(hover: hover)').matches){ r.onmouseenter = ()=>show(k); r.onmouseleave = ()=>show(pin); }
+    r.onclick = flip; r.onkeydown = e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); flip(); } }; });
+}
 // yield curves: the figure at each tenor of the current curve, both ends first
 const kfCurve = o => ({id:'kfCurve', afterDatasetsDraw(ch){ kfRun(ch, 'curve', ()=>ch.data.datasets.flatMap((d,k)=>{ if(!o.main(d,k) || !ch.isDatasetVisible(k)) return [];
   const M = ch.getDatasetMeta(k).data, P = d.data.map((x,i)=>({v:kfVal(x), i})).filter(p=>p.v!=null).map(p=>{ const e = kfEl(M[p.i]); return {v:p.v, x:e.x, y:e.y}; }); if(!P.length) return [];
   const vs = P.map(p=>p.v), hi = Math.max(...vs), lo = Math.min(...vs), rank = p => p.v===hi || p.v===lo ? 0 : 1;
-  return P.sort((u,v)=>rank(u)-rank(v)).map(p=>({x:p.x, y:p.y, l:'', v:kfNum(p.v, 4), up:k===0, opt:rank(p)>0, over:4})); })); }});
+  return P.sort((u,v)=>rank(u)-rank(v)).map(p=>({x:p.x, y:p.y, l:'', v:kfNum(p.v, 4), tc:d.borderColor, up:k===0, opt:rank(p)>0, over:4})); })); }});
 const kfLow = {id:'kfLow', afterDatasetsDraw(ch){ kfRun(ch, 'low', ()=>{ const P = ch.data.datasets.flatMap((d,k)=>d._gov || d._cmp || !ch.isDatasetVisible(k) ? [] : d.data.map((x,i)=>{ const e = kfEl(ch.getDatasetMeta(k).data[i]); return {v:x.y, x:e.x, y:e.y, c:d.borderColor}; }));
-  if(!P.length) return []; const lo = P.reduce((u,v)=>v.v < u.v ? v : u); return [{x:lo.x, y:lo.y, l:'最低', v:kfNum(lo.v,4), c:lo.c, up:false}]; }); }};
-const KF = {   // line charts and their number of decimals
-  c2b:()=>({d:4}), c2i:()=>({d:SEL2IV==='r' ? 4 : 1}), c2is:()=>({d:1}), c2n:()=>({d:3}), c2s:()=>ALL2S ? null : {d:1, sign:true},
-  c3b:()=>({d:4, d2:1}), c3r2:()=>({d:SEL3RM==='y' ? 4 : 1}), c4:()=>({d:4, pool:true}), c4iS:()=>({d:1}) };
+  if(!P.length) return []; const lo = P.reduce((u,v)=>v.v < u.v ? v : u); return [{x:lo.x, y:lo.y, l:'最低', v:kfNum(lo.v,4), c:lo.c, up:false, tag:true}]; }); }};
+// per chart: decimals, heading of the first column, name of a line at its end (name) and in the table (full)
+const KF = {
+  c2b:()=>({d:4, head:'年期', name:d=>SEL2K.size>1 ? d.label.replace('年 ','年') : d.label.split(' ')[0], full:d=>SEL2K.size>1 ? d.label : d.label.split(' ')[0]}),
+  c2i:()=>({d:SEL2IV==='r' ? 4 : 1, head:'年期', name:d=>d.label.split(' ')[0]}),
+  c2is:()=>({d:1, head:'利差', name:d=>d.label.split('（')[0]}),
+  c2n:()=>({d:3, head:'期別', name:d=>d.label.replace('公債理論殖利率','公債')}),
+  c2s:()=>({d:1, sign:true, plain:ALL2S, head:'公債年期', name:d=>{ const [t,n] = d.label.split(' − NCD '); return SEL2SK.size>1 ? `${t.replace(' ','')}−${n.replace(/ |期$/g,'')}` : t; }, full:d=>SEL2SK.size>1 ? d.label : d.label.split(' −')[0]}),
+  c3b:()=>({d:4, d2:1, head:'項目', name:d=>/利差/.test(d.label) ? '利差' : /公司債/.test(d.label) ? '公司債' : '金融債', full:d=>(/公司債＋金融債/.test(d.label) ? '合計利差' : d.label.replace(/^.*順位/,'').replace(/%$| bp（右軸）$/,''))}),
+  c3r2:()=>({d:SEL3RM==='y' ? 4 : 1, head:'信評', name:d=>d.label}),
+  c4:()=>({d:4, pool:true, name:d=>d.label.split(' ')[0]}), c4iS:()=>({d:1, head:'年期', name:d=>d.label}) };
 // focus bars: the latest period (maturity charts: the largest year) keeps its full colour and the others step back; while the pointer
 // is on a period, that one takes the focus. Charts by category (c1np) have no latest period and stay in full colour
 const focusOf = ch => { const id = ch.canvas.id, n = (ch.data.labels||[]).length; if(id==='c1np' || n < 2) return -1;
@@ -1588,8 +1712,15 @@ const DOT_IDS = ['c2s','cBrk','c10','c10b'];   // each point is an event of its 
 const lineFinish = {id:'lineFinish',
   beforeDatasetsDraw(ch){ const act = ch.getActiveElements(); if(!act.length) return; const {ctx, chartArea:a} = ch, x = Math.round(act[0].element.x) + .5; if(x < a.left || x > a.right+1) return;
     ctx.save(); ctx.strokeStyle = css('--muted'); ctx.globalAlpha = .6; ctx.lineWidth = 1; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(x, a.top); ctx.lineTo(x, a.bottom); ctx.stroke(); ctx.restore(); },
-  beforeDatasetDraw(ch, {index}){ ch.ctx.save(); if(ch.$hl!=null && ch.$hl!==index) ch.ctx.globalAlpha = .16; },
-  afterDatasetDraw(ch){ ch.ctx.restore(); }};
+  beforeDatasetDraw(ch, {index, meta}){ const {ctx, chartArea:a} = ch; ctx.save(); if(ch.$hl==null) return; if(ch.$hl!==index){ ctx.globalAlpha = .16; return; }
+    const el = meta.dataset; if(meta.type!=='line' || !el || !el.options) return;
+    // the picked line: thicker, with a light wash of its colour below it
+    const d = ch.data.datasets[index], rgb = hexRgb(String(d.borderColor)), P = meta.data.filter(p=>!p.skip && Number.isFinite(p.y)), up = d.stepped==='after';   // 'after': the value holds until the next point
+    if(rgb && P.length > 1){ const g = ctx.createLinearGradient(0,a.top,0,a.bottom); g.addColorStop(0,`rgba(${rgb},.22)`); g.addColorStop(1,`rgba(${rgb},0)`);
+      ctx.save(); ctx.beginPath(); ctx.rect(a.left,a.top,a.right-a.left,a.bottom-a.top); ctx.clip(); ctx.beginPath(); ctx.moveTo(P[0].x, a.bottom);
+      P.forEach((p,i)=>{ if(up && i) ctx.lineTo(P[i-1].x, p.y); ctx.lineTo(p.x, p.y); }); ctx.lineTo(P[P.length-1].x, a.bottom); ctx.closePath(); ctx.fillStyle = g; ctx.fill(); ctx.restore(); }
+    el.$o = el.options; el.options = Object.create(el.$o, {borderWidth:{value:(+d.borderWidth||2) + 1.2}}); },
+  afterDatasetDraw(ch, {meta}){ const el = meta.dataset; if(el && el.$o){ el.options = el.$o; el.$o = null; } ch.ctx.restore(); }};
 function finishLines(id, cfg){
   const all = cfg.data.datasets, isLine = d => (d.type || cfg.type)==='line', L = all.filter(d=>isLine(d) && d.showLine!==false), mixed = all.some(d=>!isLine(d)), curve = END_LABEL_IDS.includes(id), card = css('--card');
   if(!all.some(isLine)) return;
@@ -1648,11 +1779,16 @@ function chart(id, cfg){
   }
   if(hasBar) Object.entries(cfg.options.scales||{}).forEach(([k,s])=>{ if(k!=='x' && s.ticks && s.ticks.stepSize==null && s.ticks.maxTicksLimit==null) s.ticks.maxTicksLimit = 7; });
   finishLines(id, cfg);
-  const kf = KF[id] && KF[id]();
+  const kf = KF[id] && KF[id](); let quote = null;
   if(kf){
-    const sc = cfg.options.scales || {}; kf.one = (cfg.data.labels||[]).length === 1; kf.side = !kf.one && !Object.entries(sc).some(([k,s])=>k!=='x' && s.position==='right' && s.display!==false);
+    const sc = cfg.options.scales || {}, nL = cfg.data.datasets.filter(d=>(d.type || cfg.type)==='line' && d.data.some(x=>Number.isFinite(kfVal(x)) && kfVal(x)!=null)).length;
+    kf.full = kf.full || kf.name; kf.one = (cfg.data.labels||[]).length === 1; kf.multi = !kf.pool && !kf.one && nL > 1;
+    kf.side = !kf.one && !(kf.plain && !kf.multi) && !Object.entries(sc).some(([k,s])=>k!=='x' && s.position==='right' && s.display!==false);
+    if(!kf.pool) quote = quoteBox(id, kf.multi ? nL : 0);
     Object.entries(sc).forEach(([k,s])=>{ if(k!=='x') s.grace = '20%'; });   // room above and below the lines
-    if(kf.side){ const pad = (cfg.options.layout||{}).padding || {}; cfg.options.layout = Object.assign({}, cfg.options.layout||{}, {padding:Object.assign({}, pad, {right:kf.d>=3 ? 50 : 46})}); }
+    if(kf.side){ const g = $(id).getContext('2d'); g.save(); g.font = '600 12px '+KF_FONT; const w = kf.multi ? Math.max(...cfg.data.datasets.map(d=>g.measureText(kf.name(d)).width)) + 12 : kf.d>=3 ? 50 : 46; g.restore();
+      cfg.options.layout = Object.assign({}, cfg.options.layout||{}, {padding:Object.assign({}, (cfg.options.layout||{}).padding || {}, {right:Math.ceil(w)})});
+      if(kf.multi) cfg.options.plugins.legend = Object.assign({}, cfg.options.plugins.legend||{}, {display:false}); }   // names are at the line ends and in the table
     cfg.plugins.push(kfLines(kf));
   }
   if(id==='c1y') cfg.plugins.push(kfCurve({main:(d,k)=>k===0}));
@@ -1695,6 +1831,7 @@ function chart(id, cfg){
     if(d.borderSkipped == null) d.borderSkipped = 'start';
   });
   charts[id] = new Chart($(id), cfg);
+  if(kf && kf.multi) quoteTable(charts[id], quote, kf);
 }
 
 // ================= TAB 1 =================
@@ -1968,7 +2105,7 @@ function drawAucNcd(){
   const cols = [{k:'d',t:'標售日',l:1},{k:'code',t:'期別',l:1,f:(v,r)=>`${esc(v)} ${esc(aucShort(v))}<span class="dim">（${r.tenor}年${r.reopen?'・增額':'・新發'}）</span>`},
     {k:'hi',t:'最高得標利率%',f:v=>fN(v)},{k:'wa',t:'加權平均得標利率%',f:v=>fN(v)}];
   NCD_K.forEach(n=>{ if(!SEL2SK.has(n.k)) return;
-    cols.push({k:'n'+n.k,t:`NCD ${n.t} 開標日`,l:1,f:v=>v ? v[0] : '–'}, {k:'n'+n.k,t:`NCD ${n.t} 利率%`,f:v=>v ? fN(v[2],3) : '–'}, {k:'s'+n.k,t:`利差(bp)`,f:sp}); });
+    cols.push({k:'n'+n.k,t:`NCD ${n.t} 開標日`,l:1,f:v=>v ? v[0] : '–'}, {k:'n'+n.k,t:`NCD ${n.t} 利率%`,f:v=>v ? fN(v[2],3) : '–'}, {k:'s'+n.k,t:`NCD ${n.t} 利差(bp)`,f:sp}); });
   const shown = rows.filter(r=>SEL2ST.has(r.tenor));
   table($('tb2s'), cols, shown.slice().reverse(), {noSort:true});
   // the detail table is folded by default: the title button opens / closes it (kept while switching the buttons above)
@@ -2177,7 +2314,7 @@ function renderIrs(days){
     const num = `<span style="color:${clr(v)};font-weight:600">${sgn(v)}</span>`;
     const w = Math.min(50, Math.abs(v)/MX[k]*50);
     return `<span class="dbar">${num}<span class="dbar-t"><i style="${v>=0 ? 'left:50%' : 'right:50%'};width:${w}%;background:${clr(v)}"></i></span></span>`; };
-  table($('tbIrsDay'), [{k:'ten',t:'年期',f:v=>v+' 年'},{k:'c',t:'評價曲線%',f:v=>fN(v)},{k:'d1',t:'1日變動(bp)',f:chgCell('d1')},{k:'w1',t:'1週變動(bp)',f:chgCell('w1')},{k:'m1',t:'1月變動(bp)',f:chgCell('m1')}], rows, {sort:'ten', sortDir:1});
+  table($('tbIrsDay'), [{k:'ten',t:'年期',l:1,f:v=>v+' 年'},{k:'c',t:'評價曲線%',f:v=>fN(v)},{k:'d1',t:'1日變動(bp)',f:chgCell('d1')},{k:'w1',t:'1週變動(bp)',f:chgCell('w1')},{k:'m1',t:'1月變動(bp)',f:chgCell('m1')}], rows, {sort:'ten', sortDir:1});
   {   // drawn even without a curve on this day (empty), so an older chart does not stay on screen
     const CX = [0.25,0.5,1,2,3,4,5,7,10];
     const line = (d, label, color, dash, w) => ({label:`${label}（${md(d)}）`, endLabel:label, data:d ? CX.map(x=>({x, y:irsAt(d, x)})) : [], borderColor:color, backgroundColor:color, borderDash:dash, borderWidth:w, pointRadius:w>2 ? 3 : 0, tension:0.25});
@@ -2684,8 +2821,8 @@ function bondInfoHtml(code){
   }
   h += item('ESG 類別', ESG[code] ? esc(ESG[code][0] + (ESG[code][1] ? '（' + ESG[code][1] + '）' : '')) : '非永續發展債券');
   if(isCorp){
-    h += item('債券評等', br ? esc(br[0] + '（' + agShort(br[1]) + '）') : '--');
-    h += item(orr && orr[2].startsWith('保證人') ? '保證人評等' : '發行人評等', orr ? esc(orr[0] + '（' + agShort(orr[1]) + '）') : '--');
+    h += item('債券評等', br ? esc(br[0] + '（' + agShort(br[1]) + '）') : '–');
+    h += item(orr && orr[2].startsWith('保證人') ? '保證人評等' : '發行人評等', orr ? esc(orr[0] + '（' + agShort(orr[1]) + '）') : '–');
   }
   h += item('最近成交', last ? esc(last.d) + '　' + last.hits.map(x=>`${x.m} ${fN(x.y)}%`).join('、') : `資料期間（${DAYS[0].d} 起）內無成交紀錄`, true);
   h += '</dl>';
@@ -4043,7 +4180,7 @@ $('g3Mkt').onchange = renderT3;
     if(!t.isConnected && i >= 0){ const n = document.getElementById(box.id), x = n && n.querySelectorAll(sel)[i]; if(x) x.focus({preventScroll:true}); }   // the table was drawn again: stay on the same item
   });
   document.querySelectorAll('.chartbox canvas').forEach(c => { const card = c.closest('.card'), h = card && card.querySelector('h2');
-    let s = c.closest('.chartbox').previousElementSibling; while(s && !s.matches('h3')) s = s.previousElementSibling;
+    let s = (c.closest('.qwrap') || c.closest('.chartbox')).previousElementSibling; while(s && !s.matches('h3')) s = s.previousElementSibling;
     c.setAttribute('role','img'); c.setAttribute('aria-label', '圖表：' + [h, s].filter(Boolean).map(x=>x.textContent.replace('ⓘ','').trim()).join('，')); });
   // choices tell their state; tables wider than the screen fade at the right edge until scrolled to the end
   const edge = w => { const wide = w.scrollWidth > w.clientWidth + 2; w.classList.toggle('sx', wide && w.scrollLeft + w.clientWidth < w.scrollWidth - 2);
