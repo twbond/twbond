@@ -489,6 +489,7 @@ body.pdf-mode #govDay3 .tw table{min-width:0;font-size:11px}
 .kpi .d .vs,.kpi .d .wd{font-weight:400}
 .kpi .d .vs{display:inline-block}
 @media screen and (max-width:640px){body:not(.pdf-mode) .kpi .d .wd{display:none}}
+.rtwas{display:block;margin-top:2px;font-size:12px;font-weight:400;line-height:1.5;color:var(--muted)}
 .cal .ev .x{color:color-mix(in srgb,var(--muted) 80%,var(--ink))}
 .cal .ev.kC .x,.cal .ev.kF .x{color:inherit}
 .cal .ev.kC.bi::after,.cal .ev.kF.bi::after{border-color:currentColor!important}
@@ -1646,7 +1647,7 @@ const GLOSS = {
   '加權殖利率': '依成交面額加權平均的殖利率（%）。',
   '利差': '利差＝當日成交殖利率 − 對應的公債殖利率（bp）。公債殖利率在 1、2、3、5、10、20、30 年各取一點：該年期（依剩餘年限分組）當日所有央債成交（指標與非指標、等殖與處所）的面額加權平均殖利率；當日該年期無公債成交時，改用櫃買中心公布的公債理論殖利率（零息殖利率曲線，Cubic B-Spline）；再依這檔債券的剩餘年限線性內插（短於 1 年取 1 年、長於 30 年取 30 年；永續債不計算）。走勢圖為兩市場合計的面額加權平均。櫃買中心處所行情表原有的「與公債殖利率之差異點」保留在成交明細的 CSV 匯出中。',
   '債券評等': '債券本身的信用評等，取自公開資訊觀測站；沒有則顯示「–」。點欄位名稱可依評等高低排序。',
-  '發行人/保證人評等': '有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。取自公開資訊觀測站。',
+  '發行人/保證人評等': '有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。取自公開資訊觀測站。\n觀測站逐檔債券登載評等，舊債券可能沒有更新；流通在外的債券，發行人評等統一採用該公司在同一評等機構日期最近的評等（未登載者採用該公司最近的評等），原本的評等與變動日期列在下方或標籤的說明。評等日是觀測站登載的日期。',
   '次順位': '左側有色條、名稱旁有標籤的是次順位債券，依公開資訊觀測站登載的債券全名與擔保情形判斷。',
   '順位未確認': '該債券已到期下櫃，無法查詢順位。',
   '擔保': '有擔保債券，標籤為擔保機構簡稱加「保」（例如第一商業銀行保證＝一銀保；滑鼠移到標籤上可看擔保機構全名；查不到擔保機構時顯示「有擔」），依公開資訊觀測站資料判斷；與次順位同時符合時兩個標籤並列。',
@@ -1783,6 +1784,8 @@ const subTag = r => r.sub ? '<span class="tag sub">次順位</span>' : (r.subUnk
 // Shown as a tag naming the guarantor in short form + 保 (e.g. 第一商業銀行 → 一銀保); "有擔" when no guarantor is named.
 const SECURED = new Set(DATA.secured || []);
 const GUARS = DATA.guarantors || {};
+// "N/A" in the guarantor field means there is none: not a guarantor, and not secured unless the bond's own name says so
+Object.keys(GUARS).forEach(c=>{ if(/^(n\.?\/?a\.?|[-–—]+)$/i.test(GUARS[c].trim())){ delete GUARS[c]; if(!((DATA.fullNames||{})[c]||'').includes('有擔保')) SECURED.delete(c); } });
 const GUAR_SHORT = [
   ['第一商業銀行','一銀'],['合作金庫','合庫'],['華南商業銀行','華銀'],['彰化商業銀行','彰銀'],['兆豐國際商業銀行','兆豐銀'],
   ['臺灣中小企業銀行','臺企銀'],['台灣中小企業銀行','臺企銀'],['臺灣土地銀行','土銀'],['台灣土地銀行','土銀'],['臺灣銀行','臺銀'],['台灣銀行','臺銀'],
@@ -1816,13 +1819,48 @@ const GRATINGS = DATA.guarRatings || {};     // code -> [guarantor grade, agency
 const agShort = s => String(s||'').replace(/[（(〈].*$/,'').trim();
 const NO_RT = '<span class="dim">–</span>';
 const bondRating = r => { const x = RATINGS[r.code]; return x && x[0] ? [x[0], x[1]] : null; };
-const otherRating = r => {   // -> [grade, agency, who]
+// The site records the issuer's rating bond by bond, and older bonds keep the grade of their own time. Every outstanding bond of an
+// issuer therefore shows the issuer's latest grade from the same agency (a bond without one: the latest from any agency); what the grade
+// was before, and the rating date of the first record with the new grade, are told in the tips and on the bond's page.
+// RT_PAST: earlier records no longer in the data (tax id -> [grade, agency, date]), taken from the saved daily data
+const RT_PAST = {'04541302':[['twAA+','中華信評','115/01/16']], '34051920':[['twAA','中華信評','114/07/01']]};
+const rtIso = d => { const m = /^(\d+)\/(\d+)\/(\d+)$/.exec(d||''); return m ? `${+m[1]+1911}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}` : ''; };
+let RT_ISS = null;
+function issuerRatings(){   // {of: code -> issuer index (outstanding bonds only), by: issuer index -> [{g, ag, d, was, wasD, on}] newest first}
+  if(RT_ISS) return RT_ISS;
+  const I = window.ISSUE_DATA, of = {}, all = {}, rec = {}, by = {};
+  if(!I || !I.issuers) return RT_ISS = {of, by};
+  (I.issued||[]).concat(I.out||[], I.recent||[]).forEach(r=>{ if(r[3]!=null) all[r[0]] = r[3]; });
+  (I.out||[]).concat(I.recent||[]).forEach(r=>{ if(r[3]!=null) of[r[0]] = r[3]; });
+  const add = (i, g, ag, d) => { const k = agShort(ag), o = rec[i] = rec[i] || {}; (o[k] = o[k] || []).push({g, ag, d:rtIso(d)}); };
+  Object.keys(RATINGS).forEach(c=>{ const x = RATINGS[c]; if(x && x[3] && all[c]!=null) add(all[c], x[3], x[4], x[5]); });
+  I.issuers.forEach((x,i)=>{ if(rec[i]) (RT_PAST[x[1]]||[]).forEach(p=>add(i, ...p)); });
+  Object.keys(rec).forEach(i=>{ by[i] = Object.values(rec[i]).map(L=>{ L.sort((a,b)=>a.d<b.d ? -1 : a.d>b.d ? 1 : 0);
+    const now = L[L.length-1]; let k = L.length - 1; while(k > 0 && L[k-1].g===now.g) k--;
+    return {g:now.g, ag:now.ag, d:now.d, on:L[k].d, was:k ? L[k-1].g : null, wasD:k ? L[k-1].d : ''}; }).sort((a,b)=>a.d<b.d ? 1 : a.d>b.d ? -1 : 0); });
+  // the changes, for the tips
+  const ch = Object.keys(by).flatMap(i=>by[i].filter(x=>x.was).map(x=>({n:I.issuers[i][0].replace(/股份有限公司.*$/,''), x})));
+  ch.forEach(({n,x})=>{ GLOSS['評等變動：' + n] = rtChange(x); });
+  if(ch.length) GLOSS['發行人/保證人評等'] += '\n\n評等有變動的發行人：\n' + ch.map(({n,x})=>`${n}：${rtChange(x)}`).join('\n');
+  return RT_ISS = {of, by};
+}
+// under the grade on the bond's page: the change, and what the site still records for this bond when that differs
+const rtNote7 = (code, o) => { if(o[2]!=='發行人') return ''; const x = RATINGS[code] || [], own = x[3] || null, t = [];
+  if(o[3]) t.push(rtChange(o[3]));
+  if(own && own!==o[0]) t.push(`觀測站對此檔債券仍登載 ${own}（評等日 ${rtIso(x[5])}）。`);
+  if(!own && issuerRating(code)) t.push('觀測站未登載此檔債券的發行人評等，採用同公司最近的評等。');
+  return t.length ? `<span class="rtwas">${t.map(esc).join('<br>')}</span>` : ''; };
+const rtChange = x => `原為 ${x.was}（評等日 ${x.wasD}），自評等日 ${x.on} 起改為 ${x.g}（${agShort(x.ag)}）。`;
+const issuerRating = code => { const R = issuerRatings(), i = R.of[code], x = RATINGS[code], L = i!=null ? R.by[i] : null;
+  return L ? (x && x[3] ? L.find(y=>agShort(y.ag)===agShort(x[4])) : L[0]) || null : null; };
+const otherRating = r => {   // -> [grade, agency, who, issuer's record when the grade has changed]
   const g = SECURED.has(r.code) ? GRATINGS[r.code] : null;
   if(g && g[0]) return [g[0], g[1], '保證人' + (GUARS[r.code] ? '（' + guarShort(GUARS[r.code]) + '）' : '')];
+  const y = issuerRating(r.code); if(y) return [y.g, y.ag, '發行人', y.was ? y : null];
   const x = RATINGS[r.code]; return x && x[3] ? [x[3], x[4], '發行人'] : null; };
 const bondRatingCell = (v,r) => { const b = bondRating(r); return b ? `<b>${esc(b[0])}</b> <span class="rt">${esc(agShort(b[1]))}</span>` : NO_RT; };
 const otherRatingCell = (v,r) => { const o = otherRating(r); if(!o) return NO_RT;
-  return `<b>${esc(o[0])}</b> <span class="rt">${esc(agShort(o[1]))}</span> <span class="who${o[2].startsWith('保證人')?' g':''}">${esc(o[2])}</span>`; };
+  return `<b>${esc(o[0])}</b> <span class="rt">${esc(agShort(o[1]))}</span> <span class="who${o[2].startsWith('保證人')?' g':''}">${o[3] ? `<span class="tip" tabindex="0" data-tip="評等變動：${esc(ISSUE_DATA.issuers[issuerRatings().of[r.code]][0].replace(/股份有限公司.*$/,''))}">${esc(o[2])}<i class="ti">ⓘ</i></span>` : esc(o[2])}</span>`; };
 const RT_SCALE = ['AAA','AA+','AA','AA-','A+','A','A-','BBB+','BBB','BBB-','BB+','BB','BB-','B+','B','B-','CCC','CC','C','D'];
 const RT_MOODY = {Aaa:'AAA',Aa1:'AA+',Aa2:'AA',Aa3:'AA-',A1:'A+',A2:'A',A3:'A-',Baa1:'BBB+',Baa2:'BBB',Baa3:'BBB-',Ba1:'BB+',Ba2:'BB',Ba3:'BB-',B1:'B+',B2:'B',B3:'B-'};
 const gradeRank = grade => { if(!grade) return null;   // higher = better, for sorting
@@ -2102,6 +2140,7 @@ function kfPlace(ch, items, boxes){
       const x0 = Math.min(Math.max(q.x + dx - w/2, a.left + 1), a.right + (q.over||0) - w), y0 = dir ? q.y + dir*(6 + dist) + (dir<0 ? -H : 0) : q.y - H/2, b = [x0, y0, x0+w, y0+H];
       if(b[1] < a.top - 3 || b[3] > a.bottom + 1 || boxes.some(o=>b[0] < o[2]+2 && b[2] > o[0]-2 && b[1] < o[3]+1 && b[3] > o[1]-1)) continue;
       let cost = dist*0.5 + Math.abs(dx)*0.12 + (dir===0 ? 2 : (dir<0) === !!q.up ? 0 : 9);
+      if(ch.$avY!=null && b[1] < ch.$avY+2 && b[3] > ch.$avY-2) cost += 14;   // not across the average line
       for(const p of g.pts) if(p[0] > b[0]-1 && p[0] < b[2]+1 && p[1] > b[1]-1 && p[1] < b[3]+1) cost += 4;
       for(const o of g.rects){ const ox = Math.min(b[2],o[2]) - Math.max(b[0],o[0]), oy = Math.min(b[3],o[3]) - Math.max(b[1],o[1]); if(ox>0 && oy>0) cost += 40*ox*oy/(w*H); }
       if(!best || cost < best.cost) best = {cost, b, dir};
@@ -3448,7 +3487,7 @@ function bondInfoHtml(code){
   h += item('ESG 類別', ESG[code] ? esc(ESG[code][0] + (ESG[code][1] ? '（' + ESG[code][1] + '）' : '')) : '非永續發展債券');
   if(isCorp){
     h += item('債券評等', br ? esc(br[0] + '（' + agShort(br[1]) + '）') : '–');
-    h += item(orr && orr[2].startsWith('保證人') ? '保證人評等' : '發行人評等', orr ? esc(orr[0] + '（' + agShort(orr[1]) + '）') : '–');
+    h += item(orr && orr[2].startsWith('保證人') ? '保證人評等' : '發行人評等', orr ? esc(orr[0] + '（' + agShort(orr[1]) + '）') + rtNote7(code, orr) : '–');
   }
   h += item('最近成交', last ? esc(last.d) + '　' + last.hits.map(x=>`${x.m} ${fN(x.y)}%`).join('、') : `資料期間（${FIRST_DAY} 起）內無成交紀錄`, true);
   h += '</dl>';
@@ -3696,10 +3735,12 @@ function payments(o){
 }
 const ISS_OUT_END = ISS && ISS.outMonth ? addMonthsIso(ISS.outMonth + '-01', 1) : '0000';
 const Y0 = new Date().getFullYear();
-const ISS_YEARS = [Y0-4, Y0-3, Y0-2, Y0-1, Y0];
 const MAT_YEARS = [Y0, Y0+1, Y0+2, Y0+3, Y0+4, Y0+5];
 const lastIssueMonth = () => { let mx = ''; (ISS.issued||[]).forEach(r=>{ if(r[5] > mx) mx = r[5]; }); return mx; };
 lastIssueMonth.m = ISS ? lastIssueMonth().slice(0,7) : '';
+// issuance years end with the year of the latest monthly report, not with today's: in January there is no report of the new year yet
+const IY = +lastIssueMonth.m.slice(0,4) || Y0;
+const ISS_YEARS = [IY-4, IY-3, IY-2, IY-1, IY];
 // 1–11月、12月（只剩一個月時不寫成 12–12月）
 const monthSpan = (a, b) => a===b ? `${a}月` : `${a}–${b}月`;
 // issued after the month of the latest monthly report: left out of the yearly figures (market and ESG alike) and given in a line of its own
@@ -3707,7 +3748,7 @@ const afterReport = d => String(d).slice(0,7) > lastIssueMonth.m;
 const issuedSince = (el, groups) => { const g = groups.map(([t, L])=>[t, L.filter(r=>r.amt && afterReport(r.d) && r.d <= todayIso)]).filter(x=>x[1].length);
   el.style.display = g.length ? '' : 'none';
   el.textContent = g.length ? `${+lastIssueMonth.m.slice(5) % 12 + 1} 月至今另已發行：${g.map(([t, L])=>`${t} ${nBonds(L)} 檔 ${fM(sum(L,'amt'))} 億元`).join('、')}。等櫃買中心月報公布後再列入上方統計。` : ''; };
-const issYearLabel = y => { if(y!==Y0) return String(y); const lm = lastIssueMonth(); return lm && +lm.slice(0,4)===Y0 ? `${y}（${monthSpan(1, +lm.slice(5,7))}）` : String(y); };
+const issYearLabel = y => { const m = +lastIssueMonth.m.slice(5); return y===IY && m && m < 12 ? `${y}（${monthSpan(1, m)}）` : String(y); };
 const matYearLabel = y => y===Y0 && ISS.outMonth && +ISS.outMonth.slice(0,4)===Y0 ? `${y}（${monthSpan(+ISS.outMonth.slice(5,7)+1, 12)}）` : String(y);
 // adds space under the legend so the total written above the tallest bar never touches it
 const legendGap = {id:'legendGap', beforeInit(ch){ const lg = ch.legend; if(!lg || lg._gapPatched) return; const fit = lg.fit; lg.fit = function(){ fit.call(this); this.height += 20; }; lg._gapPatched = true; }};
@@ -3727,6 +3768,7 @@ const stackTotals = {id:'stackTotals', afterDatasetsDraw(ch){
     idx.forEach(i=>ctx.fillText(fmt(tots[i]), Math.max(...vis.map(k=>ch.getDatasetMeta(k).data[i].x)) + 6, ch.getDatasetMeta(vis[0]).data[i].y)); ctx.restore(); return; }
   const foc = focusOf(ch), fnt = f => (f ? '600 14px ' : '12px ') + '"IBM Plex Sans Condensed","IBM Plex Sans","Microsoft JhengHei",sans-serif';
   const av = opt.noLast || /mat/i.test(ch.canvas.id) ? null : avgOf(ch, tots);
+  ch.$avY = av ? ch.getDatasetMeta(vis[0]).vScale.getPixelForValue(av.v) : null;
   if(av){ const a = ch.chartArea, y = ch.getDatasetMeta(vis[0]).vScale.getPixelForValue(av.v), hb = ((ch.legend||{}).legendHitBoxes||[]), s = `${av.name} ${fmt(av.v)}`;
     ctx.save(); ctx.strokeStyle = ctx.fillStyle = css('--muted'); ctx.lineWidth = 1.25; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(a.left, y); ctx.lineTo(a.right, y); ctx.stroke();
     ctx.font = '12px '+KF_FONT; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; const w = ctx.measureText(s).width + 26, top = hb.length ? hb[0].top + hb[0].height/2 : 8;
@@ -3962,7 +4004,7 @@ $('q6bank').onchange = drawBank;
 const ESG_CATS = ['綠色債券','社會責任債券','可持續發展債券','可持續發展連結債券'];
 const ESG_COLOR = {}; [['綠色債券','--s2'],['社會責任債券','--s1'],['可持續發展債券','--s3'],['可持續發展連結債券','--s4']].forEach(([k,v])=>Object.defineProperty(ESG_COLOR, k, {get:()=>css(v), enumerable:true}));
 const esgCat = code => ESG[code] ? ESG[code][0] : null;
-let SEG9 = {iss:'all', mat:'all'}, SEL9 = {iss:null, mat:null}, SEL9TOP = {year:null, issuer:null}, TOP9Y = Y0, EXCL9M = false;
+let SEG9 = {iss:'all', mat:'all'}, SEL9 = {iss:null, mat:null}, SEL9TOP = {year:null, issuer:null}, TOP9Y = IY, EXCL9M = false;
 // issuer of an ESG row: issue.js issuer index first; r[9] is the issuer only on ESG_EXTRA rows (10 items) —
 // on outstanding rows (11 items) r[9] is the redemption note, so it must not be used there
 const extraIssuer9 = r => r.length===10 && r[3]==null && r[9] ? r[9] : null;
