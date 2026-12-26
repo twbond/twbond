@@ -220,12 +220,14 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
   .cal.ag .agh span{font-size:12px;font-weight:600;margin-left:8px;padding:1px 7px;border-radius:10px;background:var(--accent);color:#fff}
   .cal.ag .ev{font-size:14px;padding:7px 10px;margin-top:6px;border-left-width:4px;overflow-wrap:normal;word-break:normal}
   .cal.ag .ev .x{font-size:13px;margin-top:2px}
-  .cal.ag .ev.bi::after{content:'點一下看詳細內容 ›';display:block;font-size:12px;color:var(--muted);margin-top:3px}
-  .cal.ag .ev.bi.on::after{content:'再點一下收合'}
+  .cal.ag .ev.bi{position:relative;padding-right:30px}
+  .cal.ag .ev.bi::after{content:'';position:absolute;right:13px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+  .cal.ag .ev.bi.on::after{transform:rotate(45deg)}
   .cal.calpm .ev{font-size:14px;padding:6px 10px;max-width:none;flex:1 1 100%}
   .cal.calpm .ev .x{font-size:13px}
-  .cal.calpm .ev.bi::after{content:'點一下看詳細內容 ›';display:block;font-size:12px;color:var(--muted);margin-top:3px}
-  .cal.calpm .ev.bi.on::after{content:'再點一下收合'}
+  .cal.calpm .ev.bi{position:relative;padding-right:30px}
+  .cal.calpm .ev.bi::after{content:'';position:absolute;right:13px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+  .cal.calpm .ev.bi.on::after{transform:rotate(45deg)}
   .cal.ag #cal12d .issbox{margin:8px 0 4px}
   #cal12d{scroll-margin-top:12px}
   #cal12d .issbox{padding:10px 11px}
@@ -311,6 +313,7 @@ th,td{padding:7px 10px}
 .kpi .v{font-size:26px;font-weight:500}
 .card h2{font-size:18px;margin:0}
 h3.sub-h{font-size:14px}
+h3.sub-h.hint{font-size:13px;font-weight:400;color:var(--muted)}
 /* sections */
 .card{background:transparent;border:0;border-top:1px solid var(--line-strong);border-radius:0;padding:20px 0 6px;margin:0 0 8px}
 .card .chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 6px}
@@ -427,7 +430,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 td .who{border:0;padding:0;background:none}
 td .who.g{border:0;background:none;color:var(--sec)}
 @media screen{
-  body:not(.pdf-mode) .tw .fx{position:sticky;left:0;z-index:1}
+  body:not(.pdf-mode) .tw .fx{position:sticky;left:0;z-index:1;background-clip:padding-box}
   body:not(.pdf-mode) .tw th.fx{z-index:3}
   body:not(.pdf-mode) .tw.sl .fx{box-shadow:inset -1px 0 0 var(--line-strong)}
 }
@@ -616,7 +619,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{--px:12px;--py:10px;border-top:1px 
 .calbar .calkinds{margin-left:auto}
 #q12title{font-size:26px;font-weight:600;line-height:1.2;min-width:4.6em}
 #q12title small{margin-left:8px;font-size:14px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
-#q12kind{display:flex;flex-wrap:wrap;gap:6px;border:0;overflow:visible;border-radius:0}
+#q12kind.seg{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;background:none;box-shadow:none;overflow:visible;border-radius:0}
 #q12kind button{display:inline-flex;align-items:center;height:32px;padding:0 10px;font-size:13px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:var(--radius)}
 #q12kind button .kchip{opacity:.35;margin-right:7px}
 #q12kind button.on{color:var(--ink);font-weight:600;background:var(--card);border-color:var(--line-strong);box-shadow:none}
@@ -740,7 +743,8 @@ body.pdf-mode main{--rest:#c8d4e8}
 .ub11 .bar11{background:var(--rest)}
 .co11{font-weight:600}
 .sj11{display:block;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#tb11.tw.scroll{max-height:640px}
+@media screen and (min-width:641px){#tb11.scroll{max-height:max(560px,calc(100vh - 240px))}}
+.more11{display:flex;width:fit-content;margin:12px auto 0}.more11[hidden]{display:none}
 .hd11{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hd11 h2{flex:1}
 #card11d{scroll-margin-top:64px}
@@ -807,6 +811,7 @@ body.pdf-mode .fig11 > div + div{border-left:1px solid var(--line);border-top:0;
 #findNone{padding:22px 18px;color:var(--muted);font-size:14px}
 #findNone[hidden]{display:none}
 @media screen and (max-width:1439px){.ribbon .t span{display:none}}
+@media screen and (min-width:1280px) and (max-width:1439px){.ribbon .rb{padding:0 9px;column-gap:4px}}
 /* medium screens: yields on their own line; the range is a menu */
 @media screen and (max-width:1339px){
   .rng{display:none}.rngsel{display:inline-flex}
@@ -1093,7 +1098,7 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
     </div>
     <div class="card">
       <h2><span class="tip" data-tip="指標券">指標公債</span>成交情形</h2>
-      <p class="note" data-short="成交面額單位：億元。">依櫃買中心「指標利率行情表」公布的各年期指標公債。殖利率與漲跌取自該表；當日無成交時，櫃買中心沿用最近成交日的殖利率。成交面額單位：億元。</p>
+      <p class="note" data-short="成交面額單位：億元。">依櫃買中心「指標利率行情表」公布的各年期指標公債。殖利率與漲跌取自該表；當日無成交時，櫃買中心沿用最近成交日的殖利率，漲跌則以「–」表示。成交面額單位：億元。</p>
       <div class="tw" id="tbBench1"></div>
     </div>
     <div class="card">
@@ -1338,6 +1343,7 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
       </div>
       <div class="row qk"><span class="note">指標公債：</span><div class="seg" id="q4b"></div></div>
       <div id="info4" class="note"></div>
+      <div id="day4"></div>
       <div class="chartbox" id="cb4" style="display:none"><canvas id="c4"></canvas></div>
       <h3 class="sub-h" id="h4R" style="display:none">歷史成交紀錄</h3>
       <div class="tw scroll" id="tb4"></div>
@@ -1414,7 +1420,7 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
           <div><h3 class="sub-h">過去 5 年發行金額（億元，依發行年期）</h3><div class="chartbox" style="height:300px"><canvas id="c6coIss"></canvas></div></div>
           <div><h3 class="sub-h">未來 5 年到期金額（億元，依發行年期）</h3><div class="chartbox" style="height:300px"><canvas id="c6coMat"></canvas></div></div>
         </div>
-        <h3 class="sub-h" id="q6coSelTitle">點選上方圖表的年度，查看該年度的債券</h3>
+        <h3 class="sub-h hint" id="q6coSelTitle">點選上方圖表的年度，查看該年度的債券</h3>
         <div class="tw scroll" id="tb6co"></div>
       </div>
     </div>
@@ -1462,13 +1468,13 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
         <div><h3 class="sub-h">過去 5 年發行金額（億元，依 ESG 類別）</h3>
           <div class="seg seg9" data-for="iss"><button class="on" data-v="all">全部</button><button data-v="綠色債券">綠色</button><button data-v="社會責任債券">社會責任</button><button data-v="可持續發展債券">可持續發展</button><button data-v="可持續發展連結債券">永續連結</button></div>
           <div class="chartbox" style="height:300px"><canvas id="c9iss"></canvas></div>
-          <h3 class="sub-h" id="q9selIss">點選上方圖表的年度，查看該年度發行的 ESG 債券</h3>
+          <h3 class="sub-h hint" id="q9selIss">點選上方圖表的年度，查看該年度發行的 ESG 債券</h3>
           <div class="tw scroll" id="tb9selIss"></div>
           <div class="tw" id="tb9iss"></div></div>
         <div><h3 class="sub-h">未來 5 年到期金額（億元，依 ESG 類別）</h3>
           <div class="seg seg9" data-for="mat"><button class="on" data-v="all">全部</button><button data-v="綠色債券">綠色</button><button data-v="社會責任債券">社會責任</button><button data-v="可持續發展債券">可持續發展</button><button data-v="可持續發展連結債券">永續連結</button></div>
           <div class="chartbox" style="height:300px"><canvas id="c9mat"></canvas></div>
-          <h3 class="sub-h" id="q9selMat">點選上方圖表的年度，查看該年度到期的 ESG 債券</h3>
+          <h3 class="sub-h hint" id="q9selMat">點選上方圖表的年度，查看該年度到期的 ESG 債券</h3>
           <div class="tw scroll" id="tb9selMat"></div>
           <div class="tw" id="tb9mat"></div></div>
       </div>
@@ -1479,7 +1485,7 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
       <div class="row" style="align-items:center;gap:12px"><div class="seg" id="q9topYear" style="margin:0"></div><div class="seg" style="margin:0"><button id="q9exclM" title="按下後五大發行人排名與統計不含地方政府債">排除地方政府債</button></div></div>
       <div id="q9topInfo" class="note"></div>
       <div class="tw" id="q9top"></div>
-      <h3 class="sub-h" id="q9topTitle">點選上方的發行人，查看該年度發行的 ESG 債券</h3>
+      <h3 class="sub-h hint" id="q9topTitle">點選上方的發行人，查看該年度發行的 ESG 債券</h3>
       <div class="tw scroll" id="tb9top"></div>
     </div>
   </section>
@@ -1558,7 +1564,8 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
     </div>
     <div class="card">
       <h2>各公司最近一次決議</h2>
-      <div class="tw scroll" id="tb11"></div>
+      <div class="tw" id="tb11"></div>
+      <button type="button" class="btn more11" id="b11all" hidden></button>
     </div>
     <div class="card" id="card11d" style="display:none">
       <div class="hd11"><h2 id="h11d"></h2><button type="button" class="btn" id="x11d">收合</button></div>
@@ -1615,7 +1622,7 @@ const $ = id => document.getElementById(id);
 
 // ---------- glossary tips & collapsible notes ----------
 const GLOSS = {
-  '指標券': '櫃買中心「指標利率行情表」公布的各年期指標公債。殖利率與漲跌取自該表；當日無成交時，櫃買中心沿用最近成交日的殖利率。',
+  '指標券': '櫃買中心「指標利率行情表」公布的各年期指標公債。殖利率與漲跌取自該表；當日無成交時，櫃買中心沿用最近成交日的殖利率，漲跌則以「–」表示。',
   '非指標券': '指標券以外的中央政府公債，依剩餘年限歸入最接近的年期：\n1.5 年以下 → 1 年期（櫃買中心沒有 1 年期指標券，此年期只有非指標券）\n1.5–2.5 年 → 2 年期\n2.5–4 年 → 3 年期（櫃買中心沒有 3 年期指標券，此年期只有非指標券）\n4–6 年 → 5 年期\n6–12 年 → 10 年期\n12–25 年 → 20 年期\n25 年以上 → 30 年期\n（區間含上限，例如剛好 4 年歸入 3 年期）',
   '等殖': '櫃買中心等殖成交系統的成交。',
   '處所': '營業處所議價的成交。',
@@ -1734,7 +1741,10 @@ const fBp = (v, r) => { const h = fChg(toBp(v), 2); if(v==null || !r) return h;
 // the same for the benchmark bond of a tenor on day d: the quote of the day before names the previous trade
 function benchPrev(d, t){ const i = DAYS.findIndex(x=>x.d===d), get = k => ((DAYS[k]||{}).b||[]).find(x=>x[0]===t), b = get(i), p = get(i-1), iso = x => String(x[6]||'').replace(/\//g,'-');
   if(!b || !p || !p[6] || p[1]!==b[1] || iso(b)!==d) return null; const q = iso(p), j = DAYS.findIndex(x=>x.d===q); return {d:q, far: j<0 || i-j > 20}; }
-const fBench = (v, d, t) => { const h = fChg(v,2), p = v==null ? null : benchPrev(d, t); return p ? cmpNote(h, d, p.d, p.far) : h; };
+// TPEx repeats the last quote with a change of 0 on days without a trade: that is no figure, not "unchanged"
+const fBench = (v, d, t) => { const b = ((DAYS.find(x=>x.d===d)||{}).b||[]).find(x=>x[0]===t);
+  if(b && b[6] && String(b[6]).replace(/\//g,'-')!==d) return '<span title="當日無成交">–</span>';
+  const h = fChg(v,2), p = v==null ? null : benchPrev(d, t); return p ? cmpNote(h, d, p.d, p.far) : h; };
 // yield trading range: lowest to highest traded yield (one record, or a group of records)
 const yRange = rows => { let lo = null, hi = null;
   rows.forEach(r=>{ if(r.yLow>0 && (lo==null || r.yLow<lo)) lo = r.yLow; if(r.yHigh>0 && (hi==null || r.yHigh>hi)) hi = r.yHigh; });
@@ -1973,6 +1983,14 @@ function quickBonds(id, code, pick){
   const el = $(id), L = (DAYS[DAYS.length-1].b||[]).filter(b=>b[1]);
   el.innerHTML = L.map(b=>`<button type="button" data-v="${esc(b[1])}" class="${b[1]===code?'on':''}">${b[0]} 年 ${esc(b[1])}</button>`).join('');
   el.querySelectorAll('button').forEach(b=>b.onclick = ()=>pick(b.dataset.v));
+}
+// before anything is looked up: the bonds traded on a day, largest first; a click looks one up
+function dayBonds(el, day, pick){
+  const g = {}; (day ? recs(day) : []).forEach(r=>(g[r.code] = g[r.code] || []).push(r));
+  const N = 20, L = Object.entries(g).map(([code,R])=>({code, name:R[0].name, type:R[0].type, sub:R[0].sub, subUnknown:R[0].subUnknown, dy:R[0].dy, face:sum(R), y:wavg(R,'yAvg'), mk:[...new Set(R.map(r=>MKT[r.mkt]))].join('、')})).sort((a,b)=>b.face-a.face);
+  if(!L.length){ el.innerHTML = ''; return; }
+  el.innerHTML = `<h3 class="sub-h">${esc(day.d)} 成交的債券<span class="dim">　${L.length > N ? `成交面額最大的 ${N} 檔，共 ${L.length} 檔` : `${L.length} 檔`}</span></h3><p class="note">點選任一檔即可查詢。</p><div class="tw"></div>`;
+  table(el.lastElementChild, [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'type',t:'種類',l:1},{k:'mk',t:'市場',l:1},{k:'dy',t:'剩餘年限',f:v=>fN(v,2)},{k:'face',t:'成交面額(億)',f:fY},{k:'y',t:'平均殖利率%',f:v=>fN(v)}], L.slice(0,N), {sort:'face', onClick:r=>pick(r.code)});
 }
 // cols: b = draw a small bar before the figure (length = share of the column's largest; 'net': red above zero, green below)
 function table(el, cols, rows, opt={}){
@@ -3146,7 +3164,8 @@ function renderT4(){
   // chart and history appear only after a successful query (no empty chart area before that)
   const show4 = on => { $('cb4').style.display = on ? '' : 'none'; $('h4R').style.display = on ? '' : 'none'; if(!on){ $('tb4').innerHTML=''; if(charts.c4){charts.c4.destroy(); delete charts.c4;} } };
   const quick = c => quickBonds('q4b', c, v=>{ $('q4').value = v; renderT4(); }); quick(null);
-  if(!q){ $('info4').textContent='請輸入債券代號或名稱。'; show4(false); return; }
+  $('day4').innerHTML = '';
+  if(!q){ $('info4').textContent = ''; show4(false); dayBonds($('day4'), rangeDays().slice(-1)[0], c=>{ $('q4').value = c; renderT4(); syncUrl(); $('q4').closest('.card').scrollIntoView({block:'nearest'}); }); return; }
   let code = NAMES[q.toUpperCase()] ? q.toUpperCase() : Object.keys(NAMES).find(c=>NAMES[c]===q) || Object.keys(NAMES).find(c=>NAMES[c].includes(q));
   if(!code){ $('info4').textContent='找不到符合的債券。'; show4(false); return; }
   show4(true);
@@ -3284,6 +3303,7 @@ const T5COLS = [
   {k:'face',t:'成交面額(億)',f:fY},{k:'yAvg',t:'平均殖利率',f:v=>fN(v)},{k:'yHigh',t:'最高殖利率',f:v=>fN(v)},{k:'yLow',t:'最低殖利率',f:v=>fN(v)},{k:'yChg',t:'殖利率漲跌(bp)',f:fBp},
   {k:'rp',t:'利差(bp)',f:v=>fN(v,2)},{k:'pAvg',t:'平均百元價',f:v=>fN(v)},{k:'type',t:'種類',l:1},{k:'count',t:'筆數',f:fI}];
 // follows the top 資料日期 + 歷史區間 (當天 = one day; other ranges = every trade record in the range, newest first)
+const PHONE5 = matchMedia('(max-width:640px)'); PHONE5.addEventListener('change', ()=>{ if(cur==='t5' && !document.body.classList.contains('pdf-mode')) renderT5(); });
 const T5_MAX = 1000;   // rows drawn on screen for long ranges (the CSV export always has every row)
 function renderT5(){
   const m = $('f5Mkt').value, t = $('f5Type').value, s = $('f5Sub').value, q = $('f5Q').value.trim().toUpperCase();
@@ -3294,7 +3314,8 @@ function renderT5(){
   { const a = sum(T5ROWS), e = sum(T5ROWS.filter(r=>r.mkt==='E'));
     $('sum5').innerHTML = figs([{k:'合計成交面額', v:fY(a), u:'億元', s:'依目前篩選條件'}, {k:'等殖', v:fY(e), u:'億元', s:pctTxt(e,a), c:'var(--accent)'}, {k:'處所', v:fY(a-e), u:'億元', s:pctTxt(a-e,a), c:'var(--rest)'},
       {k:'明細筆數', v:T5ROWS.length.toLocaleString('zh-TW'), u:'筆', s:`${new Set(T5ROWS.map(r=>r.code)).size} 檔債券`}], [[pctOf(e,a)],[pctOf(a-e,a),'var(--rest)']]); }
-  const cols = multi ? [{k:'d',t:'成交日期',l:1}].concat(T5COLS) : T5COLS;
+  const base5 = PHONE5.matches ? ['code','name'].map(k=>T5COLS.find(c=>c.k===k)).concat(T5COLS.filter(c=>c.k!=='code' && c.k!=='name')) : T5COLS;   // narrow screens: which bond it is comes first
+  const cols = multi ? [{k:'d',t:'成交日期',l:1}].concat(base5) : base5;
   if(!multi && $('tb5')._sort && $('tb5')._sort.k==='d') $('tb5')._sort = null;
   table($('tb5'), cols, T5ROWS, {sort: multi ? 'd' : 'face', limit: multi ? T5_MAX : 0,
     rowClass:r=>[subRow(r), r.code===SEL5 ? 'sel' : ''].filter(Boolean).join(' '),
@@ -3484,7 +3505,7 @@ function list7(q, co, L, gone){
 function renderT7(){
   const q = $('q7').value.trim();
   const quick = c => quickBonds('q7b', c, v=>{ $('q7').value = v; renderT7(); }); quick(null);
-  if(!q){ $('info7').innerHTML = '<p class="note">請輸入債券代號、名稱或發行公司。</p>'; return; }
+  if(!q){ dayBonds($('info7'), BY_DATE[lastDataDay], c=>{ $('q7').value = c; renderT7(); syncUrl(); window.scrollTo(0, 0); }); return; }
   const I = window.ISSUE_DATA || {};
   const U = q.toUpperCase();
   const known = c => NAMES[c] || (I.out||[]).some(o=>o[0]===c) || (I.issued||[]).concat(I.recent||[]).some(r=>r[0]===c);
@@ -3832,6 +3853,7 @@ function drawCompany(){
 }
 function drawCompanyTable(cd){
   const el = $('tb6co');
+  $('q6coSelTitle').classList.toggle('hint', !SEL6.kind);
   if(!SEL6.kind){ $('q6coSelTitle').textContent = '點選上方圖表的年度，查看該年度的債券'; el.innerHTML = ''; return; }
   const base = [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'idate',t:'發行日',l:1},{k:'mat',t:'到期日',l:1,f:v=>v||'無到期日'},{k:'term',t:'年期',f:v=>v==null?'–':fN(v,2).replace(/\.?0+$/,'')+' 年'},{k:'cpn',t:'票面利率%',f:v=>fN(v,4)}];
   const tail = [guarCol, subCol, ...RATING_COLS];
@@ -3942,6 +3964,7 @@ const base9 = [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:(v,r)=>esc(v
 function drawT9Sel(d){
   const [c0, c1, c2, ...rest] = base9;   // 代號、名稱、ESG 類別 | 發行人…
   const ei = $('tb9selIss'), em = $('tb9selMat');
+  $('q9selIss').classList.toggle('hint', SEL9.iss==null); $('q9selMat').classList.toggle('hint', SEL9.mat==null);
   if(SEL9.iss==null){ $('q9selIss').textContent = '點選上方圖表的年度，查看該年度發行的 ESG 債券'; ei.innerHTML = ''; }
   else {
     const rows = issRows9(d.iss[SEL9.iss]);
@@ -3977,6 +4000,7 @@ function drawT9Top(d){
       onClick:x=>{ SEL9TOP = SEL9TOP.issuer===x.k ? {year:null, issuer:null} : {year:Y, issuer:x.k}; drawT9Top(d); if(SEL9TOP.issuer) $('q9topTitle').scrollIntoView({behavior:'smooth', block:'nearest'}); }});
   if(!top.length) $('q9top').querySelector('td.empty').textContent = '沒有發行';
   const el = $('tb9top');
+  $('q9topTitle').classList.toggle('hint', !SEL9TOP.issuer);
   if(!SEL9TOP.issuer){ $('q9topTitle').textContent = '點選上方的發行人，查看該年度發行的 ESG 債券'; el.innerHTML = ''; return; }
   const rows = issRows9(d.iss[SEL9TOP.year].filter(r=>issuerKey9(r)===SEL9TOP.issuer));
   if(!rows.length){ SEL9TOP = {year:null, issuer:null}; drawT9Top(d); return; }
@@ -4299,7 +4323,12 @@ function renderT11(){
     {k:'amt',t:'決議額度(億)',f:f2},{k:'used',t:'已發行面額(億)',f:(v,r)=>r.matched?f2(v):'–'},{k:'left',t:'剩餘額度(億)',f:leftCell,sv:r=>r.matched?r.left:null},
     {k:'rate',t:'使用率%',f:useBar,sv:r=>r.matched?r.rate:null},{k:'n',t:'已發行檔數',c:1,f:(v,r)=>r.matched?v:'–'},{k:'shelf',t:'總括申報',c:1,f:v=>v==='Y'?'是':v==='N'?'否':'–'},
     {k:'exp',t:'推定有效至',l:1,f:(v,r)=>live(r) ? esc(v) : `<span class="dim">${esc(v)} 已過</span>`},{k:'subj',t:'公告主旨',l:1,f:v=>`<span class="dim sj11" title="${esc(v)}">${esc(v)}</span>`}];
-  table($('tb11'), cols, R, {sort:'bd', rowClass:r=>r.key===SEL11.key?'sel':'', onClick:r=>pick(r.key)});
+  const cutTo = 20, paper = document.body.classList.contains('pdf-mode'), cut = !SEL11.all && !paper && R.length > cutTo, more11 = $('b11all');   // paper: every company
+  $('tb11').classList.toggle('scroll', !!SEL11.all && !paper && R.length > cutTo);
+  more11.hidden = R.length <= cutTo; more11.textContent = SEL11.all ? `只列前 ${cutTo} 家` : `顯示全部 ${R.length} 家（目前列出 ${cutTo} 家）`;
+  more11.setAttribute('aria-expanded', !!SEL11.all); more11.setAttribute('aria-controls', 'tb11');
+  more11.onclick = () => { SEL11.all = !SEL11.all; renderT11(); if(!SEL11.all) $('tb11').closest('.card').scrollIntoView({block:'start'}); };
+  table($('tb11'), cols, R, {sort:'bd', limit:cut ? cutTo : 0, rowClass:r=>r.key===SEL11.key?'sel':'', onClick:r=>pick(r.key)});
   if(!R.length) $('tb11').innerHTML = `<p class="note">${BRD.length ? '沒有符合條件的董事會決議。' : '尚無董事會決議資料（data.js 未含 board）。'}</p>`;
   const s =SEL11.key ? BOARD11.find(r=>r.key===SEL11.key) : null;
   $('card11d').style.display = s ? '' : 'none';
