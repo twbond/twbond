@@ -486,6 +486,12 @@ body.pdf-mode #govDay3 .tw table{min-width:0;font-size:11px}
 .card h2{font-size:18px;line-height:1.35}
 .kpi .v{font-size:26px}
 .kpi .d{word-break:keep-all}
+.kpi .d .vs,.kpi .d .wd{font-weight:400}
+.kpi .d .vs{display:inline-block}
+@media screen and (max-width:640px){body:not(.pdf-mode) .kpi .d .wd{display:none}}
+.copick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.nodeal{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 4px}
+.nodeal p{margin:0 4px 0 0;font-size:14px}
 .kpi .u{white-space:nowrap}
 /* choices: the chosen one is outlined and tinted, so that the figures stay the strongest thing on the sheet */
 .seg button.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -1909,6 +1915,8 @@ function applyDate(){
 }
 applyDate();
 const curDay = () => BY_DATE[selDate.value];
+// the same day n months earlier; a month without that day gives its last day (31 March -> 28 February)
+function monthsBack(d, n){ const m = +d.slice(0,4)*12 + (+d.slice(5,7)) - 1 - n, y = Math.floor(m/12), k = m - y*12; return `${y}-${String(k+1).padStart(2,'0')}-${String(Math.min(+d.slice(8,10), new Date(Date.UTC(y, k+1, 0)).getUTCDate())).padStart(2,'0')}`; }
 function rangeDays(){
   const end = selDate.value, v = selRange.value;
   if(v==='custom'){
@@ -1923,9 +1931,7 @@ function rangeDays(){
   if(v.endsWith('d')){ // last N trading days up to the selected date
     return DAYS.filter(d=>d.d<=end).slice(-parseInt(v,10));
   }
-  const dt = new Date(end);
-  dt.setMonth(dt.getMonth()-Number(v));
-  const start = dt.toISOString().slice(0,10);
+  const start = monthsBack(end, Number(v));
   return DAYS.filter(d=>d.d>start && d.d<=end);
 }
 const monthly = () => {
@@ -1934,7 +1940,7 @@ const monthly = () => {
   return /^\d+$/.test(v) && Number(v) > 6;
 };
 // trend charts: a single day would be one dot, so they show the month up to it
-const trendDays = () => { const r = rangeDays(); if(r.length!==1) return r; const end = r[0].d, a = new Date(end); a.setMonth(a.getMonth()-1); const from = a.toISOString().slice(0,10); return DAYS.filter(d=>d.d > from && d.d <= end); };
+const trendDays = () => { const r = rangeDays(); if(r.length!==1) return r; const end = r[0].d, from = monthsBack(end, 1); return DAYS.filter(d=>d.d > from && d.d <= end); };
 const TREND_IDS = ['c1','c1np2','c2a','c2b','c2i','c2is','c2iv','c3a','c3b','c3r2'];
 const TREND_P = {};   // chart -> its note (kept here: other elements may be put between the two later)
 function trendNotes(){ const T = rangeDays().length===1 ? trendDays() : [], md = d => d.d.slice(5).replace('-','/');
@@ -1948,6 +1954,8 @@ function rangeLabel(){
   const name = selRange.value==='custom' ? '' : selRange.options[selRange.selectedIndex].text + '：';
   return `${name}${r[0].d} 至 ${r[r.length-1].d}（${r.length} 個交易日）`;
 }
+const PERIOD0 = ['t1','t2','t3'];   // these show the data date when the chosen period has no trading day
+const periodText = () => rangeDays().length || !PERIOD0.includes(cur) ? rangeLabel() : `所選區間沒有資料，以下改列 ${selDate.value}（單日）`;
 function groupKeys(days){ // returns [{key, days:[]}]
   const m = new Map();
   days.forEach(d=>{ const k = monthly()? d.d.slice(0,7) : d.d; if(!m.has(k)) m.set(k,[]); m.get(k).push(d); });
@@ -2369,13 +2377,13 @@ function renderT1(){
   const metrics = rr => { const e = rr.filter(r=>r.mkt==='E'), o = rr.filter(r=>r.mkt==='O');
     return {all:sum(rr), e:sum(e), o:sum(o), n:new Set(rr.map(r=>r.code)).size, c:sum(o,'count')}; };
   const M = metrics(R), P = PD.length ? metrics(PD.flatMap(d=>recs(d))) : null;
-  const cmpLabel = single ? `較前一交易日${PD.length?' '+PD[0].d.slice(5).replace('-','/'):''}` : `較前 ${PD.length} 個交易日`;
+  const cmpLabel = single ? PD.length ? `較<span class="wd">前一交易日</span> ${PD[0].d.slice(5).replace('-','/')}` : '較前一交易日' : `較前 ${PD.length} 個交易日`;
   const delta = (cur, prev) => {
     if(prev==null) return '';
     if(!prev) return `<div class="d">${cmpLabel}：前期無成交</div>`;
     const p = (cur-prev)/prev*100;
     const cls = p>0 ? 'up' : p<0 ? 'down' : '';
-    return `<div class="d"><span class="${cls}">${p>0?'▲':p<0?'▼':'－'} ${Math.abs(p).toFixed(1)}%</span>　${cmpLabel}</div>`;
+    return `<div class="d"><span class="${cls}">${p>0?'▲':p<0?'▼':'－'} ${Math.abs(p).toFixed(1)}%</span>　<span class="vs">${cmpLabel}</span></div>`;
   };
   const kpi = (k,v,u,cur,prev) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div>${P?delta(cur,prev):''}</div>`;
   $('kpi1').innerHTML = kpi('合計成交面額', fY(M.all), '億元', M.all, P&&P.all) + kpi('等殖成交面額', fY(M.e), '億元', M.e, P&&P.e) + kpi('處所成交面額', fY(M.o), '億元', M.o, P&&P.o)
@@ -2524,7 +2532,7 @@ function drawNetPos(){
 function drawYieldCurve(id='c1y'){
   let RD = rangeDays(); if(!RD.length) RD = [curDay()];
   const single = RD.length === 1, day = RD[RD.length-1];
-  const dayBefore = (n, unit) => { const dt = new Date(day.d); if(unit==='d') dt.setDate(dt.getDate()-n); else dt.setMonth(dt.getMonth()-n); const s = dt.toISOString().slice(0,10); const c = DAYS.filter(x=>x.d<=s); return c[c.length-1]; };
+  const dayBefore = (n, unit) => { const dt = new Date(day.d); dt.setDate(dt.getDate()-n); const s = unit==='d' ? dt.toISOString().slice(0,10) : monthsBack(day.d, n); const c = DAYS.filter(x=>x.d<=s); return c[c.length-1]; };
   const curvePts = dd => dd ? TENORS.map(t=>{ const b=(dd.b||[]).find(x=>x[0]===t); return b && b[2]!=null ? {x:t, y:b[2], code:b[1]} : null; }).filter(Boolean) : [];
   const wk = dayBefore(7,'d'), mo = dayBefore(1,'m');
   const ds = [{type:'line', label:`${day.d}（${single?'資料日期':'區間結束日'}）`, endLabel:day.d.slice(5).replace('-','/'), data:curvePts(day), borderColor:css('--accent'), backgroundColor:css('--accent'), borderWidth:2.6, pointRadius:4, tension:0.25}];
@@ -2554,7 +2562,7 @@ function drawNcd(){
   if(!all.length){ $('tb2n').hidden = false; $('f2n').closest('h3').hidden = true; $('tb2n').innerHTML = '<p class="note">尚無 NCD 標售資料（下次資料更新後會出現）。</p>'; return; }
   const last = all[all.length-1];
   let from = '0000';
-  if(SEL2NR!=='all'){ const dt = new Date(last); dt.setMonth(dt.getMonth() - Number(SEL2NR)); from = dt.toISOString().slice(0,10); }
+  if(SEL2NR!=='all')from = monthsBack(last, Number(SEL2NR));
   const ts = d => Date.parse(d + 'T00:00:00');
   const ds = [];
   KS.forEach(o=>{ const rows = (NCD[o.k]||[]).filter(r=>r[0]>=from), col = css(o.c);
@@ -2666,7 +2674,7 @@ function drawBenchPos(){
   const upto = BP.filter(r=>r.d<=end), dl = upto.length ? upto[upto.length-1].d : null;
   $('note2p').textContent = dl ? `資料日期 ${dl}（櫃買中心依前一日餘額統計）` : '';
   if(!dl){ $('tb2p').innerHTML = ''; return; }
-  const back = (n, unit) => { const dt = new Date(dl); unit==='d' ? dt.setDate(dt.getDate()-n) : dt.setMonth(dt.getMonth()-n); const iso = dt.toISOString().slice(0,10); const p = upto.filter(r=>r.d<=iso); return p.length ? p[p.length-1].d : null; };
+  const back = (n, unit) => { const dt = new Date(dl); dt.setDate(dt.getDate()-n); const iso = unit==='d' ? dt.toISOString().slice(0,10) : monthsBack(dl, n); const p = upto.filter(r=>r.d<=iso); return p.length ? p[p.length-1].d : null; };
   const dW = back(7,'d'), dM = back(1,'m');
   const at = (d, t) => d ? upto.find(r=>r.d===d && r.t===t) : null;
   const chg = (cur, old) => !old ? null : old.c!==cur.c ? '換券' : (cur.v[SEL2PC] - old.v[SEL2PC]);
@@ -2909,7 +2917,7 @@ function renderT3(){
   const kpi = (k,v,d,u='億元') => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div><div class="d">${d}</div></div>`;
   const C = RK.filter(r=>r.type==='公司債'), F = RK.filter(r=>r.type==='金融債');
   const rp = wavg(RK,'rp');
-  const nOf = a => `${new Set(a.map(r=>r.code)).size} 檔`, onM = (a,m) => sum(a.filter(r=>r.mkt===m)), all3 = sum(RK);
+  const nOf = a => `${fI(new Set(a.map(r=>r.code)).size)} 檔`, onM = (a,m) => sum(a.filter(r=>r.mkt===m)), all3 = sum(RK);
   const mkt = m => `公司債 ${fY(onM(C,m))}、金融債 ${fY(onM(F,m))}`;
   $('kpi3').innerHTML = kpi('公司債成交面額', fY(sum(C)), `${pctTxt(sum(C), all3)}，${nOf(C)}`) + kpi('金融債成交面額', fY(sum(F)), `${pctTxt(sum(F), all3)}，${nOf(F)}`)
     + kpi('等殖成交面額', fY(onM(RK,'E')), mkt('E')) + kpi('處所成交面額', fY(onM(RK,'O')), mkt('O'))
@@ -3051,7 +3059,7 @@ function drawCoCurve(){
   let RD = rangeDays(); if(!RD.length) RD = [curDay()];
   const end = RD[RD.length-1].d, d0 = coDate(end);
   if(!d0){ $('note3r').textContent = `${end} 以前沒有公司債參考利率資料。`; return; }
-  const before = (n, unit) => { const dt = new Date(d0); if(unit==='d') dt.setDate(dt.getDate()-n); else dt.setMonth(dt.getMonth()-n); return coDate(dt.toISOString().slice(0,10)); };
+  const before = (n, unit) => { if(unit!=='d') return coDate(monthsBack(d0, n)); const dt = new Date(d0); dt.setDate(dt.getDate()-n); return coDate(dt.toISOString().slice(0,10)); };
   const cmp = SEL3RC==='wk' ? before(7,'d') : SEL3RC==='mo' ? before(1,'m') : SEL3RC==='start' && RD.length>1 ? coDate(RD[0].d) : null;
   const md = d => d.slice(5).replace('-','/');
   $('note3r').textContent = `資料日期 ${d0}` + (d0!==end ? `（${end} 櫃買中心尚未公布或無資料，改用最近一日）` : '') + (cmp ? `；比較日 ${cmp}` : SEL3RC==='start' && RD.length<2 ? '；只選一天時沒有區間起始日可比較' : '');
@@ -3159,6 +3167,41 @@ const NAMES = {};
 if(OLD) Object.assign(NAMES, OLD.names);
 else DAYS.forEach(d=>{ (d.e||[]).forEach(r=>NAMES[r[0]]=r[1]); (d.o||[]).forEach(r=>NAMES[r[0]]=r[1]); });
 $('dl4').innerHTML = Object.keys(NAMES).sort().map(c=>`<option value="${esc(c)}">${esc(NAMES[c])}</option>`).join('');
+// ---------- what a typed name means (shared by the lookup boxes) ----------
+const normQ = s => String(s||'').normalize('NFKC').replace(/臺/g,'台').replace(/\s/g,'').toUpperCase();   // 臺/台, full-width letters and spaces are the same
+const allNames = () => allNames.m || (allNames.m = (()=>{ const I = window.ISSUE_DATA || {}, m = Object.assign({}, NAMES); (I.out||[]).concat(I.recent||[], I.issued||[]).forEach(o=>{ if(!m[o[0]]) m[o[0]] = o[2]; }); return m; })());
+// issuers meant by a name, short name, stock code or tax number, out of L ({i,name,id,stock}): [] none, one, or several to choose from
+function findCos(q, L){
+  const n = normQ(q); if(!n) return [];
+  if(/^\d+$/.test(n)) return L.filter(x=>x.id===n || x.stock===n);
+  const same = L.filter(x=>normQ(x.name)===n); if(same.length) return same;
+  if(!findCos.al){ const al = findCos.al = {}, add = (k, v) => (al[k] = al[k] || new Set()).add(v);   // short names: the buttons, and 公開資訊觀測站's (by stock code)
+    $('q4iFav').querySelectorAll('button').forEach(b=>add(normQ(b.textContent), normQ(b.dataset.q)));
+    (DATA.board||[]).forEach(b=>{ if(b[1] && b[2]) add(normQ(b[2]), '#'+b[1]); }); }
+  const al = findCos.al[n], stem = n.replace(/股份有限公司|有限公司|公司/g,'') || n;
+  let H = L.filter(x=>normQ(x.name).includes(stem) || (al && (al.has(normQ(x.name)) || (x.stock && al.has('#'+x.stock)))));
+  if(H.length || n.length < 2) return H;
+  const by = new Set(Object.keys(ISSUER4.map).filter(c=>normQ(allNames()[c]).includes(n)).map(c=>ISSUER4.map[c]));   // as written in bond names (中鋼)
+  H = L.filter(x=>by.has(x.i)); if(H.length || n.length < 3) return H;
+  return L.filter(x=>{ const m = normQ(x.name); if(m[0]!==n[0]) return false; let k = 0; for(const ch of m) if(ch===n[k]) k++; return k===n.length; });   // 中信金: its letters in order
+}
+const coAsk = H => `<p class="note">找到 ${H.length} 家發行公司，請選擇：</p><div class="copick">${H.slice(0,30).map(x=>`<button type="button" class="btn" data-i="${x.i}">${esc(x.name)}</button>`).join('')}</div>`;
+const coAskOn = (el, H, pick) => el.querySelectorAll('.copick button').forEach(b=>b.onclick = ()=>pick(H.find(x=>x.i===+b.dataset.i)));
+const lastTradeOf = has => { const end = selDate.value; let m = ''; [DAYS, PAST].forEach(L=>{ for(let i=L.length-1; i>=0; i--){ const d = L[i]; if(d.d > end) continue; if(d.d <= m) break; if([d.e, d.o].some(g=>(g||[]).some(r=>has(r[0])))){ m = d.d; break; } } }); return m; };
+// nothing traded in the period: say so, name the latest trade and offer a period that has it
+function noTrade(el, has){
+  const last = lastTradeOf(has), r = last && ['12','36','60'].find(v=>monthsBack(selDate.value, +v) < last);
+  el.innerHTML = `<div class="nodeal"><p>${esc(rangeLabel())}沒有成交。${last ? `最近一次成交：${esc(last)}。` : `${esc(FIRST_DAY)} 起都沒有成交紀錄。`}</p>${last ? `<button type="button" class="btn">改看${r ? `${[...selRange.options].find(o=>o.value===r).text}` : ` ${esc(last)} 當天`}</button>` : ''}</div>`;
+  const b = el.querySelector('button'); if(b) b.onclick = () => { if(r) setRange(r); else { selRange.value = '1d'; selRange.onchange(); setDate(last); } };
+}
+// several bonds fit: list them, the most recently traded first
+function pick4(q, L){
+  const last = {}; PAST.forEach(d=>[d.e, d.o].forEach(g=>(g||[]).forEach(r=>last[r[0]] = d.d)));
+  const N = 200, nm = allNames(), rows = L.map(c=>({code:c, name:nm[c], type:typeOf(c), sub:SUB.has(c), last:last[c]||''})).sort((a,b)=>b.last.localeCompare(a.last) || a.code.localeCompare(b.code));
+  $('info4').textContent = '';
+  $('day4').innerHTML = `<h3 class="sub-h">符合「${esc(q)}」的債券<span class="dim">　${rows.length > N ? `列出最近成交的 ${N} 檔，共 ${fI(rows.length)} 檔` : `${rows.length} 檔`}</span></h3><p class="note">點選任一檔可看成交紀錄。</p><div class="tw scroll"></div>`;
+  table($('day4').lastElementChild, [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'type',t:'種類',l:1},{k:'last',t:'最近成交日',l:1,f:v=>esc(v||'–')}], rows.slice(0,N), {sort:'last', onClick:r=>{ $('q4').value = r.code; renderT4(); syncUrl(); $('q4').closest('.card').scrollIntoView({block:'nearest'}); }});
+}
 function renderT4(){
   const q = $('q4').value.trim();
   // chart and history appear only after a successful query (no empty chart area before that)
@@ -3166,16 +3209,27 @@ function renderT4(){
   const quick = c => quickBonds('q4b', c, v=>{ $('q4').value = v; renderT4(); }); quick(null);
   $('day4').innerHTML = '';
   if(!q){ $('info4').textContent = ''; show4(false); dayBonds($('day4'), rangeDays().slice(-1)[0], c=>{ $('q4').value = c; renderT4(); syncUrl(); $('q4').closest('.card').scrollIntoView({block:'nearest'}); }); return; }
-  let code = NAMES[q.toUpperCase()] ? q.toUpperCase() : Object.keys(NAMES).find(c=>NAMES[c]===q) || Object.keys(NAMES).find(c=>NAMES[c].includes(q));
-  if(!code){ $('info4').textContent='找不到符合的債券。'; show4(false); return; }
+  const nm = allNames(), n = normQ(q), keys = Object.keys(nm);
+  let code = nm[n] ? n : null;
+  if(!code){
+    const same = keys.filter(c=>normQ(nm[c])===n);
+    let L = same.length ? same : keys.filter(c=>normQ(nm[c]).includes(n) || (/^[A-Z][0-9A-Z]{2,}$/.test(n) && c.startsWith(n)));
+    if(!L.length){ const co = new Set(findCos(q, ISSUER4.list).map(x=>x.i)); L = keys.filter(c=>co.has(ISSUER4.map[c])); }   // a company's name: its bonds
+    if(!L.length){ $('info4').textContent = '找不到符合的債券。可改用債券代號，或到「債券查詢」以發行公司查詢。'; show4(false); return; }
+    if(L.length > 1){ show4(false); pick4(q, L); return; }
+    code = L[0];
+  }
   show4(true);
   const days = rangeDays();
   const rows = days.flatMap(d=>recs(d).filter(r=>r.code===code));
   const t = typeOf(code);
   const subInfo = (t==='公司債'||t==='金融債') ? subTag({sub:SUB.has(code), subUnknown:!SUB_CHECKED.has(code)}) : '';
   quick(code);
+  const head4 = `<div class="bhead"><b>${esc(code)} ${esc(nm[code])}</b>${subInfo}${secTag(code)}${esgTag(code)}<span class="bt">${t}｜${esc(rangeLabel())}</span></div>`;
+  if(!rows.length){ show4(false); $('info4').innerHTML = head4; noTrade($('day4'), c=>c===code);
+    const b = Object.assign(document.createElement('button'), {type:'button', className:'btn', textContent:'看基本資料'}); b.onclick = () => { $('q7').value = code; go('t7'); }; $('day4').firstElementChild.append(b); return; }
   const lastD = rows.reduce((m,r)=>r.d>m?r.d:m, ''), fE4 = sum(rows.filter(r=>r.mkt==='E')), f4 = sum(rows);
-  $('info4').innerHTML = `<div class="bhead"><b>${esc(code)} ${esc(NAMES[code])}</b>${subInfo}${secTag(code)}${esgTag(code)}<span class="bt">${t}｜${esc(rangeLabel())}</span></div>`
+  $('info4').innerHTML = head4
     + figs([{k:'合計面額', v:fY(f4), u:'億元', s:`有成交 ${new Set(rows.map(r=>r.d)).size} 天`}, {k:'等殖', v:fY(fE4), u:'億元', s:pctTxt(fE4,f4), c:'var(--accent)'}, {k:'處所', v:fY(f4-fE4), u:'億元', s:pctTxt(f4-fE4,f4), c:'var(--rest)'},
       {k:'最近殖利率', v:fN(wavg(rows.filter(r=>r.d===lastD),'yAvg')), u:lastD?'%':'', s:lastD ? `${esc(lastD)} 面額加權平均` : '區間內無成交'}], [[pctOf(fE4,f4)],[pctOf(f4-fE4,f4),'var(--rest)']]);
   const labels = [...new Set(rows.map(r=>r.d))].sort();
@@ -3215,20 +3269,14 @@ const TERM4 = (()=>{ const I = window.ISSUE_DATA, m = {}; if(I) (I.issued||[]).c
 let SEL4T = {issuer:null, set:new Set()};   // 發行公司成交查詢：利差走勢圖的年期選取
 let SEL4S = 'senior';                       // 發行公司成交查詢：'senior' 主順位（預設）或 'sub' 次順位；圖表與表格都跟著篩選
 $('dl4i').innerHTML = ISSUER4.list.map(x=>`<option value="${esc(x.name)}">${esc([x.stock, x.id].filter(Boolean).join('　'))}</option>`).join('');
-// the issuer meant by a name, stock code or tax number (also used by 債券查詢)
-function issuer4Of(q){
-  const L = ISSUER4.list;
-  // short-name fallback (e.g. 台積電 -> bonds named 台積…): the issuer most of the matching bonds belong to
-  const byShort = () => { const k0 = q.replace(/電$|公司$/,''); const k = Object.keys(NAMES).some(c=>NAMES[c].includes(q)) || k0.length<2 ? q : k0; if(k.length<2) return null; const cnt = {}; Object.keys(NAMES).forEach(c=>{ const i = ISSUER4.map[c]; if(i!=null && NAMES[c].includes(k)) cnt[i] = (cnt[i]||0)+1; }); const best = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]; return best==null ? null : L.find(x=>x.i===+best); };
-  return L.find(x=>x.name===q) || L.find(x=>x.stock===q || x.id===q) || L.find(x=>x.name.includes(q)) || L.find(x=>x.name.replace(/股份有限公司|有限公司|公司/g,'').includes(q.replace(/股份有限公司|有限公司|公司/g,''))) || byShort();
-}
 function renderT4i(){
   const q = $('q4i').value.trim();
   const clear = msg => { $('info4i').textContent = msg; ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iC','h4iB','h4iR','box4iS','seg4iS'].forEach(id=>$(id).style.display='none'); ['c4i','c4iS'].forEach(id=>{ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }); };
   if(!q) return clear('請輸入發行公司名稱、統一編號或股票代號。');
   const L = ISSUER4.list;
-  const hit = issuer4Of(q);
+  const hits4 = findCos(q, L), hit = hits4.length===1 ? hits4[0] : null;
   $('q4iFav').querySelectorAll('button').forEach(b=>b.classList.toggle('on', !!hit && b.dataset.q===hit.name));
+  if(hits4.length > 1){ clear(''); $('info4i').innerHTML = coAsk(hits4); coAskOn($('info4i'), hits4, x=>{ $('q4i').value = x.name; renderT4i(); syncUrl(); }); return; }
   if(!hit) return clear('找不到符合的發行公司（僅限有成交紀錄的公司債／金融債發行人）。');
   const allCodes = Object.keys(ISSUER4.map).filter(c=>ISSUER4.map[c]===hit.i);
   const days = rangeDays();
@@ -3252,7 +3300,9 @@ function renderT4i(){
     + figs([{k:'合計面額', v:fY(f4i), u:'億元', s:`${rows.length} 筆紀錄、${new Set(rows.map(r=>r.d)).size} 天`}, {k:'等殖', v:fY(e4i), u:'億元', s:pctTxt(e4i,f4i), c:'var(--accent)'}, {k:'處所', v:fY(f4i-e4i), u:'億元', s:pctTxt(f4i-e4i,f4i), c:'var(--rest)'},
       {k:'有成交的債券', v:bonds.length, u:'檔', s:`共 ${codes.size} 檔${SEL4S==='sub'?'次順位':'主順位'}債券`}], [[pctOf(e4i,f4i)],[pctOf(f4i-e4i,f4i),'var(--rest)']])
     + (nGuess ? `<span class="dim">其中 ${nGuess} 檔未列在櫃買發行月報表，發行人依債券代號前 4 碼推定。</span>` : '');
-  if(!rows.length){ ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iC','h4iB','h4iR','box4iS'].forEach(id=>$(id).style.display='none'); return; }
+  if(!rows.length){ ['tb4iB','tb4iR'].forEach(id=>$(id).innerHTML=''); ['cb4i','h4iC','h4iB','h4iR','box4iS'].forEach(id=>$(id).style.display='none'); ['c4i','c4iS'].forEach(id=>{ if(charts[id]){ charts[id].destroy(); delete charts[id]; } });
+    $('info4i').innerHTML = `<div class="bhead"><b>${esc(hit.name)}</b><span class="bt">${hit.stock ? `股票代號 ${esc(hit.stock)}｜` : ''}${esc(rangeLabel())}</span></div><div></div>`;
+    if(codes.size) noTrade($('info4i').lastElementChild, c=>codes.has(c)); else $('info4i').lastElementChild.innerHTML = `<p class="note">沒有${SEL4S==='sub' ? '次順位' : '主順位'}債券。</p>`; return; }
   // spread trend by issue tenor (subordinated bonds as their own groups); multi-select, default = the tenor with the largest face
   const grpOf = r => { const t = TERM4[r.code]; return t==null ? '年期不明' : (t>=99 ? '永續' : tenorLabel(t)); };
   const grpOrd = g => { const m = /^([\d.]+)年/.exec(g); return m ? +m[1] : g.startsWith('永續') ? 999 : 9999; };
@@ -3306,14 +3356,14 @@ const T5COLS = [
 const PHONE5 = matchMedia('(max-width:640px)'); PHONE5.addEventListener('change', ()=>{ if(cur==='t5' && !document.body.classList.contains('pdf-mode')) renderT5(); });
 const T5_MAX = 1000;   // rows drawn on screen for long ranges (the CSV export always has every row)
 function renderT5(){
-  const m = $('f5Mkt').value, t = $('f5Type').value, s = $('f5Sub').value, q = $('f5Q').value.trim().toUpperCase();
+  const m = $('f5Mkt').value, t = $('f5Type').value, s = $('f5Sub').value, q = normQ($('f5Q').value);
   const days = rangeDays(), multi = days.length > 1;
-  T5ROWS = days.flatMap(d=>recs(d)).filter(r=>(!m||r.mkt===m)&&(!t||r.type===t)&&(!s||(s==='1'?r.sub:(r.type!=='公債'&&!r.sub)))&&(!q||r.code.includes(q)||r.name.toUpperCase().includes(q)));
+  T5ROWS = days.flatMap(d=>recs(d)).filter(r=>(!m||r.mkt===m)&&(!t||r.type===t)&&(!s||(s==='1'?r.sub:(r.type!=='公債'&&!r.sub)))&&(!q||r.code.includes(q)||normQ(r.name).includes(q)));
   $('t5range').textContent = rangeLabel()
     + (multi && T5ROWS.length > T5_MAX ? `｜畫面只列出依目前排序的前 ${T5_MAX.toLocaleString('zh-TW')} 筆，可用上方篩選縮小範圍，或匯出 CSV 取得全部資料` : '');
   { const a = sum(T5ROWS), e = sum(T5ROWS.filter(r=>r.mkt==='E'));
     $('sum5').innerHTML = figs([{k:'合計成交面額', v:fY(a), u:'億元', s:'依目前篩選條件'}, {k:'等殖', v:fY(e), u:'億元', s:pctTxt(e,a), c:'var(--accent)'}, {k:'處所', v:fY(a-e), u:'億元', s:pctTxt(a-e,a), c:'var(--rest)'},
-      {k:'明細筆數', v:T5ROWS.length.toLocaleString('zh-TW'), u:'筆', s:`${new Set(T5ROWS.map(r=>r.code)).size} 檔債券`}], [[pctOf(e,a)],[pctOf(a-e,a),'var(--rest)']]); }
+      {k:'明細筆數', v:T5ROWS.length.toLocaleString('zh-TW'), u:'筆', s:`${fI(new Set(T5ROWS.map(r=>r.code)).size)} 檔債券`}], [[pctOf(e,a)],[pctOf(a-e,a),'var(--rest)']]); }
   const base5 = PHONE5.matches ? ['code','name'].map(k=>T5COLS.find(c=>c.k===k)).concat(T5COLS.filter(c=>c.k!=='code' && c.k!=='name')) : T5COLS;   // narrow screens: which bond it is comes first
   const cols = multi ? [{k:'d',t:'成交日期',l:1}].concat(base5) : base5;
   if(!multi && $('tb5')._sort && $('tb5')._sort.k==='d') $('tb5')._sort = null;
@@ -3507,17 +3557,18 @@ function renderT7(){
   const quick = c => quickBonds('q7b', c, v=>{ $('q7').value = v; renderT7(); }); quick(null);
   if(!q){ dayBonds($('info7'), BY_DATE[lastDataDay], c=>{ $('q7').value = c; renderT7(); syncUrl(); window.scrollTo(0, 0); }); return; }
   const I = window.ISSUE_DATA || {};
-  const U = q.toUpperCase();
+  const U = normQ(q), has7 = s => normQ(s).includes(U);
   const known = c => NAMES[c] || (I.out||[]).some(o=>o[0]===c) || (I.issued||[]).concat(I.recent||[]).some(r=>r[0]===c);
   let code = known(U) ? U : null;
   if(!code){
     // name search: outstanding bonds (newest issue first), then bonds seen in trades. A full bond name goes straight to that bond;
     // part of a name, a company name, stock code or tax number lists the bonds to choose from
     const seen = new Set(), outs = (I.out||[]).concat(I.recent||[]).filter(o=>!seen.has(o[0]) && seen.add(o[0])).sort((a,b)=>String(b[5]).localeCompare(String(a[5])));
-    const same = outs.find(o=>o[2]===q), nm = Object.keys(NAMES).find(c=>NAMES[c]===q);
+    const same = outs.find(o=>normQ(o[2])===U), nm = Object.keys(NAMES).find(c=>normQ(NAMES[c])===U);
     if(same || nm) code = same ? same[0] : nm;
-    else { const co = q.length > 1 ? issuer4Of(q) : null, own = c => !!co && ISSUER4.map[c]===co.i;
-      const L = outs.filter(o=>String(o[2]).includes(q) || own(o[0]) || (co && o[3]===co.i)), gone = Object.keys(NAMES).filter(c=>!seen.has(c) && (NAMES[c].includes(q) || own(c)));
+    else { const cos = q.length > 1 ? findCos(q, ISSUER4.list) : [], co = cos.length===1 ? cos[0] : null, own = c => !!co && ISSUER4.map[c]===co.i;
+      const L = outs.filter(o=>has7(o[2]) || own(o[0]) || (co && o[3]===co.i)), gone = Object.keys(NAMES).filter(c=>!seen.has(c) && (has7(NAMES[c]) || own(c)));
+      if(cos.length > 1){ if(L.length + gone.length) list7(q, null, L, gone); else $('info7').innerHTML = ''; $('info7').insertAdjacentHTML('afterbegin', coAsk(cos)); coAskOn($('info7'), cos, x=>{ $('q7').value = x.name; renderT7(); syncUrl(); }); return; }
       if(L.length + gone.length===1) code = L.length ? L[0][0] : gone[0];
       else if(L.length || gone.length){ list7(q, co, L, gone); return; }
       else code = U; }
@@ -3786,12 +3837,7 @@ function renderT6(){
 }
 
 // 3) & 4) issuer lookup
-function findIssuers(q){
-  q = q.trim(); if(!q) return [];
-  const norm = s => String(s||'').replace(/臺/g,'台');
-  return ISS.issuers.map((x,i)=>({i, name:x[0], tax:x[1], stock:x[2]})).filter(x=>
-    /^\d{8}$/.test(q) ? x.tax===q : /^\d{4,6}$/.test(q) ? x.stock===q : norm(x.name).includes(norm(q)));
-}
+const findIssuers = q => findCos(q, ISS.issuers.map((x,i)=>({i, name:x[0], id:x[1]||'', stock:x[2]||''})));
 // the two query cards sit side by side until one of them has a result to show
 const fit6 = () => $('q6duo').classList.toggle('open', SEL6.issuer!=null || !!$('q6bank').value);
 const mark6 = tax => document.querySelectorAll('#q6quick button[data-tax]').forEach(b=>b.classList.toggle('on', b.dataset.tax===tax));
@@ -3801,11 +3847,10 @@ function queryCompany(){
   if(!q.trim()){ $('q6coInfo').textContent = '請輸入統一編號、公司名稱或股票代號。'; return; }
   if(!hits.length){ $('q6coInfo').textContent = '找不到符合的發行公司（過去 5 年沒有發行、目前也沒有流通在外的公司債／金融債）。'; return; }
   // several names registered under one tax ID (e.g. a branch written two ways) are shown together
-  const taxes = [...new Set(hits.map(h=>h.tax).filter(Boolean))];
-  if(hits.length > 1 && taxes.length===1 && hits.every(h=>h.tax===taxes[0])){ SEL6.issuer = hits.map(h=>h.i); drawCompany(); return; }
+  const taxes = [...new Set(hits.map(h=>h.id).filter(Boolean))];
+  if(hits.length > 1 && taxes.length===1 && hits.every(h=>h.id===taxes[0])){ SEL6.issuer = hits.map(h=>h.i); drawCompany(); return; }
   if(hits.length > 1){
-    $('q6coInfo').innerHTML = `找到 ${hits.length} 家，請選擇：` + hits.slice(0,30).map(h=>`<button class="btn" style="margin:3px" data-i="${h.i}">${esc(h.name)}</button>`).join('');
-    $('q6coInfo').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{ SEL6.issuer = +b.dataset.i; drawCompany(); });
+    $('q6coInfo').innerHTML = coAsk(hits); coAskOn($('q6coInfo'), hits, x=>{ $('q6co').value = x.name; SEL6.issuer = x.i; drawCompany(); syncUrl(); });
     return;
   }
   SEL6.issuer = hits[0].i; drawCompany();
@@ -4204,11 +4249,10 @@ function query10(){
   const hits = ISS ? findIssuers(q) : [];
   if(!q.trim()){ renderT10(); return; }
   if(!hits.length){ renderT10(); $('q10info').textContent = '找不到符合的發行公司（過去 5 年沒有發行、目前也沒有流通在外的公司債／金融債）。'; return; }
-  const taxes = [...new Set(hits.map(h=>h.tax).filter(Boolean))];
-  if(hits.length===1 || (taxes.length===1 && hits.every(h=>h.tax===taxes[0]))){ SEL10.issuer = hits.map(h=>h.i); renderT10(); return; }
+  const taxes = [...new Set(hits.map(h=>h.id).filter(Boolean))];
+  if(hits.length===1 || (taxes.length===1 && hits.every(h=>h.id===taxes[0]))){ SEL10.issuer = hits.map(h=>h.i); renderT10(); return; }
   renderT10();
-  $('q10info').innerHTML = `找到 ${hits.length} 家，請選擇：` + hits.slice(0,30).map(h=>`<button class="btn" style="margin:3px" data-i="${h.i}">${esc(h.name)}</button>`).join('');
-  $('q10info').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{ SEL10.issuer = +b.dataset.i; $('q10co').value = ISS.issuers[+b.dataset.i][0]; renderT10(); });
+  $('q10info').innerHTML = coAsk(hits); coAskOn($('q10info'), hits, x=>{ SEL10.issuer = x.i; $('q10co').value = x.name; renderT10(); });
 }
 document.querySelectorAll('#q10kind button').forEach(b=>b.onclick=()=>{ SEL10.kind = b.dataset.v; SEL10.tenor = null; renderT10(); });
 document.querySelectorAll('#q10per button').forEach(b=>b.onclick=()=>{ SEL10.years = +b.dataset.v; renderT10(); });
@@ -4289,8 +4333,8 @@ function renderT11(){
   document.querySelectorAll('#q11st button').forEach(b=>b.classList.toggle('on', b.dataset.v===SEL11.st));
   const first = BRD.length ? BRD.reduce((m,b)=>b.ad<m?b.ad:m, BRD[0].ad) : '';
   noteSet($('q11note'), `每家公司取最近一次董事會決議，已發行面額以<span class="tip" data-tip="計入額度">先進先出</span>計入額度，金額單位：億元。點選公司可查看明細。`, `依公開資訊觀測站重大訊息中「董事會決議發行（有／無擔保）普通公司債」的公告（${first ? first + ' 起' : ''}；不含轉換公司債、交換公司債、附認股權公司債、私募公司債及金融債），每家公司取最近一次董事會決議；同一天決議多次發行時合計，更正公告取代原公告，「補充發行條件」的公告不列為新額度。已發行面額依櫃買中心發行月報表與債券發行資料，以「先進先出」計入額度：每檔債券依發行日先後，計入發行日之前通過、仍在有效期間且有剩餘的最早一次決議（有效期間推定為決議日起 1 年；採總括申報者推定為 2 年 3 個月），因此新決議通過後仍用舊額度發行的債券，不會占用新決議；已發行檔數與面額為計入最近一次決議的部分，剩餘額度＝決議額度－已發行面額。總括申報的額度於申報生效後 2 年內有效，公告未載生效日，僅標示是否採總括申報。台電、中油等未在觀測站公告董事會發債決議的公司不會列出。金額單位：億元。點選公司可查看決議後發行的債券與歷次決議。`);
-  const now = new Date(); now.setMonth(now.getMonth() - SEL11.months); const from = `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`;
-  const q = normCo($('q11co').value).toLowerCase();
+  const from = monthsBack(todayIso, SEL11.months);
+  const q = normCo($('q11co').value.normalize('NFKC')).toLowerCase();
   let R = BOARD11.filter(r=>r.bd >= from);
   if(q) R = R.filter(r=>normCo(r.name).toLowerCase().includes(q) || normCo(r.abbr).toLowerCase().includes(q) || String(r.cid).includes(q));
   const nSt = {all:R.length, left:R.filter(r=>r.matched && r.left > 0.0001).length, used:R.filter(r=>r.matched && r.left <= 0.0001).length};
@@ -4640,7 +4684,7 @@ const BY_RANGE = ['t1','t2','t3','t4','t5'];   // pages whose figures follow 資
 function updateAsof(){
   const d = selDate.value, wd = WEEK[new Date(d+'T00:00:00').getDay()], on = BY_RANGE.includes(cur), k = DATA_DAYS.findIndex(x=>x.d===d);
   document.body.classList.toggle('fixedpage', !on); $('meta').textContent = metaText(cur);
-  $('asof').innerHTML = on && needOld(cur) ? `資料日期 <b>${esc(WANT||d)}</b>　統計期間 <b>${esc(selRange.selectedOptions[0].text)}</b>（載入中）` : on ? `資料日期 <b>${esc(d)}</b>（週${wd}）　統計期間 <b>${esc(rangeLabel())}</b>` : '本頁內容不隨資料日期與歷史區間變動';
+  $('asof').innerHTML = on && needOld(cur) ? `資料日期 <b>${esc(WANT||d)}</b>　統計期間 <b>${esc(selRange.selectedOptions[0].text)}</b>（載入中）` : on ? `資料日期 <b>${esc(d)}</b>（週${wd}）　統計期間 <b>${esc(periodText())}</b>` : '本頁內容不隨資料日期與歷史區間變動';
   $('dPrev').disabled = k <= 0; $('dNext').disabled = $('dLast').disabled = k >= DATA_DAYS.length - 1;
   document.querySelectorAll('#rngSeg button').forEach(b=>{ const x = b.dataset.r===selRange.value; b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); });
   renderRibbon(d);
@@ -4804,7 +4848,7 @@ $('selOrient').onchange = setPage;
 function beforePrint(){
   const tabName = document.querySelector('#nav > button.on').textContent, byDate = BY_RANGE.includes(cur);
   $('phead').innerHTML = `<div class="p1"><h1><small>臺幣債券分析</small>${esc(tabName)}</h1><div class="pm">`
-    + (byDate ? `資料日期 <b>${esc(selDate.value)}</b>　統計期間 <b>${esc(rangeLabel())}</b>` : `資料更新 <b>${esc(DATA.updated)}</b>`)
+    + (byDate ? `資料日期 <b>${esc(selDate.value)}</b>　統計期間 <b>${esc(periodText())}</b>` : `資料更新 <b>${esc(DATA.updated)}</b>`)
     + `<br>資料來源 ${esc(srcText())}<br>產出時間 ${stamp()}</div></div>`;
   // charts: print a still image so they fit the page
   Object.entries(charts).forEach(([id,c])=>{
@@ -4981,8 +5025,8 @@ function syncCustom(){
   $('customRange').style.display = on ? 'flex' : 'none';
   if(on && !dTo.value){
     dTo.value = selDate.value;
-    const s = new Date(selDate.value); s.setMonth(s.getMonth()-1);
-    dFrom.value = s.toISOString().slice(0,10) < FIRST_DAY ? FIRST_DAY : s.toISOString().slice(0,10);
+    const s = monthsBack(selDate.value, 1);
+    dFrom.value = s < FIRST_DAY ? FIRST_DAY : s;
   }
 }
 selDate.onchange = ()=>RENDER[cur]();
@@ -5045,7 +5089,7 @@ document.querySelectorAll('#rngSeg button').forEach(b=>{ b.title = [...selRange.
   $('findKey').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
   const short = {}; $('q4iFav').querySelectorAll('button').forEach(b=>short[b.dataset.q] = b.textContent);   // 台積電, 中油 …
   let items = [], at = 0, bonds = null, sections = null;
-  const low = s => s.toLowerCase().replace(/臺/g,'台').replace(/\s/g,'');
+  const low = s => s.normalize('NFKC').toLowerCase().replace(/臺/g,'台').replace(/\s/g,'');
   const best = (rows, n) => rows.filter(x=>x.s).sort((a,b)=>b.s - a.s).slice(0, n);
   const score = (q, ...keys) => Math.max(...keys.map(k=>{ const x = low(k||''), i = x.indexOf(q); return i < 0 ? 0 : x===q ? 4 : i===0 ? 3 : 1; }));
   // trades are looked up within 歷史區間: one day rarely has any for a given bond, so widen it and say so
