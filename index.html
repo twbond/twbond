@@ -152,6 +152,7 @@ tbody tr.rec3 > td{background:var(--rec-bg)!important;padding:0 0 0 3px;box-shad
 .btn:hover{background:var(--accent-soft)}
 .empty{color:var(--muted);padding:20px;text-align:center}
 .warn{background:#fbf3df;color:#7a4f00;border:1px solid #e6cf95;padding:10px 14px;border-radius:4px;margin-bottom:16px;font-size:13px}
+.warn .btn{margin-left:12px}
 #q4{min-width:0;width:320px;max-width:100%}
 /* 行事曆 (t12): month grid, one coloured chip per event (--k = the event kind's colour) */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:12px}
@@ -783,6 +784,17 @@ body.pdf-mode main{--rest:#c8d4e8}
   .fig11 > div > b{font-size:22px}
   .fig11 > div:last-child:nth-child(odd){grid-column:1/-1}
   .rk11{display:block}.rk11 button{width:100%;min-height:44px;grid-template-columns:18px 84px minmax(0,1fr) 60px;padding:4px 0}
+}
+@media screen and (min-width:601px) and (max-width:900px){   /* tablets: three figures in one row */
+  body:not(.pdf-mode) .fig11[style="--c:3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body:not(.pdf-mode) .fig11[style="--c:3"] > div:nth-child(n){grid-column:auto;padding-left:14px;border-left:1px solid var(--line);border-top:0}
+  body:not(.pdf-mode) .fig11[style="--c:3"] > div:first-child{padding-left:0;border-left:0}
+}
+@media screen and (min-width:601px) and (max-width:1100px){   /* five as 3 + 2 */
+  body:not(.pdf-mode) .fig11[style="--c:5"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+  body:not(.pdf-mode) .fig11[style="--c:5"] > div{grid-column:span 2;padding-left:14px;border-left:1px solid var(--line);border-top:0}
+  body:not(.pdf-mode) .fig11[style="--c:5"] > div:nth-child(n+4){grid-column:span 3;border-top:1px solid var(--line)}
+  body:not(.pdf-mode) .fig11[style="--c:5"] > div:nth-child(3n+1){padding-left:0;border-left:0}
 }
 body.pdf-mode .sj11{max-width:none;white-space:normal}
 body.pdf-mode .ub11{grid-template-columns:36px 3em;gap:4px}
@@ -1612,7 +1624,7 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
         <label class="c">市場 <select id="f5Mkt"><option value="">全部</option><option value="E">等殖</option><option value="O">處所</option></select></label>
         <label class="c">種類 <select id="f5Type"><option value="">全部</option><option>公債</option><option>公司債</option><option>金融債</option></select></label>
         <label class="c">順位 <select id="f5Sub"><option value="">全部</option><option value="1">只看次順位</option><option value="0">非次順位（公司債／金融債）</option></select></label>
-        <input type="text" id="f5Q" aria-label="搜尋代號或名稱" placeholder="搜尋代號或名稱">
+        <input type="text" id="f5Q" aria-label="搜尋債券代號、名稱或發行公司" placeholder="債券代號、名稱或公司">
         <button class="btn" id="b5">匯出 Excel（CSV）</button>
       </div>
       <div id="sum5"></div>
@@ -1720,7 +1732,9 @@ function addTi(root){
 })();
 const DATA = window.BOND_DATA;
 if(!DATA || !DATA.days || !DATA.days.length){
-  $('warn').innerHTML = '<div class="warn">找不到資料。請先執行「update-data.bat」，或確認 data 資料夾和這個檔案放在一起。</div>';
+  $('warn').innerHTML = location.protocol==='file:' ? '<div class="warn">找不到資料。請先執行「update-data.bat」，或確認 data 資料夾和這個檔案放在一起。</div>'
+    : '<div class="warn" role="alert">資料載入失敗，請確認網路連線後再試一次。<button type="button" class="btn" id="reload">重試</button></div>';
+  if($('reload')){ $('reload').onclick = () => location.reload(); document.querySelectorAll('.tab').forEach(t=>{ t.style.display = 'none'; }); }
   return;
 }
 if(!window.Chart){
@@ -3428,11 +3442,20 @@ const T5COLS = [
 // follows the top 資料日期 + 歷史區間 (當天 = one day; other ranges = every trade record in the range, newest first)
 const PHONE5 = matchMedia('(max-width:640px)'); PHONE5.addEventListener('change', ()=>{ if(cur==='t5' && !document.body.classList.contains('pdf-mode')) renderT5(); });
 const T5_MAX = 1000;   // rows drawn on screen for long ranges (the CSV export always has every row)
+// what the search box of 成交明細 means: bonds by code or name; when no bond is called that, or for a stock code / tax number, a company's bonds
+function match5(q){
+  if(!q) return {ok:()=>true, cos:[]};
+  const nm = allNames(), own = r => r.code.includes(q) || normQ(r.name).includes(q);
+  const named = Object.keys(nm).some(c=>c.includes(q) || normQ(nm[c]).includes(q));
+  const cos = q.length > 1 && (/^\d+$/.test(q) || !named) ? findCos(q, ISSUER4.list) : [], ids = new Set(cos.map(x=>x.i));
+  return {ok:r=>own(r) || ids.has(ISSUER4.map[r.code]), cos};
+}
 function renderT5(){
-  const m = $('f5Mkt').value, t = $('f5Type').value, s = $('f5Sub').value, q = normQ($('f5Q').value);
+  const m = $('f5Mkt').value, t = $('f5Type').value, s = $('f5Sub').value, M5 = match5(normQ($('f5Q').value));
   const days = rangeDays(), multi = days.length > 1;
-  T5ROWS = days.flatMap(d=>recs(d)).filter(r=>(!m||r.mkt===m)&&(!t||r.type===t)&&(!s||(s==='1'?r.sub:(r.type!=='公債'&&!r.sub)))&&(!q||r.code.includes(q)||normQ(r.name).includes(q)));
+  T5ROWS = days.flatMap(d=>recs(d)).filter(r=>(!m||r.mkt===m)&&(!t||r.type===t)&&(!s||(s==='1'?r.sub:(r.type!=='公債'&&!r.sub)))&&M5.ok(r));
   $('t5range').textContent = rangeLabel()
+    + (M5.cos.length ? `｜${M5.cos.length > 3 ? `符合的 ${M5.cos.length} 家發行公司` : M5.cos.map(x=>x.name).join('、')}的債券` : '')
     + (multi && T5ROWS.length > T5_MAX ? `｜畫面只列出依目前排序的前 ${T5_MAX.toLocaleString('zh-TW')} 筆，可用上方篩選縮小範圍，或匯出 CSV 取得全部資料` : '');
   { const a = sum(T5ROWS), e = sum(T5ROWS.filter(r=>r.mkt==='E'));
     $('sum5').innerHTML = figs([{k:'合計成交面額', v:fY(a), u:'億元', s:'依目前篩選條件'}, {k:'等殖', v:fY(e), u:'億元', s:pctTxt(e,a), c:'var(--accent)'}, {k:'處所', v:fY(a-e), u:'億元', s:pctTxt(a-e,a), c:'var(--rest)'},
@@ -3656,7 +3679,7 @@ $('q7').addEventListener('keydown', e=>{ if(e.key==='Enter') renderT7(); });
 (function(){ const I = window.ISSUE_DATA || {}; const all = Object.assign({}, NAMES); (I.out||[]).concat(I.recent||[]).forEach(o=>{ if(!all[o[0]]) all[o[0]] = o[2]; });
   $('dl7').innerHTML = Object.keys(all).sort().map(c=>`<option value="${esc(c)}">${esc(all[c])}</option>`).join(''); })();
 ['f5Mkt','f5Type','f5Sub'].forEach(id=>$(id).onchange=renderT5);
-$('f5Q').oninput = renderT5;
+$('f5Q').oninput = ()=>{ renderT5(); syncUrl(); };
 $('b5').onclick = async ()=>{
   const head = ['日期','市場','種類','指標/非指標','對應年期','代號','名稱','次順位','擔保','ESG類別','存續期間','剩餘年限','最高殖利率','最低殖利率','平均殖利率','殖利率漲跌(bp)','平均百元價','利差(bp)','櫃買差異點(bp)','成交金額(元)','成交面額(元)','筆數'];
   const v = x => x==null ? '' : x;
@@ -4870,7 +4893,7 @@ try{ const s = localStorage.getItem('tpexTab'); if(s && RENDER[s]) cur = s; }cat
 // #/t3?d=2026-12-24&r=3 : the date and range (left out when they are the defaults) and the bond or company looked up
 const hashTab = () => { const h = location.hash.replace(/^#\/?/, '').split('?')[0]; return Object.prototype.hasOwnProperty.call(RENDER, h) ? h : ''; };
 cur = hashTab() || cur;
-const ASK = {t4:{q:'q4', co:'q4i'}, t6:{co:'q6co'}, t7:{q:'q7'}};   // page -> name in the address -> box on the page
+const ASK = {t4:{q:'q4', co:'q4i'}, t6:{co:'q6co'}, t7:{q:'q7'}, t5:{q:'f5Q', mk:'f5Mkt', ty:'f5Type', s:'f5Sub'}};   // page -> name in the address -> box on the page
 function hashOf(t){
   const p = new URLSearchParams();
   if(BY_RANGE.includes(t)){ const d = WANT || selDate.value, v = selRange.value;
@@ -4889,7 +4912,7 @@ function readHash(){   // address -> controls (the page is drawn by the caller)
     selRange.value = v; if(v==='custom'){ dFrom.value = day('a'); dTo.value = day('b'); }
     selDateIn.value = day('d') || lastDataDay; syncCustom(); applyDate();
   }
-  Object.entries(ASK[t]||{}).forEach(([k,id])=>{ if(p.has(k)) $(id).value = p.get(k).slice(0,60); });
+  Object.entries(ASK[t]||{}).forEach(([k,id])=>{ const e = $(id); if(p.has(k)) e.value = p.get(k).slice(0,60); else if(t==='t5') e.value = ''; if(e.tagName==='SELECT' && e.selectedIndex < 0) e.value = ''; });
   if(t==='t6' && p.get('co')) queryCompany();
   if(t==='t11'){ const has = (box, v) => [...document.querySelectorAll(`#${box} button`)].some(b=>b.dataset.v===v), co = p.get('co');
     $('q11co').value = (p.get('q')||'').slice(0,60); SEL11.months = has('q11per', p.get('m')) ? +p.get('m') : 24; SEL11.st = has('q11st', p.get('st')) ? p.get('st') : 'all';
