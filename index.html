@@ -379,6 +379,14 @@ tr.click:focus-visible,th.s:focus-visible{outline-offset:-2px}
 @media (max-width:600px){
   .kpis > .kpi:last-child:nth-child(odd){grid-column:1/-1}
 }
+/* tablets: five figures as 3 + 2 and six as 3 + 3, never one left alone */
+@media screen and (min-width:601px) and (max-width:1100px){
+  body:not(.pdf-mode) .kpis:has(> .kpi:nth-child(5):last-child){grid-template-columns:repeat(6,1fr)}
+  body:not(.pdf-mode) .kpis:has(> .kpi:nth-child(5):last-child) > .kpi{grid-column:span 2}
+  body:not(.pdf-mode) .kpis:has(> .kpi:nth-child(5):last-child) > .kpi:nth-child(n+4){grid-column:span 3;border-top:1px solid var(--line)}
+  body:not(.pdf-mode) .kpis:has(> .kpi:nth-child(6)){grid-template-columns:repeat(3,1fr)}
+  body:not(.pdf-mode) .kpis:has(> .kpi:nth-child(6)) > .kpi:nth-child(n+4){border-top:1px solid var(--line)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 /* the PDF maker cannot read color-mix(): plain colours there */
 body.pdf-mode .cal .ev{background:#f3f4f0}
@@ -3797,7 +3805,8 @@ const stackTotals = {id:'stackTotals', afterDatasetsDraw(ch){
     const ly = !hb.length || Math.min(...hb.map(h=>h.left)) > a.left + w + 8 ? top : Math.max(...hb.map(h=>h.top + h.height)) + 9;
     ctx.beginPath(); ctx.moveTo(a.left, ly); ctx.lineTo(a.left+20, ly); ctx.stroke(); ctx.setLineDash([]); ctx.fillText(s, a.left+26, ly); ctx.restore(); }
   const P = idx.map(i=>({v:tots[i], x:kfEl(ch.getDatasetMeta(vis[0]).data[i]).x, y:Math.min(...vis.map(k=>kfEl(ch.getDatasetMeta(k).data[i]).y)), i, w:ctx.measureText(fmt(tots[i])).width*(i===foc ? 1.25 : 1)}));
-  if(P.every((p,k)=>!k || p.x - P[k-1].x >= (p.w + P[k-1].w)/2 + 5)){ ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; const ay = av ? ch.getDatasetMeta(vis[0]).vScale.getPixelForValue(av.v) : null; P.forEach(p=>{ const f = p.i===foc || foc<0; ctx.font = fnt(f); if(ay!=null && ay > p.y-22 && ay < p.y-1){ ctx.fillStyle = css('--card'); ctx.fillRect(p.x - p.w/2 - 5, ay-2, p.w + 10, 4); } ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = css('--card'); ctx.strokeText(fmt(p.v), p.x, p.y - 4); ctx.fillStyle = css(f ? '--ink' : '--muted'); ctx.fillText(fmt(p.v), p.x, p.y - 4); }); }
+  if(P.every((p,k)=>!k || p.x - P[k-1].x >= (p.w + P[k-1].w)/2 + 5)){ ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; const ay = av ? ch.getDatasetMeta(vis[0]).vScale.getPixelForValue(av.v) : null; P.forEach(p=>{ const f = p.i===foc || foc<0; ctx.font = fnt(f); const by = ay!=null && ay > p.y-20 && ay < p.y-2 ? ay-3 : p.y-4;   // a total that would sit on the average line goes just above it
+    ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = css('--card'); ctx.strokeText(fmt(p.v), p.x, by); ctx.fillStyle = css(f ? '--ink' : '--muted'); ctx.fillText(fmt(p.v), p.x, by); }); }
   else kfRun(ch, 'tot', ()=>kfThree(P, (p,l)=>({x:p.x, y:p.y, l, v:fmt(p.v), c:css('--ink'), up:true, over:l.startsWith('最新') && SHORT_IDS.includes(ch.canvas.id) ? LAST_ROOM : 0}), !opt.noLast));
   ctx.restore(); }};
 // 單選一種債券時，直條依「原發行年期」分段；主要年期各自一段，其餘歸「其他」，99 年以上（永續）或無年期歸「無到期日」
