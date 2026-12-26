@@ -892,6 +892,99 @@ body.waitold #oldwait{display:block}body.waitold .tab{display:none!important}
 @keyframes boot{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#boot i::after{animation:none;width:100%}}
 @media print{#boot{display:none}}
+/* ===== surface: one navy frame (bar and index) around white sheets; hairlines, more air, brass only for the index headings ===== */
+@media screen{
+  nav#nav{--ink:var(--mast-ink);--muted:var(--mast-muted);--line-strong:var(--mast-line);--th-bg:var(--mast-field);--accent:#fff;--accent-soft:var(--mast-field-on);background:var(--mast);border-right:0;padding-top:6px;scrollbar-color:var(--mast-line) transparent}
+  nav .nh,nav .nh:first-of-type{margin:14px 0 4px;padding:6px 20px;border:0;background:none;color:var(--brass);font-size:14px;letter-spacing:.14em}
+  nav .nh:not(:first-of-type){margin-top:12px;padding-top:16px;border-top:1px solid var(--mast-line)}
+  nav#nav > button{padding:8px 14px 8px 20px}
+  nav#nav > button.on{box-shadow:inset 3px 0 0 var(--brass)}
+  #toc{margin-left:20px}
+  nav #toc button.on{border-left-color:var(--brass)}
+  nav :focus-visible{outline-color:var(--mast-focus)}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 20px;font-size:16px;letter-spacing:.06em}
+  .brand::before{content:"";flex:none;width:20px;height:20px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M2 20C5 11 10 7 20 5' stroke='%238fbcf5' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='5' r='2.8' fill='%23e3b34c'/%3E%3C/svg%3E")}
+  .hrow{border-bottom:1px solid var(--line)}
+  #ptitle{font-size:20px;letter-spacing:.02em}
+  .card,.card.lead,.grid2 > .card,.kpis,.nx{border-color:var(--line);border-radius:4px;box-shadow:0 1px 2px rgba(14,28,48,.05)}
+  .card > h2,.card > .chead{background:none;border-bottom:1px solid var(--line)}
+  .card > h2::before,.card > .chead > h2::before{content:"";display:inline-block;width:3px;height:15px;margin-right:10px;vertical-align:-2px;background:var(--mk,#14294a)}
+  :root[data-theme="dark"]{--mk:#86b4ee}
+  .nx{overflow:hidden}
+}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mk:#86b4ee}}
+@media screen and (min-width:901px){
+  .hrow{padding:8px 24px;min-height:58px}
+  main{padding:16px 24px 64px}
+  .ctx{margin-bottom:12px}
+  .card,.card.lead,.grid2 > .card,.kpis{--px:22px;--py:18px}
+  .card,.card.lead,.grid2 > .card,.kpis,.duo,.nx{margin-bottom:16px}
+  .card > h2,.card > .chead{padding-top:12px;padding-bottom:12px;margin-bottom:14px}
+  .card > .chead{padding-top:8px;padding-bottom:8px;min-height:49px}
+  .duo,.grid2{gap:16px}
+  .duo > .card{margin:0}
+  .kpi{padding:14px 12px 14px 20px}
+  .kpi .v{font-size:28px}
+  /* choices sit in a tray; the chosen one is a raised tile */
+  .seg{gap:2px;padding:2px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+  .seg button,.seg button:first-child{height:28px;border:0;border-radius:3px;background:none;color:var(--muted)}
+  .seg button:hover{background:none;color:var(--accent)}
+  .seg button.on,.seg button.on:hover{background:var(--card);color:var(--accent);box-shadow:0 0 0 1px var(--line-strong),0 1px 2px rgba(14,28,48,.10)}
+}
+@media screen and (min-width:901px) and (max-width:1279px){main{padding:14px 16px 56px}.hrow{padding:8px 16px}}
+@media screen and (max-width:900px){.kpis,.card,.card.lead,.grid2 > .card,.duo{margin-bottom:14px}.brand{gap:8px;padding:0 10px}}
+/* ===== paper (the PDF button and the browser's own print): a report, not a picture of the screen ===== */
+.phead .p1{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.phead h1{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:0;font-weight:700;line-height:1.25;color:#0e1c30}
+.phead h1 small{display:block;margin-bottom:3px;font-size:12px;font-weight:600;letter-spacing:.12em;color:#7d5f12}
+.phead .pm{flex:0 1 auto;font-size:11px;line-height:1.6;text-align:right;color:#444}
+.phead .pm b{font-weight:600;color:#131c28}
+body.pdf-mode .phead{border:0;border-top:4px solid #0e1c30;border-bottom:1px solid #0e1c30;padding:10px 0 9px;margin-bottom:14px}
+body.pdf-mode .phead h1{font-size:24px}
+body.pdf-mode .phead div{font-size:11px}
+body.pdf-mode .tw,body.pdf-mode .tw.scroll{max-height:none!important;overflow:visible!important}
+body.pdf-mode .card > h2,body.pdf-mode .card > .chead{background:none;border-bottom:1px solid #0e1c30;padding:7px var(--px)}
+body.pdf-mode .card,body.pdf-mode .card.lead{border:1px solid #d5dae1;margin-bottom:14px}
+body.pdf-mode .seg button:not(.on),body.pdf-mode .seg button[data-v="all"],body.pdf-mode .btn,body.pdf-mode .mbtn{display:none}
+body.pdf-mode .seg,body.pdf-mode .chead .seg{display:flex;flex-wrap:wrap;gap:0 10px;border:0;background:none;padding:0;box-shadow:none;margin:0 0 6px}
+body.pdf-mode .seg button.on{height:auto;padding:0;border:0;background:none;box-shadow:none;font-size:12px;color:#17509b}
+body.pdf-mode table.fitn th,body.pdf-mode table.fitn td{white-space:nowrap}
+body.pdf-mode table.fitn td :is(span,small,a,b,button,div){font-size:inherit!important}
+body.pdf-mode table.fitn .sj11,body.pdf-mode table.fitn td.chain{white-space:normal;min-width:130px}
+body.pdf-mode .irsgrid{display:block}
+/* landscape: two charts to a page */
+body.pdf-land .tab .chartbox{height:212px!important}
+body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
+.pnotes ol{margin:0;padding:0;list-style:none;columns:2;column-gap:28px}
+.pnotes.one ol{columns:1}
+.pnotes li{margin:0 0 8px;font-size:10.5px;line-height:1.6;color:#444;break-inside:avoid}
+.pnotes b{display:block;color:#131c28}
+.pfil{font-weight:600}
+.poff{display:none!important}
+@media print{
+  .phead{border:0;border-top:3pt solid #0e1c30;border-bottom:.75pt solid #0e1c30;padding:6pt 0;margin-bottom:10pt}
+  .phead h1{font-size:17pt}.phead h1 small{font-size:8.5pt}.phead .pm{font-size:8pt}
+  .tw,.tw.scroll{max-height:none!important;overflow:visible!important}
+  .seg button:not(.on),.seg button[data-v="all"]{display:none}
+  .seg,.chead .seg{display:flex;flex-wrap:wrap;gap:0 8pt;border:0;background:none;padding:0;box-shadow:none;margin:0 0 4pt}
+  .seg button.on{height:auto;padding:0;border:0;background:none;box-shadow:none;font-size:9pt}
+  .card > h2,.card > .chead{background:none;break-after:avoid}
+  h3.sub-h{break-after:avoid}
+  .pnotes li{font-size:7.5pt}
+  body.paper main{zoom:.875}
+  body.paper.pdf-land main{zoom:.885}
+  body.paper .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0}
+  body.paper .kpi{border:0;border-left:1px solid #d5dae1;margin:0;padding:12px 14px}
+  body.paper .kpi:first-child{border-left:0}
+  body.paper .phead h1{font-size:24px}body.paper .phead h1 small{font-size:12px}body.paper .phead .pm,body.paper .phead div{font-size:11px}
+  body.paper .pnotes li{font-size:10.5px}
+  body.paper .seg button.on{font-size:12px}
+  body.paper .card,body.paper .card.lead{padding:var(--py) var(--px)}
+  .chartbox canvas{display:none!important}
+  body.paper .chartbox{height:280px!important}
+  body.paper.pdf-land .chartbox{height:212px!important}
+  body.paper .chartbox img.pimg{display:block!important;width:100%;height:100%;max-height:none;object-fit:contain}
+}
 </style>
 </head>
 <body>
@@ -1836,7 +1929,7 @@ const TREND_IDS = ['c1','c1np2','c2a','c2b','c2i','c2is','c2iv','c3a','c3b','c3r
 const TREND_P = {};   // chart -> its note (kept here: other elements may be put between the two later)
 function trendNotes(){ const T = rangeDays().length===1 ? trendDays() : [], md = d => d.d.slice(5).replace('-','/');
   TREND_IDS.forEach(id=>{ const box = $(id) && $(id).closest('.chartbox'); if(!box) return; let p = TREND_P[id];
-    if(!p){ p = TREND_P[id] = document.createElement('p'); p.className = 'note trend1'; box.before(p); }
+    if(!p){ p = TREND_P[id] = document.createElement('p'); p.className = 'note trend1'; (box.closest('.qwrap') || box).before(p); }
     p.hidden = T.length < 2; p.textContent = p.hidden ? '' : `只選一天時，走勢圖顯示近 1 個月（${md(T[0])} 至 ${md(T[T.length-1])}）。`; }); }
 function rangeLabel(){
   const r = rangeDays();
@@ -2258,7 +2351,7 @@ function renderT1(){
   const metrics = rr => { const e = rr.filter(r=>r.mkt==='E'), o = rr.filter(r=>r.mkt==='O');
     return {all:sum(rr), e:sum(e), o:sum(o), n:new Set(rr.map(r=>r.code)).size, c:sum(o,'count')}; };
   const M = metrics(R), P = PD.length ? metrics(PD.flatMap(d=>recs(d))) : null;
-  const cmpLabel = single ? `較前一交易日${PD.length?'（'+PD[0].d.slice(5)+'）':''}` : `較前 ${PD.length} 個交易日`;
+  const cmpLabel = single ? `較前一交易日${PD.length?' '+PD[0].d.slice(5).replace('-','/'):''}` : `較前 ${PD.length} 個交易日`;
   const delta = (cur, prev) => {
     if(prev==null) return '';
     if(!prev) return `<div class="d">${cmpLabel}：前期無成交</div>`;
@@ -4670,18 +4763,20 @@ RAIL.addEventListener('change', ()=>navOpen(false));
 { let due = 0; new MutationObserver(()=>{ if(!due) due = setTimeout(()=>{ due = 0; if(!document.body.classList.contains('pdf-mode')) buildToc(); }, 120); }).observe($('maincol'), {subtree:true, childList:true, attributes:true, attributeFilter:['style','hidden']}); }
 // ---------- print / PDF (A4) ----------
 const pageStyle = document.createElement('style'); document.head.appendChild(pageStyle);
+const srcText = () => SRC[cur] || '證券櫃檯買賣中心';
+const stamp = () => { const n = new Date(), pad = x=>String(x).padStart(2,'0'); return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())} ${pad(n.getHours())}:${pad(n.getMinutes())}`; };
 function setPage(){
   pageStyle.textContent = `@page{size:A4 ${$('selOrient').value};margin:12mm 10mm 14mm;
-    @bottom-left{content:"資料來源：證券櫃檯買賣中心（次順位資訊：公開資訊觀測站）";font-size:8pt;color:#555}
+    @bottom-left{content:"資料來源：${srcText()}";font-size:8pt;color:#555}
     @bottom-right{content:"第 " counter(page) " 頁／共 " counter(pages) " 頁";font-size:8pt;color:#555}}`;
 }
 setPage();
 $('selOrient').onchange = setPage;
 function beforePrint(){
-  const tabName = document.querySelector('#nav > button.on').textContent;
-  const rangeTxt = rangeLabel();
-  const now = new Date(); const pad = n=>String(n).padStart(2,'0');
-  $('phead').innerHTML = `<h1>臺幣債券分析－${esc(tabName)}</h1><div>資料日期：${esc(selDate.value)}｜歷史區間：${esc(rangeTxt)}｜資料來源：證券櫃檯買賣中心（次順位資訊：公開資訊觀測站）｜列印時間：${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}</div>`;
+  const tabName = document.querySelector('#nav > button.on').textContent, byDate = BY_RANGE.includes(cur);
+  $('phead').innerHTML = `<div class="p1"><h1><small>臺幣債券分析</small>${esc(tabName)}</h1><div class="pm">`
+    + (byDate ? `資料日期 <b>${esc(selDate.value)}</b>　統計期間 <b>${esc(rangeLabel())}</b>` : `資料更新 <b>${esc(DATA.updated)}</b>`)
+    + `<br>資料來源 ${esc(srcText())}<br>產出時間 ${stamp()}</div></div>`;
   // charts: print a still image so they fit the page
   Object.entries(charts).forEach(([id,c])=>{
     const box = $(id).parentNode; let img = box.querySelector('img.pimg');
@@ -4689,7 +4784,45 @@ function beforePrint(){
     img.src = c.toBase64Image('image/png', 1);
   });
 }
-window.addEventListener('beforeprint', beforePrint);
+// what only makes sense on a screen is taken off the paper: hints on what to click, empty search boxes, closed lists. The long
+// explanations move to one list of notes at the end. Returns a function that puts everything back
+const HINT = /點選|點一下|點圖|點直條|直條可|再點|點事件|點該|點公|點已|點 ?FOMC|點欄位|點「|點可|滑鼠|可切換|可選擇|選擇年|複選|可只看|按「|收合|展開|輸入/;
+function tidyNote(html){
+  const L = html.replace(/（依上方[^）]*）/g, '').match(/[^。；]*[。；]?/g).filter(Boolean), keep = L.filter(x=>!HINT.test(x.replace(/<[^>]*>/g,''))), n = (h,re)=>(h.match(re)||[]).length;
+  const out = keep.join('').trim().replace(/；$/, '。');
+  return n(out,/<span/g)===n(out,/<\/span/g) ? out : html; }
+function paperPrep(){
+  const sec = document.querySelector('.tab.on'), undo = [], notes = [], seen = el => el.offsetHeight > 0;
+  const off = el => { if(el && !el.classList.contains('poff')){ el.classList.add('poff'); undo.push(()=>el.classList.remove('poff')); } };
+  const cardOf = id => $(id) && $(id).closest('.card');
+  if(cur==='t4'){ if(!$('q4i').value.trim()) off(cardOf('q4i')); if(!$('q4').value.trim()) off(cardOf('q4')); }
+  if(cur==='t6'){ if(!$('q6co').value.trim()) off(cardOf('q6co')); if(!$('q6bank').value) off(cardOf('q6bank')); }
+  sec.querySelectorAll('button.fold[aria-expanded="false"]').forEach(b=>off(b.closest('h3') || b));
+  sec.querySelectorAll('h3,p').forEach(h=>{ if(!h.children.length && /^點選/.test(h.textContent.trim())) off(h); });
+  sec.querySelectorAll('.card').forEach(c=>{ if(!seen(c)) return;   // choices made in the menus of a card, when they are not the default
+    const F = [...c.querySelectorAll('.row label.c select')].filter(x=>x.selectedIndex > 0 && x.closest('.card')===c).map(x=>`${x.closest('label').firstChild.textContent.trim()}：${x.options[x.selectedIndex].text}`);
+    if(F.length){ const p = document.createElement('p'); p.className = 'note pfil'; p.textContent = F.join('　'); (c.querySelector('h2,.chead') || c.firstChild).after(p); undo.push(()=>p.remove()); } });
+  sec.querySelectorAll('.note').forEach(n=>{ if(n.classList.contains('pfil') || n.querySelector('div,table,select,button:not(.nmore)')) return;
+    const was = n.innerHTML, full = n.querySelector('.nfull'), card = n.closest('.card'), h = card && card.querySelector('h2');
+    if(full && seen(n)){ const t = tidyNote(full.innerHTML).replace(/<i class="ti">.*?<\/i>/g,''); if(t) notes.push([h ? headText(h) : '', t]); }
+    n.querySelectorAll('.nmore,.nfull').forEach(x=>x.remove());
+    n.innerHTML = tidyNote(n.innerHTML); undo.push(()=>{ n.innerHTML = was; });
+    if(!n.textContent.trim()) off(n); });
+  if(notes.length){ const c = document.createElement('div'); c.className = 'card long pnotes' + (notes.length < 3 ? ' one' : ''); c.innerHTML = '<h2>附註</h2><ol>' + notes.map(([h,t])=>`<li><b>${esc(h)}</b>${t}</li>`).join('') + '</ol>'; sec.append(c); undo.push(()=>c.remove()); }
+  return () => undo.reverse().forEach(f=>f()); }
+// tables on paper: one line per row when that fits, with smaller figures if needed (down to 8.5 px), else the cells wrap
+function fitTables(){ document.querySelectorAll('.tab.on .tw > table').forEach(t=>{ const w = t.parentNode.clientWidth; if(!w) return; t.classList.add('fitn');
+  let f = 11; const over = () => t.offsetWidth > w + 1; while(over() && f > 8.5){ f -= .5; t.style.fontSize = f + 'px'; t.querySelectorAll('th,td').forEach(c=>{ c.style.fontSize = f + 'px'; c.style.paddingLeft = c.style.paddingRight = (f < 10 ? 2.5 : 4) + 'px'; }); }
+  if(over()) t.classList.remove('fitn'); }); }
+// the browser's own print command: light colours, still charts
+let PRINTING = null;
+window.addEventListener('beforeprint', ()=>{ if(PRINTING) return; const root = document.documentElement, theme = root.dataset.theme, anim = window.Chart ? Chart.defaults.animation : null;
+  root.dataset.theme = 'light'; if(window.Chart) Chart.defaults.animation = false; setPage();
+  const land = $('selOrient').value === 'landscape', main = document.querySelector('main'), body = document.body.classList;   // same layout as the PDF button
+  body.add('pdf-mode','paper'); body.toggle('pdf-land', land); main.style.width = land ? '1180px' : '820px';
+  RENDER[cur](); beforePrint(); const undo = paperPrep(); fitTables(); Object.values(charts).forEach(c=>{ try{ c.resize(); c.update('none'); }catch(e){} }); beforePrint();
+  PRINTING = () => { undo(); body.remove('pdf-mode','paper','pdf-land'); main.style.width = ''; if(theme) root.dataset.theme = theme; else delete root.dataset.theme; if(window.Chart) Chart.defaults.animation = anim; RENDER[cur](); }; });
+window.addEventListener('afterprint', ()=>{ if(PRINTING){ PRINTING(); PRINTING = null; } });
 // The claude.ai viewer does not allow the browser print dialog, so the page builds an A4 PDF itself.
 function loadScript(src){
   return new Promise((ok,fail)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>fail(new Error('load '+src)); document.head.appendChild(s); });
@@ -4700,13 +4833,14 @@ async function ensurePdfLibs(){
 }
 function textImage(text, widthPx, align){ // Chinese text rendered as an image (PDF fonts lack Chinese)
   const c = document.createElement('canvas'), k = 3; c.width = widthPx*k; c.height = 16*k;
-  const g = c.getContext('2d'); g.scale(k,k); g.fillStyle = '#555'; g.font = '9px "Microsoft JhengHei","PingFang TC",sans-serif';
+  const g = c.getContext('2d'); g.scale(k,k); g.fillStyle = '#555'; g.font = '9px "IBM Plex Sans","PingFang TC","Microsoft JhengHei",sans-serif';
   g.textBaseline = 'middle'; g.textAlign = align; g.fillText(text, align==='right'?widthPx:0, 8);
   return c.toDataURL('image/png');
 }
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 async function makePdf(){
   if(document.body.classList.contains('waitold')){ notify('較早的歷史資料還在載入，請稍候再試。'); return; }
+  if((cur==='t7' && !$('q7').value.trim()) || (cur==='t4' && !$('q4').value.trim() && !$('q4i').value.trim())){ notify('請先查詢債券或發行公司，再輸出 PDF。'); return; }
   // claude.ai link: only viewers who are allowed to download files (signed in) can get the PDF
   if(IN_CLAUDE){
     notify('檢查下載權限中…');
@@ -4724,15 +4858,19 @@ async function buildPdf(done){
   const orient = $('selOrient').value;
   const main = document.querySelector('main');
   const prevAnim = window.Chart ? Chart.defaults.animation : null;
+  let undo = null;
+  const PHONE_UA = /iPhone|iPad|Android|Mobile/.test(navigator.userAgent), vp = document.querySelector('meta[name=viewport]'), vp0 = vp && vp.content;   // phones: the paper gets the desktop layout
   const root = document.documentElement, theme = root.dataset.theme;   // the PDF is always drawn in the light colours
   try{
     await ensurePdfLibs();
     if(window.Chart) Chart.defaults.animation = false;
+    if(PHONE_UA && vp){ vp.content = 'width=1240'; await sleep(200); }
     root.dataset.theme = 'light';
-    document.body.classList.add('pdf-mode');
+    document.body.classList.add('pdf-mode'); document.body.classList.toggle('pdf-land', orient==='landscape');
     main.style.width = orient==='portrait' ? '820px' : '1180px';
     beforePrint();
     RENDER[cur]();
+    undo = paperPrep(); fitTables();
     await sleep(150);
     // make every chart re-measure its box in the PDF layout before capture
     Object.values(charts).forEach(c=>{ try{ c.resize(); c.update('none'); }catch(e){} });
@@ -4740,59 +4878,63 @@ async function buildPdf(done){
 
     const rootTop = main.getBoundingClientRect().top, rootW = main.offsetWidth;
     const sec = document.querySelector('.tab.on');
-    const blocks = [$('phead'), ...sec.children].filter(el=>el.offsetHeight>0).map(el=>{
-      const r = el.getBoundingClientRect(); return {top:(r.top-rootTop), bottom:(r.bottom-rootTop)+8};
-    });
-
-    const rowEnds = [...sec.querySelectorAll('tbody tr, #cal12 .cal > div, .agl .ad')].filter(el=>el.offsetHeight>0).map(el=>el.getBoundingClientRect().bottom - rootTop);
+    const yOf = el => { const q = el.getBoundingClientRect(); return [q.top-rootTop, q.bottom-rootTop]; }, vis = el => el.offsetHeight > 0;
+    const flat = el => el.classList.contains('card') || !el.querySelector('.card') ? [el] : [...el.children].flatMap(flat);   // cards side by side or in a wrapper count one by one
+    const blocks = [$('phead'), ...sec.children].flatMap(flat).filter(vis).map(yOf);
 
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({orientation:orient, unit:'mm', format:'a4'});
     const PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight();
-    const M = 10, FOOT = 10, usableMm = PH - M - FOOT - 2, mmPerPx = (PW - 2*M) / rootW, usablePx = usableMm / mmPerPx;
+    const M = 10, TOP2 = 15, FOOT = 10, mmPerPx = (PW - 2*M) / rootW, room = first => (PH - (first ? M : TOP2) - FOOT - 3) / mmPerPx;
 
-    // paginate on block boundaries; slice only blocks taller than a page
-    const pages = []; let cs = null, ce = null;
-    const flush = ()=>{ if(cs!=null){ pages.push([cs,ce]); cs = ce = null; } };
-    blocks.forEach(b=>{
-      const h = b.bottom - b.top;
-      if(cs!=null && b.bottom - cs <= usablePx){ ce = b.bottom; return; }
-      if(h <= usablePx){ flush(); cs = b.top; ce = b.bottom; return; }
-      // taller than a page: start right after what is already on the page, and break between table rows, weeks or days
-      let y = cs!=null && b.top + 200 - cs < usablePx ? cs : (flush(), b.top); cs = ce = null;
-      while(b.bottom - y > 28){ const lim = y + usablePx, r = lim < b.bottom ? rowEnds.filter(v=>v > y + usablePx*0.5 && v <= lim).pop() : null; const e = r || Math.min(lim, b.bottom); pages.push([y, e]); y = e; }
-    });
-    flush();
+    // where a page may end: between cards (preferred), before a sub-heading, or between rows of a long table, whose column names are then repeated
+    const cuts = [];
+    blocks.forEach((b,i)=>{ if(blocks[i+1]) cuts.push({e:b[1]+2, n:blocks[i+1][0]-1, w:.25}); });
+    sec.querySelectorAll('.card h3.sub-h').forEach(h=>{ if(!vis(h)) return; const y = yOf(h)[0], c = yOf(h.closest('.card')); if(y - c[0] > 120) cuts.push({e:y-6, n:y-6, w:.12}); });
+    const subs = [...sec.querySelectorAll('h3.sub-h')].filter(vis).map(h=>yOf(h)[0]);   // a sub-heading stays with what follows it
+    sec.querySelectorAll('.card .chartbox, .card .qwrap, .card .tw').forEach(x=>{ if(!vis(x) || x.parentNode.closest('.qwrap,.tw')) return; const [a,b] = yOf(x), c = yOf(x.closest('.card')); if(a - c[0] > 300 && !subs.some(h=>h < a && a - h < 130)) cuts.push({e:a-3, n:a-3, w:.05}); if(c[1] - b > 60) cuts.push({e:b+2, n:b+2, w:.05}); });
+    sec.querySelectorAll('.tw > table').forEach(t=>{ if(!vis(t)) return; const R = [...t.tBodies].flatMap(x=>[...x.rows]).filter(vis), hd = t.tHead && vis(t.tHead) ? yOf(t.tHead) : null;
+      if(R.length > 8) R.forEach((x,i)=>{ if(i >= 2 && i < R.length-3){ const y = yOf(x)[1]; cuts.push({e:y, n:y, w:0, hd}); } }); });
+    sec.querySelectorAll('.agl .ad, #cal12 .cal > div, .pnotes li').forEach(x=>{ if(vis(x) && !x.closest('.pnotes')){ const y = yOf(x)[1]; cuts.push({e:y, n:y, w:0}); } });
+    const end = blocks[blocks.length-1][1] + 2, pages = []; let y0 = blocks[0][0], head = null;
+    while(y0 < end - 4 && pages.length < 400){ const U = room(!pages.length) - (head ? head[1]-head[0] : 0), lim = y0 + U; let c = null;
+      if(end > lim){ let best = 0; cuts.forEach(k=>{ if(k.e > y0 + 60 && k.e <= lim){ const v = (k.e-y0)/U + k.w; if(v >= best){ best = v; c = k; } } }); c = c || {e:lim, n:lim}; }
+      pages.push([y0, c ? c.e : end, head]); if(!c) break; y0 = c.n; head = c.hd || null; }
 
-    const now = new Date(), pad = n=>String(n).padStart(2,'0');
-    const src = '資料來源：證券櫃檯買賣中心（次順位資訊：公開資訊觀測站）　產出時間：' + `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const src = `資料來源：${srcText()}　產出時間：${stamp()}`, run = `臺幣債券分析｜${document.querySelector('#nav > button.on').textContent}` + (BY_RANGE.includes(cur) ? `｜資料日期 ${selDate.value}` : '');
     const footW = (PW - 2*M) / mmPerPx;
     // a long page (e.g. three months of trades) is taller than a browser canvas can be: capture it in parts, each holding whole PDF pages
-    const PART = 10000; let canvas = null, from = 0, to = -1, px = 2;
+    const PART = PHONE_UA ? 4400 : 10000, heads = new Map();   // phones allow smaller canvases only
+    const crop = (cv, y, h) => { const p = document.createElement('canvas'); p.width = cv.width; p.height = Math.max(1, Math.round(h)); const g = p.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,p.width,p.height); g.drawImage(cv, 0, Math.round(y), cv.width, p.height, 0, 0, cv.width, p.height); return p.toDataURL('image/jpeg', 0.92); };
+    let canvas = null, from = 0, to = -1, px = 2;
     for(let i=0; i<pages.length; i++){
-      const [a,b] = pages[i];
+      const [a,b,hd] = pages[i];
       if(b > to){
         from = a; to = b;
         for(let j=i+1; j<pages.length && pages[j][1]-from <= PART; j++) to = pages[j][1];
-        canvas = await html2canvas(main, {scale:2, backgroundColor:'#ffffff', logging:false, windowWidth: main.offsetWidth + 40, y:from, height:Math.ceil(to-from)});
+        canvas = await html2canvas(main, {scale:2, backgroundColor:'#ffffff', logging:false, windowWidth: PHONE_UA ? root.clientWidth : innerWidth, y:from, height:Math.ceil(to-from)});
         px = canvas.width / rootW;
       }
       if(i) pdf.addPage();
-      const sy = Math.round((a-from)*px), sh = Math.max(1, Math.round((b-a)*px));
-      const part = document.createElement('canvas'); part.width = canvas.width; part.height = sh;
-      const g = part.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,part.width,sh); g.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
-      pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', M, M, PW - 2*M, (b-a)*mmPerPx);
+      // keep a copy of the column names of tables that run on to the next page
+      pages.forEach(p=>{ if(p[2] && !heads.has(p[2][0]) && p[2][0] >= from-1 && p[2][1] <= to+1) heads.set(p[2][0], crop(canvas, (p[2][0]-from)*px, (p[2][1]-p[2][0])*px)); });
+      let y = i ? TOP2 : M; const W = PW - 2*M;
+      if(i){ pdf.addImage(textImage(run, footW*0.75, 'left'), 'PNG', M, 7, W*0.75, 16*mmPerPx); pdf.setDrawColor(14,28,48); pdf.setLineWidth(.2); pdf.line(M, 12, PW-M, 12); }
+      if(hd && heads.has(hd[0])){ const h = (hd[1]-hd[0])*mmPerPx; pdf.addImage(heads.get(hd[0]), 'JPEG', M, y, W, h); y += h; }
+      pdf.addImage(crop(canvas, (a-from)*px, (b-a)*px), 'JPEG', M, y, W, (b-a)*mmPerPx);
       pdf.addImage(textImage(src, footW*0.75, 'left'), 'PNG', M, PH - FOOT, (PW-2*M)*0.75, 16*mmPerPx);
       pdf.addImage(textImage(`第 ${i+1} 頁／共 ${pages.length} 頁`, footW*0.25, 'right'), 'PNG', M + (PW-2*M)*0.75, PH - FOOT, (PW-2*M)*0.25, 16*mmPerPx);
     }
 
     const tabName = document.querySelector('#nav > button.on').textContent.replace(/[／/：:\s]/g,'');
-    const filename = `臺幣債券分析_${tabName}_${selDate.value}.pdf`;
+    const filename = `臺幣債券分析_${tabName}_${BY_RANGE.includes(cur) ? selDate.value : String(DATA.updated).slice(0,10)}.pdf`;
     pdfBlob = pdf.output('blob'); pdfName = filename;
   } catch(e){
     notify('產生 PDF 失敗：' + (e && e.message ? e.message : e) + '（產生 PDF 需要網路連線）', true);
   } finally {
-    document.body.classList.remove('pdf-mode');
+    if(PHONE_UA && vp && vp.content !== vp0){ vp.content = vp0; await sleep(100); }
+    if(undo) undo();
+    document.body.classList.remove('pdf-mode', 'pdf-land');
     if(theme) root.dataset.theme = theme; else delete root.dataset.theme;
     main.style.width = '';
     if(window.Chart && prevAnim!=null) Chart.defaults.animation = prevAnim;
