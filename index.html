@@ -4234,8 +4234,9 @@ let CAL_EV = null;
 const FED = (()=>{ const F = DATA.fed; if(!F || !F.m) return null; const n = new Date(todayIso) - new Date(F.d), nd = new Date(+new Date(F.d) + 864e5).toISOString().slice(0,10);   // cal dates are Taiwan dates: US decision day + 1
   return n > 10*864e5 || (DATA.cal||[]).some(c=>c[1]==='F' && c[0] > nd && c[0] <= todayIso) ? null : F; })();
 const fedOdds = tw => { if(!FED || tw < todayIso) return null; const u = new Date(tw+'T00:00:00Z'); u.setUTCDate(u.getUTCDate() - 1); const m = FED.m[u.toISOString().slice(0,10)]; if(!m) return null;
-  const p = [['升息',m[2]],['降息',m[0]],['不變',m[1]]].filter(x=>x[1] >= .05).sort((a,b)=>b[1]-a[1]).map(([t,v])=>`${t} ${v.toFixed(1)}%`), rg = v => `${v.toFixed(2)}%–${(v+.25).toFixed(2)}%`;
-  return {top:p[0], rest:p.slice(1).join('、'), txt:p.join('、'), tip:`相較目前利率 ${rg(FED.lo)}：${p.join('、')}；最可能的利率區間 ${rg(m[3])}（${m[4].toFixed(1)}%）`}; };
+  const [t, v] = [['升息',m[2]],['維持',m[1]],['降息',m[0]]].reduce((a,b)=>b[1] > a[1] ? b : a), p = `${t} ${v.toFixed(1)}%`, rg = v => `${v.toFixed(2)}%–${(v+.25).toFixed(2)}%`;
+  // only the likeliest of hike / no change / cut is shown
+  return {txt:p, tip:`相較目前利率 ${rg(FED.lo)}：${p}；最可能的利率區間 ${rg(m[3])}（${m[4].toFixed(1)}%）`}; };
 function calEvents(){
   if(CAL_EV) return CAL_EV;
   const ev = [];
@@ -4384,7 +4385,7 @@ function renderT12(){
   if(SEL12.y==null){ SEL12.y = now.getFullYear(); SEL12.m = now.getMonth(); }
   const ev = calEvents().filter(e=>e.k==='M' || SEL12.k.has(e.k));
   const futurePlan = (DATA.aplan||[]).some(p=>p[3] > tdy);
-  noteSet($('q12note'), '虛線框為預定事件。點事件可看發行資訊、開標結果或決議全文。', '公債標售（含預定）、央行 NCD 標售（含預定）、公司債／金融債發行、央行理監事會、美國 FOMC（台灣日期）與台灣重要經濟數據公布日。' + (FED ? `未來 FOMC 會議的升降息機率，是依 CME FedWatch 公開的計算方法，以 30 天期聯邦資金期貨 ${esc(FED.d)} 收盤價（取自 Yahoo Finance）算出，並非直接引用 FedWatch 數字，可能略有差異；各場會議都是與目前利率區間相比的累計機率，並非該次會議單獨升降息的機率。` : '') + '點公司債／金融債發行事件可看發行資訊，點央行理監事會事件可看決議新聞稿，點 FOMC 事件可看聯準會政策聲明（英文原文）與票數，點已標售的公債或 NCD 可看央行開標結果新聞稿。<br>公債標售：已標售者取自中央銀行開標結果新聞稿（期別、年期、加權平均得標利率、投標倍數）；預定者取自財政部國庫署每季「中央公債發行明細表」（虛線框），國庫署約於 3/23、6/23、9/23、12/23 公告下一季明細，日期如有變動以最新公告為準'
+  noteSet($('q12note'), '虛線框為預定事件。點事件可看發行資訊、開標結果或決議全文。', '公債標售（含預定）、央行 NCD 標售（含預定）、公司債／金融債發行、央行理監事會、美國 FOMC（台灣日期）與台灣重要經濟數據公布日。' + (FED ? `未來 FOMC 會議只列出升息、維持、降息三者中機率最高的一項，是依 CME FedWatch 公開的計算方法，以 30 天期聯邦資金期貨 ${esc(FED.d)} 收盤價（取自 Yahoo Finance）算出，並非直接引用 FedWatch 數字，可能略有差異；各場會議都是與目前利率區間相比的累計機率，並非該次會議單獨升降息的機率。` : '') + '點公司債／金融債發行事件可看發行資訊，點央行理監事會事件可看決議新聞稿，點 FOMC 事件可看聯準會政策聲明（英文原文）與票數，點已標售的公債或 NCD 可看央行開標結果新聞稿。<br>公債標售：已標售者取自中央銀行開標結果新聞稿（期別、年期、加權平均得標利率、投標倍數）；預定者取自財政部國庫署每季「中央公債發行明細表」（虛線框），國庫署約於 3/23、6/23、9/23、12/23 公告下一季明細，日期如有變動以最新公告為準'
     + (futurePlan ? '' : '（目前尚未公告下一季明細，因此還沒有未來的標售日期）') + '。NCD 標售：364 天期與 2 年期定期存單，已開標者取自中央銀行開標結果新聞稿（加權平均得標利率、投標倍數，2024 年 2 月起）；預定者取自央行每季「定期存單標售發行資訊」新聞稿（虛線框），約於每季最後一個月下旬公布下一季日期' + '。公司債／金融債發行：櫃買中心「債券發行資料」開放資料（近 3 年已發行者，以及約一週內即將發行、尚未取得債券代號者〔虛線框〕），同一發行公司同一天的各券合併為一項，顯示合計發行金額；不含私募與可轉換公司債。點事件後於下方列出各券條件，並附上公開資訊觀測站對應的「發行條件」重大訊息（同公司、同金額、發行日前 90 天內公告者）。櫃買中心尚未列出的公司債，另取自公開資訊觀測站「電子書」的公開說明書（稿本或生效版，虛線框，標示「公開說明書」）：有發行日者放在當天，稿本只有月份者列在月曆上方「本月預計發行（日期未定）」；查詢對象為近 2 年有發債董事會決議或近 3 年發行過公司債的公司，金融債（銀行）沒有公開說明書。央行理監事會：中央銀行每年公布的理監事聯席會議預定日期與會後記者會新聞稿；會議後標示決議結果（取自「中央銀行理監事聯席會議決議新聞稿」：利率升降〔1 碼＝0.25 個百分點〕與重貼現率，以及存款準備率、選擇性信用管制的調整），點事件可在下方閱讀該次決議新聞稿全文（2024 年起），並附中央銀行網站原文連結。FOMC：聯準會公布的會議日程，標示在台灣日期（美東時間第二天下午 2 點公布決策，約為台灣隔天凌晨 2–3 點）；決議（升降息幅度、利率區間）與票數只取自聯準會貨幣政策聲明，下方顯示聲明英文原文。經濟數據：中華民國統計資訊網「預告發布時間表」，含 GDP（概估、初步／修正）、CPI、PPI、失業率、外銷訂單與景氣對策信號，括號內為資料期間。滑鼠移到事件上可看完整說明。');
   const ym12 = `${SEL12.y}-${pad2(SEL12.m+1)}`;
   // kind buttons (multi-select, at least one); the number = events of that kind in the month shown
@@ -4404,7 +4405,7 @@ function renderT12(){
   // weight follows importance: policy decisions are solid, auctions lead with the rate, bond issues are quiet lines with the amount on the right
   const body = e => { const rate = /^得標 ([\d.]+%)｜(.+)$/.exec(e.x||''), iss = e.g || e.pros, per = e.k==='E' ? /^(.*)（(\d+年(?:\d+月|第.季)?.*)）$/.exec(e.t) : null;
     return `<span class="eh"><b>${esc(iss ? iss.iss : per ? per[1] : e.t)}</b>${iss && iss.amt!=null ? `<em>${amtTxt(iss.amt)}<small>億</small></em>` : ''}</span>`
-      + (rate ? `<span class="x"><em>${rate[1]}</em>${esc(rate[2])}</span>` : e.k==='E' ? `<span class="x">${e.x ? `<em>${esc(e.x)}</em>` : ''}${per ? `<i>${esc(per[2])}</i>` : ''}</span>` : (e.odds ? `<span class="x"><em>${esc(e.odds.top)}</em>${esc(e.odds.rest)}</span>` : '') + (e.x ? `<span class="x">${esc(e.x)}</span>` : '')); };
+      + (rate ? `<span class="x"><em>${rate[1]}</em>${esc(rate[2])}</span>` : e.k==='E' ? `<span class="x">${e.x ? `<em>${esc(e.x)}</em>` : ''}${per ? `<i>${esc(per[2])}</i>` : ''}</span>` : (e.odds ? `<span class="x"><em>${esc(e.odds.txt)}</em></span>` : '') + (e.x ? `<span class="x">${esc(e.x)}</span>` : '')); };
   const chip = e => `<div class="ev k${e.k}${e.plan?' plan':''}${e.bkey?' bi':''}${e.bkey && e.bkey===SEL12.b?' on':''}"${e.bkey?` tabindex="0" role="button" aria-expanded="${e.bkey===SEL12.b}" data-b="${esc(e.bkey)}"`:''} style="--k:var(${CAL_KIND[e.k].c})" title="${esc(e.tip||e.t)}">${body(e)}</div>`;
   const issSum = L => { const v = L.filter(e=>e.k==='B').map(e=>(e.g||e.pros||{}).amt||0); return v.length > 1 ? amtTxt(v.reduce((a,b)=>a+b, 0)) : ''; };
   const wkEv = ev.some(e=>e.d >= iso(start) && e.d <= iso(end) && [0,6].includes(new Date(e.d+'T00:00:00').getDay()));   // no weekend events: narrow weekend columns
