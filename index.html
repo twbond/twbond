@@ -1445,7 +1445,7 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
     </div>
     <div class="card">
       <h2>保證銀行查詢</h2>
-      <p class="note">選取保證銀行，列出該銀行保證、目前流通在外的債券。擔保機構取自公開資訊觀測站。</p>
+      <p class="note">選取保證銀行，列出該銀行保證、目前流通在外的債券；月報之後到期與新發行的另外標示。擔保機構取自公開資訊觀測站。</p>
       <div class="row"><label class="c">保證銀行 <select id="q6bank"><option value="">請選擇…</option></select></label></div>
       <div id="q6bankInfo" class="note"></div>
       <div class="tw scroll" id="tb6bank"></div>
@@ -1649,7 +1649,7 @@ const GLOSS = {
   '加權殖利率': '依成交面額加權平均的殖利率（%）。',
   '利差': '利差＝當日成交殖利率 − 對應的公債殖利率（bp）。公債殖利率在 1、2、3、5、10、20、30 年各取一點：該年期（依剩餘年限分組）當日所有央債成交（指標與非指標、等殖與處所）的面額加權平均殖利率；當日該年期無公債成交時，改用櫃買中心公布的公債理論殖利率（零息殖利率曲線，Cubic B-Spline）；再依這檔債券的剩餘年限線性內插（短於 1 年取 1 年、長於 30 年取 30 年；永續債不計算）。走勢圖為兩市場合計的面額加權平均。櫃買中心處所行情表原有的「與公債殖利率之差異點」保留在成交明細的 CSV 匯出中。',
   '債券評等': '債券本身的信用評等，取自公開資訊觀測站；沒有則顯示「–」。點欄位名稱可依評等高低排序。',
-  '發行人/保證人評等': '有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。取自公開資訊觀測站。\n觀測站逐檔債券登載評等，舊債券可能沒有更新；流通在外的債券，發行人評等統一採用該公司在同一評等機構日期最近的評等（未登載者採用該公司最近的評等），原本的評等與變動日期列在下方或標籤的說明。評等日是觀測站登載的日期。',
+  '發行人/保證人評等': '有擔保債券顯示保證人（擔保行）的評等，其餘顯示發行人的評等，並以標籤註明。取自公開資訊觀測站。\n觀測站逐檔債券登載評等，舊債券可能沒有更新；流通在外的債券，發行人評等統一採用該公司在同一評等機構日期最近的評等（未登載者採用該公司最近的評等；保證人評等未登載時，採用同一保證機構最近的評等），原本的評等與變動日期列在下方或標籤的說明。評等日是觀測站登載的日期。',
   '次順位': '左側有色條、名稱旁有標籤的是次順位債券，依公開資訊觀測站登載的債券全名與擔保情形判斷。',
   '順位未確認': '該債券已到期下櫃，無法查詢順位。',
   '擔保': '有擔保債券，標籤為擔保機構簡稱加「保」（例如第一商業銀行保證＝一銀保；滑鼠移到標籤上可看擔保機構全名；查不到擔保機構時顯示「有擔」），依公開資訊觀測站資料判斷；與次順位同時符合時兩個標籤並列。',
@@ -1847,7 +1847,7 @@ function issuerRatings(){   // {of: code -> issuer index (outstanding bonds only
   return RT_ISS = {of, by};
 }
 // under the grade on the bond's page: the change, and what the site still records for this bond when that differs
-const rtNote7 = (code, o) => { if(o[2]!=='發行人') return ''; const x = RATINGS[code] || [], own = x[3] || null, t = [];
+const rtNote7 = (code, o) => { if(o[2]!=='發行人') return (GRATINGS[code]||[])[0] ? '' : '<span class="rtwas">觀測站未登載此檔債券的保證人評等，採用同一保證機構最近的評等。</span>'; const x = RATINGS[code] || [], own = x[3] || null, t = [];
   if(o[3]) t.push(rtChange(o[3]));
   if(own && own!==o[0]) t.push(`觀測站對此檔債券仍登載 ${own}（評等日 ${rtIso(x[5])}）。`);
   if(!own && issuerRating(code)) t.push('觀測站未登載此檔債券的發行人評等，採用同公司最近的評等。');
@@ -1855,8 +1855,16 @@ const rtNote7 = (code, o) => { if(o[2]!=='發行人') return ''; const x = RATIN
 const rtChange = x => `原為 ${x.was}（評等日 ${x.wasD}），自評等日 ${x.on} 起改為 ${x.g}（${agShort(x.ag)}）。`;
 const issuerRating = code => { const R = issuerRatings(), i = R.of[code], x = RATINGS[code], L = i!=null ? R.by[i] : null;
   return L ? (x && x[3] ? L.find(y=>agShort(y.ag)===agShort(x[4])) : L[0]) || null : null; };
+// guarantor's rating of a secured bond: its own record; an outstanding bond without one takes the guarantor's latest from another bond
+let RT_GUAR = null;
+const guarRating = code => { if(!SECURED.has(code)) return null; const own = GRATINGS[code]; if(own && own[0]) return own;
+  if(!RT_GUAR){ const I = window.ISSUE_DATA || {}, by = {}, live = new Set();
+    (I.out||[]).concat(I.recent||[]).forEach(r=>{ const m = matOf(r[5], r[6], r.length > 10 ? r[10] : r[8]); if(!m || m > todayIso) live.add(r[0]); });
+    Object.keys(GRATINGS).forEach(c=>{ const g = GUARS[c], x = GRATINGS[c]; if(g && x[0] && (!by[g] || rtIso(x[2]) > rtIso(by[g][2]))) by[g] = x; });
+    RT_GUAR = {by, live}; }
+  return RT_GUAR.live.has(code) && RT_GUAR.by[GUARS[code]] || null; };
 const otherRating = r => {   // -> [grade, agency, who, issuer's record when the grade has changed]
-  const g = SECURED.has(r.code) ? GRATINGS[r.code] : null;
+  const g = guarRating(r.code);
   if(g && g[0]) return [g[0], g[1], '保證人' + (GUARS[r.code] ? '（' + guarShort(GUARS[r.code]) + '）' : '')];
   const y = issuerRating(r.code); if(y) return [y.g, y.ag, '發行人', y.was ? y : null];
   const x = RATINGS[r.code]; return x && x[3] ? [x[3], x[4], '發行人'] : null; };
@@ -2525,13 +2533,13 @@ function drawNetPos(){
   const net = k => ind[k] ? ind[k].lo - ind[k].sh : 0;
   const totLo = Object.values(ind).reduce((a,x)=>a+x.lo,0);
   const span = single ? RD[0].d : `${RD[0].d} 至 ${RD[RD.length-1].d}`;
-  $('note1np').textContent = `${span}${single ? '' : `（${RD.length} 個交易日，其中 ${npDays} 日有買賣超）`}：` + (totLo ? keys.map(k=>`${NP_IND[k].t} ${net(k)>0?'淨買超':net(k)<0?'淨賣超':'持平'} ${Math.abs(net(k)).toFixed(2)} 億`).join('；') + '。' : '沒有符合的買賣超資料。');
+  $('note1np').textContent = `${span}${single ? '' : `（${fI(RD.length)} 個交易日，其中 ${fI(npDays)} 日有買賣超）`}：` + (totLo ? keys.map(k=>`${NP_IND[k].t} ${net(k)>0?'淨買超':net(k)<0?'淨賣超':'持平'} ${f2(Math.abs(net(k)))} 億`).join('；') + '。' : '沒有符合的買賣超資料。');
   const col = k => css(NP_IND[k].c);
   // net figure at the end of each bar (outside it: right of a net buy, left of a net sell)
   const npLab = {id:'npLab', afterDatasetsDraw(ch){ const {ctx} = ch, m = ch.getDatasetMeta(0); if(!ch.isDatasetVisible(0)) return; ctx.save();
     ctx.font = '600 12px ' + getComputedStyle(document.body).fontFamily; ctx.textBaseline = 'middle'; ctx.fillStyle = css('--ink');
     m.data.forEach((el,i)=>{ const v = ch.data.datasets[0].data[i]; if(v==null) return; const neg = v < 0;
-      const t = minusOf(`${v>0?'+':''}${v.toFixed(2)}`), w = ctx.measureText(t).width, a = ch.chartArea;
+      const t = `${v>0?'+':''}${f2(v)}`, w = ctx.measureText(t).width, a = ch.chartArea;
       // no room outside the bar (it reaches the edge of the plot) → write it inside, near the bar's end, in white
       const out = neg ? el.x - 6 - w >= a.left : el.x + 6 + w <= a.right;
       ctx.fillStyle = out ? css('--ink') : '#fff';
@@ -2539,7 +2547,7 @@ function drawNetPos(){
     ctx.restore(); }};
   chart('c1np', {type:'bar', plugins:[npLab], data:{labels:keys.map(k=>NP_IND[k].t), datasets:[{label:'淨額（億元）', data:keys.map(net), backgroundColor:keys.map(col), borderRadius:2, barThickness:18}]},
     options:{indexAxis:'y', interaction:{mode:'nearest', intersect:true, axis:'y'},
-      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>{ const x = ind[keys[c.dataIndex]] || {lo:0, sh:0}; return [minusOf(`淨額 ${c.raw>0?'+':''}${c.raw.toFixed(2)} 億`), `買超 ${x.lo.toFixed(2)} 億、賣超 ${x.sh.toFixed(2)} 億`]; }}}},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>{ const x = ind[keys[c.dataIndex]] || {lo:0, sh:0}; return [`淨額 ${c.raw>0?'+':''}${f2(c.raw)} 億`, `買超 ${f2(x.lo)} 億、賣超 ${f2(x.sh)} 億`]; }}}},
       scales:{x:{grace:'25%', title:{display:true,text:'← 淨賣超　億元　淨買超 →',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}, y:{ticks:{color:css('--ink'), font:{weight:'600'}}, grid:{display:false}}}}});
 
   // per bond over the range
@@ -2550,17 +2558,17 @@ function drawNetPos(){
       if(!x.seen.has(d.d)){ x.seen.add(d.d); day.filter(q=>q.code===r[0] && q.mkt==='E').forEach(q=>{ x.fE += q.face||0; if(q.dy!=null) x.dy = q.dy; if(!x.name) x.name = q.name; }); } }); });
   const list = Object.values(by).sort((a,b)=>b.lo-a.lo);
   const LIM = 50;
-  $('note1npt').textContent = list.length ? `共 ${list.length} 檔，依買超合計由大到小排列${list.length>LIM?`，顯示前 ${LIM} 檔`:''}；各行業欄位為淨額（億元，正值淨買超、負值淨賣超），滑鼠移到數字上可看買超與賣超。` : '';
-  const fNet = (v, q) => v==null ? '<span class="dim">–</span>' : `<span class="${v>0?'up':v<0?'down':'dim'}" title="買超 ${q[0].toFixed(2)} 億、賣超 ${q[1].toFixed(2)} 億">${v>0?'+':''}${minusOf(v.toFixed(2))}</span>`;
+  $('note1npt').textContent = list.length ? `共 ${fI(list.length)} 檔，依買超合計由大到小排列${list.length>LIM?`，顯示前 ${LIM} 檔`:''}；各行業欄位為淨額（億元，正值淨買超、負值淨賣超），滑鼠移到數字上可看買超與賣超。` : '';
+  const fNet = (v, q) => v==null ? '<span class="dim">–</span>' : `<span class="${v>0?'up':v<0?'down':'dim'}" title="買超 ${f2(q[0])} 億、賣超 ${f2(q[1])} 億">${v>0?'+':''}${f2(v)}</span>`;
   const indCols = keys.map(k=>({k:'n'+k, t:NP_IND[k].t+'淨額', f:(v,r)=>fNet(r.n[k], r.q[k])}));
   const cols = [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:(v,r)=>esc(v)+(r.type==='公債' && r.hot ? ' <span class="tag hot">指標券</span>' : '')},{k:'type',t:'種類',l:1},
-    {k:'dy',t:'剩餘年限',f:v=>v==null?'–':fN(v,2)+' 年'},...indCols,{k:'lo',t:'買超合計(億)',f:v=>v.toFixed(2)},{k:'fE',t:'等殖成交面額(億)',f:fY}];
+    {k:'dy',t:'剩餘年限',f:v=>v==null?'–':fN(v,2)+' 年'},...indCols,{k:'lo',t:'買超合計(億)',f:f2},{k:'fE',t:'等殖成交面額(億)',f:fY}];
   if(!single) cols.push({k:'days',t:'有買賣超天數',f:(v,r)=>fI(r.nd.size)});
   table($('tb1np'), cols, list.slice(0, LIM), {noSort:true});
   if(!list.length) $('tb1np').querySelector('td.empty').textContent = single ? '當日沒有符合的買賣超資料' : '區間內沒有符合的買賣超資料';
   const fb = $('f1np');
   const fold = () => { fb.setAttribute('aria-expanded', OPEN1NP); $('w1np').hidden = !OPEN1NP;
-    fb.innerHTML = `個別債券<span class="dim">（${list.length} 檔，點一下${OPEN1NP ? '收合' : '展開'}）</span>`; };
+    fb.innerHTML = `個別債券<span class="dim">（${fI(list.length)} 檔，點一下${OPEN1NP ? '收合' : '展開'}）</span>`; };
   fold(); fb.onclick = ()=>{ OPEN1NP = !OPEN1NP; fold(); };
 
   // trend: net by industry per day (or month)
@@ -2573,7 +2581,7 @@ function drawNetPos(){
       const mk = (p,l) => ({x:p.x, y:p.y, l:t+l, v:kfNum(p.v, 2, true), c:css('--ink'), up:sg>0}); return top===L ? [mk(L, P.length>1 ? '最新・最高' : '')] : [Object.assign(mk(L,''), {l:'最新', over:LAST_ROOM}), mk(top,'最高')]; }); }); }};
   chart('c1np2', {type:'bar', plugins:[npSum], data:{labels:G.map(g=>g.key), datasets:ds}, options:{
     layout:{padding:{right:G.length > 1 ? LAST_ROOM : 0}},
-    plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label} ${c.raw>0?'+':''}${minusOf(c.raw.toFixed(2))} 億`}}},
+    plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label} ${c.raw>0?'+':''}${f2(c.raw)} 億`}}},
     scales:{x:{stacked:true, ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:16}, grid:{display:false}},
             y:{stacked:true, grace:'16%', title:{display:true,text:'淨額 億元',color:css('--muted')}, ticks:{color:css('--muted')}, grid:{color:css('--line')}}}}});
 }
@@ -2987,7 +2995,7 @@ function renderT3(){
   const newT = code => { const i = IDATE[code]; return !!(i && TD.length && i >= TD[0].d && i <= TD[TD.length-1].d); };   // over the days the chart shows
   const newIn3 = new Set(); TD.forEach(d=>recs(d).forEach(r=>{ if(r.type!=='公債' && newT(r.code)) newIn3.add(r.code); }));
   document.querySelectorAll('#seg3an button').forEach(b=>{
-    if(b.dataset.v==='old') b.textContent = `排除新發行（${days.length===1 ? '近 1 個月' : '區間內'} ${newIn3.size} 檔）`;
+    if(b.dataset.v==='old') b.textContent = `排除新發行（${days.length===1 ? '近 1 個月' : '區間內'} ${fI(newIn3.size)} 檔）`;
     b.classList.toggle('on', b.dataset.v===SEL3AN);
     b.onclick = ()=>{ SEL3AN = b.dataset.v; renderT3(); };
   });
@@ -3083,7 +3091,7 @@ function renderT3(){
     const list = SEL3N==='old' ? top.filter(x=>!x.isNew) : top;
     if(SEL3 && SEL3N==='old' && !list.some(x=>x.code===SEL3)) SEL3 = null;
     document.querySelectorAll('#seg3n button').forEach(b=>{
-      if(b.dataset.v==='old') b.textContent = `排除新發行（區間內 ${nNew} 檔）`;
+      if(b.dataset.v==='old') b.textContent = `排除新發行（區間內 ${fI(nNew)} 檔）`;
       b.classList.toggle('on', b.dataset.v===SEL3N);
       b.onclick = ()=>{ SEL3N = b.dataset.v; drawTop(); };
     });
@@ -3453,7 +3461,8 @@ function bondInfoHtml(code){
   const mat = out ? matOf(idate, term, out[10]) : iss ? matOf(idate, term, iss[8]) : null;
   const perpetual = term!=null && term>=99;
   const remain = mat && !perpetual ? (new Date(mat) - (ahead ? new Date(idate) : new Date())) / (365.25*864e5) : null;
-  const redRaw = out ? (vagueRp(out[9]) ? CAL_RP[code] || '依發行辦法執行' : String(out[9]||'')) : '';
+  const redRaw = out ? (vagueRp(out[9]) ? CAL_RP[code] || '依發行辦法執行' : String(out[9]||''))
+    : fresh && CAL_ALL.has(code) ? (CAL_ONE.has(code) ? '到期一次還本' : CAL_RP[code] || '依發行辦法執行') : '';
   const red = redRaw.replace(/\s*[（(][^（()）]*[A-Za-z][^（()）]*[)）]\s*/g,'').trim();
   // latest trade (both markets) from the trade history
   let last = null;
@@ -3489,7 +3498,7 @@ function bondInfoHtml(code){
   h += item('ESG 類別', ESG[code] ? esc(ESG[code][0] + (ESG[code][1] ? '（' + ESG[code][1] + '）' : '')) : '非永續發展債券');
   if(isCorp){
     h += item('債券評等', br ? esc(br[0] + '（' + agShort(br[1]) + '）') : '–');
-    h += item(orr && orr[2].startsWith('保證人') ? '保證人評等' : '發行人評等', orr ? esc(orr[0] + '（' + agShort(orr[1]) + '）') + rtNote7(code, orr) : '–');
+    h += item((orr ? orr[2].startsWith('保證人') : SECURED.has(code)) ? '保證人評等' : '發行人評等', orr ? esc(orr[0] + '（' + agShort(orr[1]) + '）') + rtNote7(code, orr) : '–');
   }
   h += item('最近成交', last ? esc(last.d) + '　' + last.hits.map(x=>`${x.m} ${fN(x.y)}%`).join('、') : `資料期間（${FIRST_DAY} 起）內無成交紀錄`, true);
   h += '</dl>';
@@ -3708,7 +3717,7 @@ const ISS = window.ISSUE_DATA || null;
 // "no trustee" is written 無, NA or N/A
 if(ISS) (ISS.cal||[]).forEach(r=>{ [13,20,21,23].forEach(i=>{ if(r[i]) r[i] = r[i].replace(/&?#(\d+);/g, (m,n)=>String.fromCharCode(+n).normalize('NFKC')); }); if(/^n\.?\/?a\.?$/i.test(r[21]||'')) r[21] = null; });
 // repayment terms from the issue calendar, for bonds whose monthly report only says "依發行辦法" or holds an unfilled form ("滿N年開始每M年還本P%")
-const CAL_RP = {}; if(ISS) (ISS.cal||[]).forEach(r=>{ if(r[0] && r[23] && !/^(依|詳)/.test(r[23])) CAL_RP[r[0]] = r[23]; });
+const CAL_RP = {}, CAL_ONE = new Set(), CAL_ALL = new Set(); if(ISS) (ISS.cal||[]).forEach(r=>{ if(r[0]){ CAL_ALL.add(r[0]); if(r[22]==='1') CAL_ONE.add(r[0]); } if(r[0] && r[23] && !/^(依|詳)/.test(r[23])) CAL_RP[r[0]] = r[23]; });
 const vagueRp = note => /^依發行辦法|滿N年/.test(String(note||''));
 const TYPE_ORDER = ['G','F','C'], TYPE_NAME = {G:'公債', F:'金融債', C:'公司債'};
 // clearly separated hues for the three bond types: navy / orange / green
@@ -3911,7 +3920,7 @@ function renderT6(){
   // 5) guarantor banks
   const sel = $('q6bank');
   if(sel.options.length <= 1){
-    const cnt = {}; ISS.out.forEach(o=>{ const g = GUARS[o[0]]; if(g && SECURED.has(o[0])) cnt[g] = (cnt[g]||0) + 1; });
+    const cnt = {}; bankBonds().forEach(o=>{ cnt[o.g] = (cnt[o.g]||0) + (o.over ? 0 : 1); });
     Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).forEach(g=>{ const op = document.createElement('option'); op.value = g; op.textContent = `${guarShort(g)}保（${g}，${cnt[g]} 檔）`; sel.appendChild(op); });
   }
   if(SEL6.issuer!=null) drawCompany();
@@ -3993,15 +4002,19 @@ function drawCompanyTable(cd){
     table(el, base.concat([{k:'ddate',t:'還本日',l:1},{k:'due',t:'當年到期金額(億)',f:fM},{k:'bal',t:'流通在外(億)',f:fM},{k:'amt',t:'發行金額(億)',f:fM}], tail), rows, {sort:'ddate', sortDir:1, rowClass:subRow});
   }
 }
+// bonds with a guarantor: those of the latest month-end report (over: matured since) and those issued since (neu)
+const bankBonds = () => { const seen = new Set(ISS.out.map(o=>o[0])), mk = (o, mat, x) => { const is = o[3]!=null ? ISS.issuers[o[3]] : null, m = matOf(o[5], o[6], mat);
+    return bondObj(o[0], Object.assign({g:GUARS[o[0]], name:o[2], issuer:is ? is[0] : '', idate:o[5], mat:m, cpn:o[4], amt:o[7], over:!!m && m <= todayIso}, x)); }, ok = o => GUARS[o[0]] && SECURED.has(o[0]);
+  return ISS.out.filter(ok).map(o=>mk(o, o[10], {bal:o[8]})).concat((ISS.recent||[]).filter(o=>ok(o) && !seen.has(o[0]) && o[5] <= todayIso).map(o=>mk(o, o[8], {bal:null, neu:true}))); };
 function drawBank(){
   const g = $('q6bank').value, el = $('tb6bank');
   fit6();
   if(!g){ $('q6bankInfo').textContent = ''; el.innerHTML = ''; return; }
-  const rows = ISS.out.filter(o=>GUARS[o[0]]===g && SECURED.has(o[0])).map(o=>{ const is = o[3]!=null ? ISS.issuers[o[3]] : null;
-    return bondObj(o[0], {name:o[2], issuer:is ? is[0] : '', idate:o[5], mat:matOf(o[5], o[6], o[10]), cpn:o[4], amt:o[7], bal:o[8]}); });
+  const rows = bankBonds().filter(o=>o.g===g), over = rows.filter(r=>r.over), neu = rows.filter(r=>r.neu), end = rows.filter(r=>!r.neu), live = rows.filter(r=>!r.over), mm = `${+ISS.outMonth.slice(5)} 月底`;
+  const since = (a, b) => [over.length ? '之後到期 ' + a : '', neu.length ? '新發行 ' + b : ''].filter(Boolean).map(x=>'、' + x).join('');
   $('q6bankInfo').innerHTML = `<div class="bhead"><b>${esc(g)}</b><span class="bt">${esc(guarShort(g))}保｜${esc(ISS.outMonth)}</span></div>`
-    + figs([{k:'保證的流通在外債券', v:rows.length, u:'檔'}, {k:'流通在外合計', v:fM(sum(rows,'bal')), u:'億元'}, {k:'發行公司', v:new Set(rows.map(r=>r.issuer)).size, u:'家'}]);
-  table(el, [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'issuer',t:'發行公司',l:1},{k:'idate',t:'發行日',l:1},{k:'mat',t:'到期日',l:1,f:v=>v||'無到期日'},
+    + figs([{k:'目前保證的債券', v:live.length, u:'檔', s:`${mm} ${end.length} 檔${since(over.length + ' 檔', neu.length + ' 檔')}`}, {k:`流通在外合計（${mm}）`, v:fM(sum(end,'bal')), u:'億元', s:since(fM(sum(over,'bal')) + ' 億元', fM(sum(neu,'amt')) + ' 億元').slice(1)}, {k:'發行公司', v:new Set(live.map(r=>r.issuer || r.code)).size, u:'家'}]);
+  table(el, [{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'issuer',t:'發行公司',l:1,f:v=>esc(v||'–')},{k:'idate',t:'發行日',l:1,f:(v,r)=>esc(v) + (r.neu ? '<br><span class="tag unk" style="margin-left:0">新發行</span>' : '')},{k:'mat',t:'到期日',l:1,f:(v,r)=>(v||'無到期日') + (r.over ? '<br><span class="tag unk" style="margin-left:0">已到期</span>' : '')},
     {k:'cpn',t:'票面利率%',f:v=>fN(v,4)},{k:'bal',t:'流通在外(億)',f:fM},{k:'amt',t:'發行金額(億)',f:fM}, ...RATING_COLS], rows, {sort:'mat', sortDir:1, rowClass:subRow});
 }
 document.querySelectorAll('#t6 .seg').forEach(seg=>seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
@@ -4407,7 +4420,7 @@ function board11(){
     const name = i0!=null ? ISS.issuers[i0][0] : (last.iss || last.abbr);
     const abbr = forSub ? (last.iss || name).replace(/(股份)?有限公司$/,'') : last.abbr;
     const cidShow = i0!=null && ISS.issuers[i0][2] ? ISS.issuers[i0][2] : (forSub ? '' : last.cid);
-    const today = new Date().toISOString().slice(0,10);
+    const today = todayIso;
     const older = res.slice(0,-1).filter(q=>q.rem > 1e-9 && q.exp >= today).map(q=>({bd:q.bd, amt:q.amt, rem:q.rem, exp:q.exp}));
     return {key, name, abbr, cid:cidShow, bd, exp:top.exp, ad:last.ad, amt, shelf:last.shelf, n:nTop, used, left:amt-used, rate:amt>0?used/amt*100:null,
             subj:last.subj, matched:idx.size>0, bonds, hist:list.slice().reverse(), parts:cur.length, older, nSince:bonds.length, usedSince:bonds.reduce((s,x)=>s+(x.amt||0),0)};
@@ -4483,7 +4496,7 @@ function renderT11(){
   table($('tb11h'), [{k:'ad',t:'公告日',l:1},{k:'bd',t:'董事會決議日',l:1},{k:'kind',t:'類別',l:1,f:(v,b)=>kindTxt(b)},{k:'amt',t:'額度(億)',f:v=>v==null?'–':f2(v)},{k:'shelf',t:'總括申報',c:1,f:v=>v==='Y'?'是':v==='N'?'否':'–'},
     {k:'subj',t:'公告主旨',l:1},{k:'amtT',t:'發行總額（公告原文）',l:1,f:v=>`<span class="dim">${esc(v)}</span>`}], allHist, {sort:'ad'});
 }
-$('q11co').addEventListener('input', ()=>renderT11());
+$('q11co').addEventListener('input', ()=>{ renderT11(); syncUrl(); });
 document.querySelectorAll('#q11per button').forEach(b=>b.onclick=()=>{ SEL11.months = +b.dataset.v; renderT11(); });
 document.querySelectorAll('#q11st button').forEach(b=>b.onclick=()=>{ SEL11.st = b.dataset.v; renderT11(); });
 
@@ -4856,6 +4869,8 @@ function hashOf(t){
     if(v!=='1d') p.set('r', v);
     if(v==='custom'){ p.set('a', dFrom.value); p.set('b', dTo.value); } }
   Object.entries(ASK[t]||{}).forEach(([k,id])=>{ const v = $(id).value.trim(); if(v) p.set(k, v); });
+  if(t==='t11'){ const v = $('q11co').value.trim(), s = SEL11.key && BOARD11 && BOARD11.find(r=>r.key===SEL11.key);   // search, period, state, company opened
+    if(v) p.set('q', v); if(SEL11.months!==24) p.set('m', SEL11.months); if(SEL11.st!=='all') p.set('st', SEL11.st); if(s) p.set('co', s.cid || s.name); }
   return '#/' + t + (p.size || String(p) ? '?' + p : '');
 }
 function readHash(){   // address -> controls (the page is drawn by the caller)
@@ -4867,6 +4882,9 @@ function readHash(){   // address -> controls (the page is drawn by the caller)
   }
   Object.entries(ASK[t]||{}).forEach(([k,id])=>{ if(p.has(k)) $(id).value = p.get(k).slice(0,60); });
   if(t==='t6' && p.get('co')) queryCompany();
+  if(t==='t11'){ const has = (box, v) => [...document.querySelectorAll(`#${box} button`)].some(b=>b.dataset.v===v), co = p.get('co');
+    $('q11co').value = (p.get('q')||'').slice(0,60); SEL11.months = has('q11per', p.get('m')) ? +p.get('m') : 24; SEL11.st = has('q11st', p.get('st')) ? p.get('st') : 'all';
+    if(!BOARD11) BOARD11 = board11(); SEL11.key = co ? (BOARD11.find(r=>r.cid===co) || BOARD11.find(r=>r.name===co) || {key:null}).key : null; }
 }
 const syncUrl = () => { const h = hashOf(cur); if(h!==location.hash) try{ history.replaceState(null, '', h); }catch(e){} };
 ['click','change','keyup'].forEach(k=>document.addEventListener(k, e=>{ if(k!=='keyup' || e.key==='Enter') setTimeout(syncUrl, 0); }));
