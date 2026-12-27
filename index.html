@@ -692,7 +692,7 @@ body.pdf-mode .card,body.pdf-mode .card.lead{--px:12px;--py:10px;border-top:1px 
 .cal.mon .d.today{box-shadow:inset 0 3px 0 var(--accent);background:var(--accent-soft)}
 .cal.mon .d.today .n span{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;font-weight:600;color:var(--card);background:var(--accent)}
 .cal.mon .d.off{background:var(--th-bg)}
-.cal.mon .d.off .n span{font-weight:400;color:var(--muted)}
+.cal.mon .d.off:not(.today) .n span{font-weight:400;color:var(--muted)}
 .cal.mon .n s{text-decoration:none}
 .cal.mon .n u{text-decoration:none;font-size:12px;color:var(--muted);white-space:nowrap}
 .cal.mon .d.hl{box-shadow:inset 0 0 0 2px var(--accent)}
@@ -3513,9 +3513,12 @@ function bondInfoHtml(code){
   const tr = iss ? (I.issued||[]).filter(r=>r[0]===code) : [];
   const issAmt = tr.length > 1 ? tr.reduce((s,r)=>s+(r[7]||0),0) : src[7];
   const hasOut = out && out[8]!=null;
+  // government bond reopenings after the month of the latest report: its amounts leave them out, so say so (auction row: [code, reopening, tenor, auction date, issue date, amount in 億])
+  const more = out ? (DATA.auction||[]).filter(a=>a[0]===code && a[1] && a[5] && String(a[4]||a[3]).slice(0,7) > String(I.outMonth||'9999')).map(a=>{ const d = a[4]||a[3];
+    return `${+d.slice(5,7)}/${+d.slice(8,10)} ${d > todayIso ? '將' : '另'}增額 ${amtTxt(a[5])} 億元`; }) : [];
   h += figs([{k:'票面利率', v:src[4]!=null ? fN(src[4], 4) : '–', u:src[4]!=null ? '%' : ''},
     {k:'剩餘年期', v:remain!=null ? (remain>0 ? (Math.round(remain*100)/100).toLocaleString('zh-TW') : '已到期') : '–', u:remain>0 ? '年' : '', s:perpetual ? '無到期日（永續）' : term!=null ? `發行年期 ${yrs(term)}` : ''},
-    {k:'發行金額', v:issAmt!=null ? fM(issAmt) : '–', u:issAmt!=null ? '億元' : '', s:tr.length > 1 ? `含增額發行，共 ${tr.length} 次` : ''},
+    {k:'發行金額', v:issAmt!=null ? fM(issAmt) : '–', u:issAmt!=null ? '億元' : '', s:[tr.length > 1 ? `含增額發行，共 ${tr.length} 次` : '', more.length ? more.join('、') + '，尚未列入月報' : ''].filter(Boolean).join('；')},
     {k:'流通在外餘額', v:hasOut ? fM(out[8]) : '–', u:hasOut ? '億元' : '', s:hasOut ? `${esc(I.outMonth||'')} 月底` : fresh ? '尚未列入月報' : '月報表未列'}]);
   h += '<dl class="binfo">';
   if(fullName) h += item('債券全名', esc(fullName), true);
