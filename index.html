@@ -769,6 +769,7 @@ body.pdf-mode main{--rest:#c8d4e8}
 .rk11 button:focus-visible{outline-offset:-2px}
 .rk11 .no{color:var(--muted);font-family:var(--f-fig);font-variant-numeric:tabular-nums}
 .rk11 .nm{font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.rk11 .nm small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .rk11 .bar11{height:12px}
 .rk11 .bar11 > span{display:block;height:100%;background:var(--rest)}
 .rk11 b{font-family:var(--f-fig);font-size:14px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
@@ -1604,9 +1605,10 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
   <!-- 11 董事會額度 -->
   <section class="tab" id="t11">
     <div class="card">
-      <h2>董事會通過發行普通公司債額度</h2>
+      <h2>董事會通過發債額度</h2>
       <p class="note" id="q11note"></p>
       <div class="row q11bar">
+        <div class="seg" id="q11typ" role="group" aria-label="債券種類"><button class="on" data-v="C">公司債</button><button data-v="F">金融債</button></div>
         <input type="text" id="q11co" aria-label="篩選發行公司" placeholder="公司名稱或代號，例如 遠東新、1402">
         <div class="seg" id="q11per" role="group" aria-label="決議期間"><button data-v="3">近 3 個月</button><button data-v="12">近 1 年</button><button class="on" data-v="24">近 2 年</button><button data-v="36">近 3 年</button></div>
         <div class="seg" id="q11st" role="group" aria-label="額度狀態"><button class="on" data-v="all">全部</button><button data-v="left">尚有剩餘額度</button><button data-v="used">已用完</button></div>
@@ -1615,14 +1617,19 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
       <div id="top11"></div>
     </div>
     <div class="card">
-      <h2>各公司最近一次決議</h2>
+      <h2 id="h11b" data-toc="最近一次決議">各公司最近一次決議</h2>
       <div class="tw" id="tb11"></div>
       <button type="button" class="btn more11" id="b11all" hidden></button>
+    </div>
+    <div class="card" id="card11x" style="display:none">
+      <h2>外幣計價的額度</h2>
+      <p class="note" id="q11x"></p>
+      <div class="tw" id="tb11x"></div>
     </div>
     <div class="card" id="card11d" style="display:none">
       <div class="hd11"><h2 id="h11d"></h2><button type="button" class="btn" id="x11d">收合</button></div>
       <div id="q11d"></div>
-      <h3 class="sub-h">最近一次決議之後發行的普通公司債</h3>
+      <h3 class="sub-h" id="h11i">最近一次決議之後發行的普通公司債</h3>
       <div class="tw scroll" id="tb11i"></div>
       <h3 class="sub-h">董事會決議紀錄</h3>
       <div class="tw scroll" id="tb11h"></div>
@@ -4430,7 +4437,7 @@ $('q10co').addEventListener('keydown', e=>{ if(e.key==='Enter') query10(); });
 const forSubOf = t => /子公司|孫公司|代.{1,30}公告/.test(t);
 const subName = t => { const m = /代(?:重要)?(?:子公司|孫公司)?\s*(.{2,30}?)\s*公告/.exec(t||''); return m ? m[1] : ''; };
 const BRD = (DATA.board||[]).map(b=>({ad:b[0], cid:b[1], abbr:b[2], bd:b[3]||b[0], iss:b[4]||subName(b[8]), shelf:b[5], amt:/之(美金|美元)/.test(b[9]||'') ? null : b[6], kind:b[7], subj:b[8]||'', amtT:b[9]||''}));
-const SEL11 = {months:24, st:'all', key:null};
+const SEL11 = {months:24, st:'all', key:null, typ:'C'};
 const normCo = s => String(s||'').replace(/臺/g,'台').replace(/[\s　()（）]/g,'');
 const ISS_BY_NAME = (()=>{ const m = {}; if(ISS && ISS.issuers) ISS.issuers.forEach((x,i)=>{ const k = normCo(x[0]); (m[k] = m[k] || []).push(i); }); return m; })();
 const ISS_BY_STOCK = (()=>{ const m = {}; if(ISS && ISS.issuers) ISS.issuers.forEach((x,i)=>{ if(x[2]) (m[x[2]] = m[x[2]] || []).push(i); }); return m; })();
@@ -4491,16 +4498,81 @@ function board11(){
             subj:last.subj, matched:idx.size>0, bonds, hist:list.slice().reverse(), parts:cur.length, older, nSince:bonds.length, usedSince:bonds.reduce((s,x)=>s+(x.amt||0),0)};
   });
 }
-let BOARD11 = null;
+// ---- bank debentures: data.js "boardF" = the 10 fields of "board", then rank (S subordinated / N senior / B one limit for both),
+//   revolving limit (years, 0 not stated, null not revolving), date of the announcement this one supplements or corrects.
+// one row per bank and rank. A bond is counted against the resolution its own announcement names ("補充…公告"); without one, first in, first out.
+// assumed validity: 1 year from the approval (銀行發行金融債券辦法 art. 10), taken as 1 year 3 months from the board date; revolving: the years stated + 3 months
+const BRF = (DATA.boardF||[]).map(b=>({ad:b[0], cid:b[1], abbr:b[2], bd:b[3], iss:b[4]||'', shelf:b[5], amt:b[6], kind:b[7], subj:b[8]||'', amtT:b[9]||'', rank:b[10]||'', rev:b[11], ref:b[12]||''}));
+const RANK11 = {S:'次順位', N:'主順位', B:'主／次順位'};
+const bankCore = n => normCo(n).replace(/股份有限公司.*$/,'').replace(/(國際)?(商業)?(儲蓄)?(銀行|商銀)$/,'');
+const BANK_IX = (()=>{ const m = {}; if(ISS && ISS.issuers) ISS.issuers.forEach((x,i)=>{ if(/銀行/.test(x[0]) && !/分行|分公司/.test(x[0])) m[bankCore(x[0])] = i; }); return m; })();
+const brfBank = b => b.iss ? bankCore(b.iss) : (()=>{ const ix = ISS_BY_STOCK[b.cid]; return ix ? bankCore(ISS.issuers[ix[0]][0]) : b.abbr; })();
+const bankShort = n => String(n||'').replace(/股份有限公司.*$/,'').replace(/(國際)?商業(儲蓄)?銀行$/,'銀行').replace(/商銀$/,'銀行');
+const brfExp = (bd, rev) => rev === 0 ? null : addMonthsIso(bd, rev ? rev*12+3 : 15);
+const dayGap = (a, b) => (new Date(a) - new Date(b)) / 864e5;
+function boardFin(){
+  const g = {}; BRF.forEach(b=>{ const k = brfBank(b); (g[k] = g[k] || []).push(b); });
+  const pool = ISS ? ISS.issued.concat(ISS.recent||[]).filter(r=>r[1]==='F') : [], rows = [];
+  Object.entries(g).forEach(([bank, list])=>{
+    const ix = BANK_IX[bank], full = ix!=null ? ISS.issuers[ix][0] : (list.find(b=>b.iss)||{}).iss || list[0].abbr, cid = ix!=null ? ISS.issuers[ix][2] || '' : (list.find(b=>!forSubOf(b.subj)) || {cid:''}).cid;
+    const res = [];
+    list.filter(b=>b.kind!==2 && b.amt!=null && b.bd).sort((a,b)=>a.bd<b.bd?-1:a.bd>b.bd?1:0).forEach(b=>{
+      const old = b.kind===1 && b.ref ? res.findIndex(q=>q.rank===b.rank && q.refs.includes(b.ref)) : -1, same = res.find(q=>q.rank===b.rank && q.bd===b.bd);
+      const refs = [b.ad, b.bd].concat(old >= 0 ? res[old].refs : []);
+      if(old >= 0) res.splice(old, 1);   // a corrected or adjusted limit replaces the earlier one
+      if(same && b.kind===0){ same.amt += b.amt; same.rem += b.amt; same.parts++; same.last = b; same.refs.push(...refs); return; }
+      res.push({bd:b.bd, last:b, rank:b.rank, amt:b.amt, rem:b.amt, parts:1, rev:b.rev, exp:brfExp(b.bd, b.rev), refs, src:0}); });
+    if(!res.length) return;
+    const all = ix==null ? [] : pool.filter(r=>r[3]===ix && r[5] >= res[0].bd).sort((a,b)=>a[5]<b[5]?-1:a[5]>b[5]?1:0)
+      .map(r=>({code:r[0], name:r[2], d:r[5], tenor:r[6], amt:r[7]==null?null:r[7]/100, cpn:r[4], mat:r[8]||'', reopen:/增額/.test(r[2]), sub:SUB.has(r[0]), rank:SUB.has(r[0])?'S':'N', alloc:[], other:''}));
+    // the announcement of each issue: same rank, same total for the day, up to 45 days before (or 14 after) the issue date
+    const sup = list.filter(b=>b.kind===2 && b.amt!=null);
+    all.forEach(x=>{ const tot = all.filter(y=>y.d===x.d && y.rank===x.rank).reduce((s,y)=>s+(y.amt||0),0);
+      const a = sup.filter(b=>(b.rank===x.rank || !b.rank) && (Math.abs(b.amt-tot) < 0.006 || Math.abs(b.amt-x.amt) < 0.006) && dayGap(x.d, b.ad) <= 45 && dayGap(b.ad, x.d) <= 14)
+        .sort((p,q)=>(q.ref?1:0)-(p.ref?1:0) || Math.abs(dayGap(x.d,p.ad))-Math.abs(dayGap(x.d,q.ad)))[0];
+      if(a && a.ref) x.ref = a.ref; });
+    const fits = (q,x) => q.rank===x.rank || q.rank==='B' || !q.rank, gone = (q,x) => q.rev!=null && x.mat && x.mat <= todayIso;   // a matured bond frees a revolving limit
+    const take = (q,x,v) => { if(!gone(q,x)) q.rem -= v; x.alloc.push([q.bd, v, gone(q,x)]); };
+    all.filter(x=>x.ref).forEach(x=>{ const q = res.find(q=>fits(q,x) && q.refs.includes(x.ref)); if(q){ take(q, x, x.amt||0); x.named = true; } else x.other = x.ref; });
+    all.filter(x=>!x.ref).forEach(x=>{ let need = x.amt||0;
+      for(const q of res.filter(q=>fits(q,x) && q.bd <= x.d && (!q.exp || x.d <= q.exp))){ if(need <= 1e-9) break; const v = Math.min(need, Math.max(0,q.rem)); if(v > 1e-9){ take(q, x, v); need -= v; } }
+      if(need > 1e-9) x.over = need; });
+    [...new Set(res.map(q=>q.rank))].forEach(rank=>{
+      const mine = res.filter(q=>q.rank===rank), top = mine[mine.length-1], last = top.last, bd = top.bd;
+      const bonds = all.filter(x=>fits(top,x) && x.d >= bd).map(x=>Object.assign({}, x, {inTop:x.alloc.filter(a=>a[0]===bd && !a[2]).reduce((s,a)=>s+a[1],0),
+        allocTxt: x.other ? `${x.other} 公告的額度` : x.alloc.map(a=>`${a[0]} 決議${x.alloc.length>1 ? ' ' + f2(a[1]) + ' 億' : ''}`).concat(x.over ? [`${x.alloc.length ? f2(x.over)+' 億' : ''}未能對應`] : []).join('、')}));
+      const used = top.amt - top.rem, nTop = bonds.filter(x=>x.inTop > 1e-9).length;
+      rows.push({key:'f'+bank+'|'+rank, name:full, abbr:bankShort(full), cid, rank, rev:top.rev, bd, exp:top.exp, ad:last.ad, amt:top.amt, shelf:last.shelf, n:nTop, used,
+        pend:bonds.filter(x=>x.d > todayIso).reduce((s,x)=>s+x.inTop,0), left:top.rem, rate:top.amt>0?used/top.amt*100:null, subj:last.subj, matched:ix!=null, bonds, parts:top.parts,
+        older:mine.slice(0,-1).filter(q=>q.rem > 1e-9 && (!q.exp || q.exp >= todayIso)).map(q=>({bd:q.bd, amt:q.amt, rem:q.rem, exp:q.exp})), nSince:bonds.length, usedSince:bonds.reduce((s,x)=>s+(x.amt||0),0),
+        hist:list.filter(b=>b.rank===rank || b.rank==='B' || !b.rank)});
+    });
+  });
+  return rows;
+}
+// limits in a foreign currency only: listed as announced, never added up
+const fxAmt = b => { const m = /(美金|美元|澳幣|人民幣|歐元)\s*[^，。;；(（整]{1,16}?元/.exec(b.amtT) || /(美金|美元|澳幣|人民幣|歐元)\s*[^，。;；(（整]{1,16}?元/.exec(b.subj); return m ? m[0].replace(/\s/g,'').replace(/^美元/,'美金') : (/(美金|美元|澳幣)[\s\d,.億萬]+/.exec(b.amtT)||[''])[0].trim(); };
+const boardFx = () => { const L = BRF.filter(b=>b.kind!==2 && b.amt==null && b.bd), gone = new Set(L.filter(b=>b.kind===1 && b.ref).map(b=>brfBank(b)+b.ref));
+  return L.filter(b=>!gone.has(brfBank(b)+b.ad) && !gone.has(brfBank(b)+b.bd)).map(b=>{ const ix = BANK_IX[brfBank(b)], n = ix!=null ? ISS.issuers[ix][0] : b.iss || b.abbr;
+    return {abbr:bankShort(n), name:n, rank:b.rank, bd:b.bd, amtT:fxAmt(b), rev:b.rev, exp:brfExp(b.bd, b.rev), subj:b.subj}; }); };
+const revTxt = v => v==null ? '否' : v ? `是，${v} 年` : '是';
+let BOARD11 = null, BOARDF = null, BOARDX = null;
+const rows11 = () => { if(!BOARD11){ BOARD11 = board11(); BOARDF = boardFin(); BOARDX = boardFx(); } return SEL11.typ==='F' ? BOARDF : BOARD11; };
 function renderT11(){
-  if(!BOARD11) BOARD11 = board11();
+  const ROWS = rows11(), F = SEL11.typ==='F', unit = F ? '項' : '家';
+  document.querySelectorAll('#q11typ button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===SEL11.typ); b.setAttribute('aria-pressed', b.dataset.v===SEL11.typ); });
+  $('q11co').placeholder = F ? '銀行名稱或代號，例如 王道、2897' : '公司名稱或代號，例如 遠東新、1402';
+  $('h11b').textContent = F ? '各銀行最近一次決議' : '各公司最近一次決議'; $('h11i').textContent = F ? '最近一次決議之後發行的金融債' : '最近一次決議之後發行的普通公司債';
   document.querySelectorAll('#q11per button').forEach(b=>b.classList.toggle('on', +b.dataset.v===SEL11.months));
   document.querySelectorAll('#q11st button').forEach(b=>b.classList.toggle('on', b.dataset.v===SEL11.st));
+  const firstF = BRF.length ? BRF.reduce((m,b)=>b.ad<m?b.ad:m, BRF[0].ad) : '';
+  if(F) noteSet($('q11note'), `每家銀行依順位各取最近一次董事會決議，主順位與次順位額度分開計算，金額單位：億元。點選銀行可查看明細。`, `依公開資訊觀測站重大訊息中董事會通過發行金融債券額度的公告（${firstF} 起；不含可轉換、私募及股權連結等結構型商品），每家銀行的主順位、次順位額度各取最近一次決議；金控代子公司公告者列在該銀行。已發行面額：發行公告有註明補充哪一次決議者，計入該次決議；未註明者以先進先出計入尚有效且有剩餘的最早一次決議。依「銀行發行金融債券辦法」第 10 條，金融債應於主管機關核准後 1 年內發行；公告只有決議日、沒有核准日，因此有效期間推定為決議日起 1 年 3 個月。循環發行的額度依公告所載年限推定（另加 3 個月），債券到期後可再使用；公告未載年限者標示「未載明」。期間按鈕依決議日篩選，仍在有效期間的循環額度一律列出。已公告但尚未編債券代號的發行，待編號後才計入。以外幣計價的額度另列於下方，不計入合計。未公告董事會決議的銀行（例如臺灣銀行、土地銀行、中國輸出入銀行、外國銀行分行）不會列出。`);
   const first = BRD.length ? BRD.reduce((m,b)=>b.ad<m?b.ad:m, BRD[0].ad) : '';
-  noteSet($('q11note'), `每家公司取最近一次董事會決議，已發行面額以<span class="tip" data-tip="計入額度">先進先出</span>計入額度，金額單位：億元。點選公司可查看明細。`, `依公開資訊觀測站重大訊息中「董事會決議發行（有／無擔保）普通公司債」的公告（${first ? first + ' 起' : ''}；不含轉換公司債、交換公司債、附認股權公司債、私募公司債及金融債），每家公司取最近一次董事會決議；同一天決議多次發行時合計，更正公告取代原公告，「補充發行條件」的公告不列為新額度。已發行面額依櫃買中心發行月報表與債券發行資料，以「先進先出」計入額度：每檔債券依發行日先後，計入發行日之前通過、仍在有效期間且有剩餘的最早一次決議（有效期間推定為決議日起 1 年；採總括申報者推定為 2 年 3 個月），因此新決議通過後仍用舊額度發行的債券，不會占用新決議；已發行檔數與面額為計入最近一次決議的部分，並包含已公告、尚未到發行日的債券，剩餘額度＝決議額度－已發行面額。總括申報的額度於申報生效後 2 年內有效，公告未載生效日，僅標示是否採總括申報。台電、中油等未在觀測站公告董事會發債決議的公司不會列出。金額單位：億元。點選公司可查看決議後發行的債券與歷次決議。`);
+  if(!F) noteSet($('q11note'), `每家公司取最近一次董事會決議，已發行面額以<span class="tip" data-tip="計入額度">先進先出</span>計入額度，金額單位：億元。點選公司可查看明細。`, `依公開資訊觀測站重大訊息中「董事會決議發行（有／無擔保）普通公司債」的公告（${first ? first + ' 起' : ''}；不含轉換公司債、交換公司債、附認股權公司債、私募公司債；金融債請按「金融債」查看），每家公司取最近一次董事會決議；同一天決議多次發行時合計，更正公告取代原公告，「補充發行條件」的公告不列為新額度。已發行面額依櫃買中心發行月報表與債券發行資料，以「先進先出」計入額度：每檔債券依發行日先後，計入發行日之前通過、仍在有效期間且有剩餘的最早一次決議（有效期間推定為決議日起 1 年；採總括申報者推定為 2 年 3 個月），因此新決議通過後仍用舊額度發行的債券，不會占用新決議；已發行檔數與面額為計入最近一次決議的部分，並包含已公告、尚未到發行日的債券，剩餘額度＝決議額度－已發行面額。總括申報的額度於申報生效後 2 年內有效，公告未載生效日，僅標示是否採總括申報。台電、中油等未在觀測站公告董事會發債決議的公司不會列出。金額單位：億元。點選公司可查看決議後發行的債券與歷次決議。`);
   const from = monthsBack(todayIso, SEL11.months);
   const q = normCo($('q11co').value.normalize('NFKC')).toLowerCase();
-  let R = BOARD11.filter(r=>r.bd >= from);
+  const live = r => r.exp==null || r.exp >= todayIso;
+  let R = ROWS.filter(r=>r.bd >= from || (F && r.rev!=null && live(r)));
   if(q) R = R.filter(r=>normCo(r.name).toLowerCase().includes(q) || normCo(r.abbr).toLowerCase().includes(q) || String(r.cid).includes(q));
   const nSt = {all:R.length, left:R.filter(r=>r.matched && r.left > 0.0001).length, used:R.filter(r=>r.matched && r.left <= 0.0001).length};
   document.querySelectorAll('#q11st button').forEach(b=>{ let n = b.querySelector('.kn'); if(!n){ n = document.createElement('span'); n.className = 'kn'; b.append(n); } n.textContent = nSt[b.dataset.v]; });
@@ -4509,18 +4581,18 @@ function renderT11(){
   // companies without issue data (not matched) count in the limits only: what they have issued, and so what is left, is not known
   const RM = R.filter(r=>r.matched), sumA = R.reduce((s,r)=>s+r.amt,0), sumM = RM.reduce((s,r)=>s+r.amt,0), sumU = RM.reduce((s,r)=>s+Math.min(r.used,r.amt),0), sumP = RM.reduce((s,r)=>s+Math.min(r.pend,r.amt),0);
   // figures of the companies listed; "still valid" uses the assumed validity (see the note)
-  const live = r => r.exp >= todayIso, noIss = R.length - RM.length, sumL = Math.max(0, sumM-sumU);
+  const nCo = new Set(R.map(r=>r.name)).size, noIss = R.length - RM.length, sumL = Math.max(0, sumM-sumU);
   const sumV = RM.filter(live).reduce((s,r)=>s+Math.max(0, r.left),0), pct = sumM > 0 ? sumU/sumM*100 : 0, yi = v => Number(v).toLocaleString('zh-TW', {maximumFractionDigits:1});
-  $('sum11').innerHTML = R.length ? `<div class="fig11"><div><span>發行公司</span><b>${R.length}<small>家</small></b><i>${esc(from)} 起的決議</i></div>`
-    + `<div><span>決議額度合計</span><b>${f2(sumA)}<small>億元</small></b><i>每家取最近一次決議${noIss ? `；${noIss} 家查無發行資料，共 ${f2(sumA-sumM)} 億` : ''}</i></div>`
+  $('sum11').innerHTML = R.length ? `<div class="fig11"><div><span>${F ? '發行銀行' : '發行公司'}</span><b>${nCo}<small>家</small></b><i>${F ? `共 ${R.length} 項額度，` : ''}${esc(from)} 起的決議</i></div>`
+    + `<div><span>決議額度合計</span><b>${f2(sumA)}<small>億元</small></b><i>每${F ? '家每順位' : '家'}取最近一次決議${noIss ? `；${noIss} ${unit}查無發行資料，共 ${f2(sumA-sumM)} 億` : ''}</i></div>`
     + `<div><span>已發行</span><b>${RM.length ? f2(sumU) : '–'}<small>億元</small></b><i>${RM.length ? `使用率 ${fN(pct,1)}%${sumP > 0.0001 ? `；含已公告待發行 ${f2(sumP)} 億` : ''}` : '查無發行資料'}</i></div>`
-    + `<div><span>剩餘額度</span><b>${RM.length ? f2(sumL) : '–'}<small>億元</small></b><i>${RM.length ? `推定仍有效 ${f2(sumV)} 億元${noIss ? `；未計入查無資料的 ${noIss} 家` : ''}` : '無法計算'}</i></div></div>`
+    + `<div><span>剩餘額度</span><b>${RM.length ? f2(sumL) : '–'}<small>億元</small></b><i>${RM.length ? `推定仍有效 ${f2(sumV)} 億元${noIss ? `；未計入查無資料的 ${noIss} ${unit}` : ''}` : '無法計算'}</i></div></div>`
     + (!RM.length ? '' : `<div class="bar11 big" role="img" aria-label="已發行 ${fN(pct,1)}%，剩餘 ${fN(100-pct,1)}%"><i style="width:${pct}%"></i></div>`) : '';
   // the companies with the most room left: bar length = limit, dark part = issued
   const LEFT = R.filter(r=>r.matched && live(r) && r.left > 0.0001).sort((a,b)=>b.left-a.left), TOP = LEFT.slice(0,10), tie = LEFT.slice(10).filter(r=>Math.abs(r.left - TOP[9].left) < 0.005), mx = Math.max(...TOP.map(r=>r.amt), 1);
-  $('top11').innerHTML = TOP.length > 1 ? `<h3 class="sub-h">剩餘額度最多的 ${TOP.length} 家<span class="lg11"><i class="u"></i>已發行<i></i>剩餘</span></h3><div class="rk11" style="--n:${Math.ceil(TOP.length/2)}">`
-    + TOP.map((r,i)=>`<button type="button" data-k="${esc(r.key)}" aria-expanded="${r.key===SEL11.key}" title="${esc(r.name)}：決議額度 ${f2(r.amt)} 億元，已發行 ${f2(r.used)} 億元，剩餘 ${f2(r.left)} 億元"><span class="no">${i+1}</span><span class="nm">${esc(r.abbr)}</span><span class="bar11"><span style="width:${r.amt/mx*100}%"><i style="width:${Math.min(100, r.used/r.amt*100)}%"></i></span></span><b>${yi(r.left)}<small>億</small></b></button>`).join('')
-    + `</div><p class="note">長條全長為決議額度。只列推定仍在有效期間、且查得到發行資料的公司。${tie.length ? `與第 10 名同為 ${yi(TOP[9].left)} 億元的還有：${tie.map(r=>esc(r.abbr)).join('、')}。` : ''}</p>` : '';
+  $('top11').innerHTML = TOP.length > 1 ? `<h3 class="sub-h">剩餘額度最多的 ${TOP.length} ${unit}<span class="lg11"><i class="u"></i>已發行<i></i>剩餘</span></h3><div class="rk11" style="--n:${Math.ceil(TOP.length/2)}">`
+    + TOP.map((r,i)=>`<button type="button" data-k="${esc(r.key)}" aria-expanded="${r.key===SEL11.key}" title="${esc(r.name)}：決議額度 ${f2(r.amt)} 億元，已發行 ${f2(r.used)} 億元，剩餘 ${f2(r.left)} 億元"><span class="no">${i+1}</span><span class="nm">${esc(r.abbr)}${F ? `<small>${RANK11[r.rank]||''}</small>` : ''}</span><span class="bar11"><span style="width:${r.amt/mx*100}%"><i style="width:${Math.min(100, r.used/r.amt*100)}%"></i></span></span><b>${yi(r.left)}<small>億</small></b></button>`).join('')
+    + `</div><p class="note">長條全長為決議額度。只列推定仍在有效期間、且查得到發行資料的${F ? '額度' : '公司'}。${tie.length ? `與第 10 名同為 ${yi(TOP[9].left)} 億元的還有：${tie.map(r=>esc(r.abbr) + (F ? RANK11[r.rank]||'' : '')).join('、')}。` : ''}</p>` : '';
   const pick = (key, from11) => { SEL11.key = SEL11.key===key ? null : key; renderT11();
     if(SEL11.key) $('card11d').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'});
     if(from11) [...$('top11').querySelectorAll('button')].find(b=>b.dataset.k===key)?.focus({preventScroll:true}); };
@@ -4528,40 +4600,46 @@ function renderT11(){
   $('x11d').onclick = ()=>{ SEL11.key = null; renderT11(); $('tb11').scrollIntoView({block:'nearest'}); };
   const useBar = (v,r) => !r.matched || v==null ? '–' : `<span class="ub11"><span class="bar11"><i style="width:${Math.max(0, Math.min(v,100))}%"></i></span><span>${fN(Math.min(v,999),1)}</span></span>`;
   const leftCell = (v,r) => !r.matched ? '<span class="dim" title="對照不到櫃買中心的發行公司資料">–</span>' : v < -0.0001 ? `0.00 <span class="tag unk" title="計入本次決議 ${f2(r.used)} 億元，超過決議額度（各次決議額度都已用完，可能有未公告或資料期間之前的額度）">超過</span>` : f2(Math.max(0,v));
-  const cols = [{k:'abbr',t:'發行公司',l:1,f:(v,r)=>`<span title="${esc(r.name)}"><b class="co11">${esc(v)}</b> <span class="dim">${esc(r.cid||'')}</span></span>`},{k:'bd',t:'董事會決議日',l:1},
+  const cols = [{k:'abbr',t:F ? '發行銀行' : '發行公司',l:1,f:(v,r)=>`<span title="${esc(r.name)}"><b class="co11">${esc(v)}</b> <span class="dim">${esc(r.cid||'')}</span></span>`},...(F ? [{k:'rank',t:'順位',l:1,f:v=>RANK11[v]||'–'}] : []),{k:'bd',t:'董事會決議日',l:1},
     {k:'amt',t:'決議額度(億)',f:f2},{k:'used',t:'已發行面額(億)',f:(v,r)=>r.matched?f2(v)+(r.pend > 0.0001 ? `<small class="cmpd">含待發行 ${f2(r.pend)}</small>` : ''):'–',sv:r=>r.matched?r.used:null},{k:'left',t:'剩餘額度(億)',f:leftCell,sv:r=>r.matched?r.left:null},
-    {k:'rate',t:'使用率%',f:useBar,sv:r=>r.matched?r.rate:null},{k:'n',t:'已發行檔數',c:1,f:(v,r)=>r.matched?v:'–',sv:r=>r.matched?r.n:null},{k:'shelf',t:'總括申報',c:1,f:v=>v==='Y'?'是':v==='N'?'否':'–'},
-    {k:'exp',t:'推定有效至',l:1,f:(v,r)=>live(r) ? esc(v) : `<span class="dim">${esc(v)} 已過</span>`},{k:'subj',t:'公告主旨',l:1,f:v=>`<span class="dim sj11" title="${esc(v)}">${esc(v)}</span>`}];
+    {k:'rate',t:'使用率%',f:useBar,sv:r=>r.matched?r.rate:null},{k:'n',t:'已發行檔數',c:1,f:(v,r)=>r.matched?v:'–',sv:r=>r.matched?r.n:null},F ? {k:'rev',t:'循環發行',l:1,f:revTxt,sv:r=>r.rev==null?-1:r.rev} : {k:'shelf',t:'總括申報',c:1,f:v=>v==='Y'?'是':v==='N'?'否':'–'},
+    {k:'exp',t:'推定有效至',l:1,f:(v,r)=>v==null ? '<span class="dim">未載明</span>' : live(r) ? esc(v) : `<span class="dim">${esc(v)} 已過</span>`},...(F ? [] : [{k:'subj',t:'公告主旨',l:1,f:v=>`<span class="dim sj11" title="${esc(v)}">${esc(v)}</span>`}])];
   const cutTo = 20, paper = document.body.classList.contains('pdf-mode'), cut = !SEL11.all && !paper && R.length > cutTo, more11 = $('b11all');   // paper: every company
   $('tb11').classList.toggle('scroll', !!SEL11.all && !paper && R.length > cutTo);
-  more11.hidden = R.length <= cutTo; more11.textContent = SEL11.all ? `只列前 ${cutTo} 家` : `顯示全部 ${R.length} 家（目前列出 ${cutTo} 家）`;
+  more11.hidden = R.length <= cutTo; more11.textContent = SEL11.all ? `只列前 ${cutTo} ${unit}` : `顯示全部 ${R.length} ${unit}（目前列出 ${cutTo} ${unit}）`;
   more11.setAttribute('aria-expanded', !!SEL11.all); more11.setAttribute('aria-controls', 'tb11');
   more11.onclick = () => { SEL11.all = !SEL11.all; renderT11(); if(!SEL11.all) $('tb11').closest('.card').scrollIntoView({block:'start'}); };
   table($('tb11'), cols, R, {sort:'bd', limit:cut ? cutTo : 0, rowClass:r=>r.key===SEL11.key?'sel':'', onClick:r=>pick(r.key)});
-  if(!R.length) $('tb11').innerHTML = `<p class="note">${BRD.length ? '沒有符合條件的董事會決議。' : '尚無董事會決議資料（data.js 未含 board）。'}</p>`;
-  const s =SEL11.key ? BOARD11.find(r=>r.key===SEL11.key) : null;
+  if(!R.length) $('tb11').innerHTML = `<p class="note">${(F ? BRF : BRD).length ? '沒有符合條件的董事會決議。' : '尚無董事會決議資料（data.js 未含 board）。'}</p>`;
+  const X = F ? BOARDX.filter(r=>(r.bd >= from || (r.rev!=null && live(r))) && (!q || normCo(r.name).toLowerCase().includes(q) || normCo(r.abbr).toLowerCase().includes(q))) : [];
+  $('card11x').style.display = X.length ? '' : 'none';
+  if(X.length){ $('q11x').textContent = '只以外幣核給、公告沒有新臺幣金額的額度，照公告原文列出；網站的發行資料只有新臺幣債券，無法計算已發行與剩餘。';
+    table($('tb11x'), [{k:'abbr',t:'發行銀行',l:1,f:(v,r)=>`<b class="co11" title="${esc(r.name)}">${esc(v)}</b>`},{k:'rank',t:'順位',l:1,f:v=>RANK11[v]||'–'},{k:'bd',t:'董事會決議日',l:1},{k:'amtT',t:'額度（公告原文）',l:1,f:v=>esc(v)||'–'},
+      {k:'rev',t:'循環發行',l:1,f:revTxt,sv:r=>r.rev==null?-1:r.rev},{k:'exp',t:'推定有效至',l:1,f:(v,r)=>v==null ? '<span class="dim">未載明</span>' : live(r) ? esc(v) : `<span class="dim">${esc(v)} 已過</span>`},{k:'subj',t:'公告主旨',l:1,f:v=>`<span class="dim sj11" title="${esc(v)}">${esc(v)}</span>`}], X, {sort:'bd'}); }
+  const s =SEL11.key ? ROWS.find(r=>r.key===SEL11.key) : null;
   $('card11d').style.display = s ? '' : 'none';
   if(!s) return;
-  $('h11d').textContent = s.cid ? `${s.name}（${s.cid}）` : s.name;
+  $('h11d').textContent = (s.cid ? `${s.name}（${s.cid}）` : s.name) + (F && RANK11[s.rank] ? `　${RANK11[s.rank]}金融債` : '');
   $('q11d').innerHTML = `<div class="fig11"><div><span>決議額度</span><b>${f2(s.amt)}<small>億元</small></b><i>${esc(s.bd)} 決議${s.parts>1?`，同日 ${s.parts} 項合計`:''}</i></div>`
     + `<div><span>計入本次決議</span><b>${s.matched ? f2(s.used) : '–'}<small>億元</small></b><i>${s.matched ? `${s.n} 檔${s.pend > 0.0001 ? `，含已公告待發行 ${f2(s.pend)} 億` : ''}` : '查無發行資料'}</i></div>`
     + `<div><span>剩餘額度</span><b>${s.matched ? f2(Math.max(0,s.left)) : '–'}<small>億元</small></b><i>${s.matched && s.rate!=null ? `使用率 ${fN(Math.min(s.rate,999),1)}%` : '無法計算'}</i></div>`
-    + `<div><span>推定有效至</span><b>${esc(s.exp)}</b><i>${live(s) ? '' : '已過推定期限；'}${s.shelf==='Y'?'採總括申報':s.shelf==='N'?'未採總括申報':'是否總括申報未載明'}</i></div></div>`
+    + `<div><span>推定有效至</span><b>${s.exp ? esc(s.exp) : '未載明'}</b><i>${live(s) ? '' : '已過推定期限；'}${F ? (s.rev!=null ? `循環額度${s.rev ? `，公告載明 ${s.rev} 年` : ''}` : '決議日起 1 年 3 個月') : s.shelf==='Y'?'採總括申報':s.shelf==='N'?'未採總括申報':'是否總括申報未載明'}</i></div></div>`
     + (s.matched && s.rate!=null ? `<div class="bar11 big"><i style="width:${Math.max(0, Math.min(100, s.rate))}%"></i></div>` : '');
   const more = !s.matched ? '對照不到櫃買中心的發行公司資料，無法計算已發行面額。' : [
-      s.nSince > s.n || s.usedSince - s.used > 0.005 ? `決議日之後共發行 ${s.nSince} 檔、${f2(s.usedSince)} 億元，其餘計入先前決議的額度。` : '',
-      s.older.length ? `先前決議尚有剩餘：` + s.older.map(q=>`${esc(q.bd)} 決議 ${f2(q.amt)} 億元，剩 ${f2(q.rem)} 億元（推定有效至 ${esc(q.exp)}）`).join('、') + '。' : ''].filter(Boolean).join('<br>');
+      s.nSince > s.n || s.usedSince - s.used > 0.005 ? `決議日之後共發行 ${s.nSince} 檔、${f2(s.usedSince)} 億元，其餘計入${F ? '其他額度（見下表）' : '先前決議的額度'}。` : '',
+      s.older.length ? `先前決議尚有剩餘：` + s.older.map(q=>`${esc(q.bd)} 決議 ${f2(q.amt)} 億元，剩 ${f2(q.rem)} 億元（推定有效至 ${esc(q.exp||'未載明')}）`).join('、') + '。' : ''].filter(Boolean).join('<br>');
   if(more) $('q11d').insertAdjacentHTML('beforeend', `<p class="note">${more}</p>`);
   table($('tb11i'), [{k:'d',t:'發行日',l:1,f:v=>esc(v)+(v > todayIso ? '<small class="cmpd">尚未發行</small>' : '')},{k:'code',t:'代號',l:1},{k:'name',t:'名稱',l:1,f:nameCell},{k:'tenor',t:'年期',f:tenorLabel},{k:'reopen',t:'新發/增額',l:1,f:v=>v?'增額':'新發',sv:r=>r.reopen?1:0},
     {k:'amt',t:'發行面額(億)',f:f2},{k:'cpn',t:'票面利率%',f:v=>fN(v)},{k:'mat',t:'到期日',l:1},
-    {k:'allocTxt',t:'計入額度',l:1,f:(v,r)=>r.inTop > 1e-9 && r.alloc.length===1 ? '本次決議' : esc(v)}], s.bonds, {sort:'d', rowClass:subRow});
+    {k:'allocTxt',t:'計入額度',l:1,f:(v,r)=>r.inTop > 1e-9 && r.alloc.length===1 && !r.over ? '本次決議' + (r.named ? '<small class="cmpd">公告註明</small>' : '') : esc(v)}], s.bonds, {sort:'d', rowClass:subRow});
   if(!s.bonds.length) $('tb11i').innerHTML = '<p class="note">決議日之後尚未發行。</p>';
   const kindTxt = b => b.kind===1 ? '<span class="tag unk">更正</span>' : b.kind===2 ? '<span class="tag cold">補充發行條件</span>' : '決議';
-  const allHist = BRD.filter(b=>brdKey(b)===s.key).sort((a,b)=>a.ad<b.ad?1:-1);
-  table($('tb11h'), [{k:'ad',t:'公告日',l:1},{k:'bd',t:'董事會決議日',l:1},{k:'kind',t:'類別',l:1,f:(v,b)=>kindTxt(b)},{k:'amt',t:'額度(億)',f:v=>v==null?'–':f2(v)},{k:'shelf',t:'總括申報',c:1,f:v=>v==='Y'?'是':v==='N'?'否':'–'},
+  const allHist = (F ? s.hist.slice() : BRD.filter(b=>brdKey(b)===s.key)).sort((a,b)=>a.ad<b.ad?1:-1);
+  table($('tb11h'), [{k:'ad',t:'公告日',l:1},{k:'bd',t:'董事會決議日',l:1,f:v=>v ? esc(v) : '–'},{k:'kind',t:'類別',l:1,f:(v,b)=>kindTxt(b)},{k:'amt',t:'額度(億)',f:v=>v==null?'–':f2(v)},{k:'shelf',t:'總括申報',c:1,f:v=>v==='Y'?'是':v==='N'?'否':'–'},
     {k:'subj',t:'公告主旨',l:1},{k:'amtT',t:'發行總額（公告原文）',l:1,f:v=>`<span class="dim">${esc(v)}</span>`}], allHist, {sort:'ad'});
 }
 $('q11co').addEventListener('input', ()=>{ renderT11(); syncUrl(); });
+document.querySelectorAll('#q11typ button').forEach(b=>b.onclick=()=>{ SEL11.typ = b.dataset.v; SEL11.key = null; SEL11.all = false; renderT11(); });
 document.querySelectorAll('#q11per button').forEach(b=>b.onclick=()=>{ SEL11.months = +b.dataset.v; renderT11(); });
 document.querySelectorAll('#q11st button').forEach(b=>b.onclick=()=>{ SEL11.st = b.dataset.v; renderT11(); });
 
@@ -4935,8 +5013,8 @@ function hashOf(t){
     if(v!=='1d') p.set('r', v);
     if(v==='custom'){ p.set('a', dFrom.value); p.set('b', dTo.value); } }
   Object.entries(ASK[t]||{}).forEach(([k,id])=>{ const v = $(id).value.trim(); if(v) p.set(k, v); });
-  if(t==='t11'){ const v = $('q11co').value.trim(), s = SEL11.key && BOARD11 && BOARD11.find(r=>r.key===SEL11.key);   // search, period, state, company opened
-    if(v) p.set('q', v); if(SEL11.months!==24) p.set('m', SEL11.months); if(SEL11.st!=='all') p.set('st', SEL11.st); if(s) p.set('co', s.cid || s.name); }
+  if(t==='t11'){ const v = $('q11co').value.trim(), s = SEL11.key && BOARD11 && rows11().find(r=>r.key===SEL11.key);   // search, period, state, company opened
+    if(v) p.set('q', v); if(SEL11.months!==24) p.set('m', SEL11.months); if(SEL11.st!=='all') p.set('st', SEL11.st); if(SEL11.typ==='F') p.set('ty', 'F'); if(s) p.set('co', SEL11.typ==='F' ? s.key.slice(1) : s.cid || s.name); }
   return '#/' + t + (p.size || String(p) ? '?' + p : '');
 }
 function readHash(){   // address -> controls (the page is drawn by the caller)
@@ -4950,7 +5028,7 @@ function readHash(){   // address -> controls (the page is drawn by the caller)
   if(t==='t6' && p.get('co')) queryCompany();
   if(t==='t11'){ const has = (box, v) => [...document.querySelectorAll(`#${box} button`)].some(b=>b.dataset.v===v), co = p.get('co');
     $('q11co').value = (p.get('q')||'').slice(0,60); SEL11.months = has('q11per', p.get('m')) ? +p.get('m') : 24; SEL11.st = has('q11st', p.get('st')) ? p.get('st') : 'all';
-    if(!BOARD11) BOARD11 = board11(); SEL11.key = co ? (BOARD11.find(r=>r.cid===co) || BOARD11.find(r=>r.name===co) || {key:null}).key : null; }
+    SEL11.typ = p.get('ty')==='F' ? 'F' : 'C'; const L = rows11(); SEL11.key = co ? (L.find(r=>r.key==='f'+co) || L.find(r=>r.cid===co) || L.find(r=>r.name===co) || {key:null}).key : null; }
 }
 const syncUrl = () => { const h = hashOf(cur); if(h!==location.hash) try{ history.replaceState(null, '', h); }catch(e){} };
 ['click','change','keyup'].forEach(k=>document.addEventListener(k, e=>{ if(k!=='keyup' || e.key==='Enter') setTimeout(syncUrl, 0); }));
