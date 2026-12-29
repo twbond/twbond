@@ -830,8 +830,10 @@ body.pdf-mode #tb11 td:nth-child(2),body.pdf-mode #tb11 td:nth-child(9){white-sp
 @media screen and (min-width:901px){.duo.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.duo.eq.open{grid-template-columns:minmax(0,1fr)}}
 @media screen and (max-width:900px){.kpi .v{font-size:22px}.tw td .bc{width:32px;margin-right:6px}}
 @media screen and (max-width:640px){.tw td .bc{display:none}.tw td .bn{min-width:0!important}#tb9iss table,#tb9mat table,#tb6iss table,#tb6mat table{min-width:520px}}
-#tb6g.scroll tr.sum td{background:var(--th-bg)}
-#tb6g + .note{margin-top:10px}
+:is(#tb6g,#tb6i).scroll tr.sum td{background:var(--th-bg)}
+:is(#tb6g,#tb6i) + .note{margin-top:10px}
+#q6iFig{margin-bottom:14px}
+body.pdf-mode #tb6i.scroll td:is(:nth-child(1),:nth-child(7),:nth-child(8)){white-space:nowrap}
 body.pdf-mode #tb6g.scroll td:is(:nth-child(1),:nth-child(5)){white-space:nowrap}
 body.pdf-mode .tw td .bc{width:30px;margin-right:5px}
 body.pdf-mode #t1 .bc,body.pdf-mode #t3 .bc,body.pdf-mode #t4 .bc{display:none}
@@ -1501,11 +1503,18 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
     </div>
     <div class="card">
       <h2>市場發行金額（過去 5 年）</h2>
-      <p class="note" id="q6issNote" data-short="新臺幣計價，單位：億元。">依櫃買中心「上櫃債券發行金額月報表」逐檔加總（新臺幣計價），單位：億元。點選公債、金融債或公司債時，直條改依原發行年期分段。</p>
+      <p class="note" id="q6issNote">依櫃買中心「上櫃債券發行金額月報表」逐檔加總（新臺幣計價），單位：億元。點選公債、金融債或公司債時，直條改依原發行年期分段。</p>
       <div class="seg" data-for="iss"><button class="on" data-v="all">全部</button><button data-v="G">公債</button><button data-v="F">金融債</button><button data-v="C">公司債</button></div>
       <div id="sum6iss"></div>
       <p class="note since" id="q6issNew"></p>
       <div class="chartbox"><canvas id="c6iss"></canvas></div>
+      <div id="q6iBox" style="display:none;margin-bottom:22px">
+        <h3 class="sub-h" id="q6iTitle"></h3>
+        <div class="seg" id="q6iSeg"></div>
+        <div id="q6iFig"></div>
+        <div class="tw" id="tb6i"></div>
+        <p class="note" id="q6iNote"></p>
+      </div>
       <div class="tw" id="tb6iss"></div>
     </div>
   </section>
@@ -3970,13 +3979,72 @@ function drawMatMonths(rows, year){
   $('q6gNote').textContent = `到期金額依 ${ISS.outMonth} 底的流通在外餘額計算。分期還本的債券，每次還本各列一筆，到期日為該次還本日；無到期日的債券不列入。`;
 }
 
+// bonds issued in one year (chart c6iss). 全部: amounts by month and kind; one kind: key figures, tenor buttons, and every issue with a subtotal for each month
+let ISSG = null;   // {year, ten}: ten = original tenor bucket ('5年') or null = all tenors; the kind is the one chosen above the chart (SEG6.iss)
+const issRows = (t, y) => ISS.issued.filter(r=>(t==='all' || r[1]===t) && r[7] && +String(r[5]).slice(0,4)===y).map(r=>({t:r[1], code:r[0], name:r[2], issuer:r[3]!=null ? ISS.issuers[r[3]][0] : '', cpn:r[4], idate:r[5], term:r[6], amt:r[7],
+    mat:matOf(r[5], r[6]>=99 ? null : r[6], r[8]), reopen:/增額/.test(r[2]), ten:termBucket(r[1], r[6])}))
+  .sort((a,b)=>a.idate < b.idate ? -1 : a.idate > b.idate ? 1 : a.code < b.code ? -1 : a.code > b.code ? 1 : 0);
+const issCount = rs => { const n = nBonds(rs); return `${n} 檔` + (rs.length > n ? `、${rs.length} 筆` : ''); };
+function pickIssG(e, els, ch){
+  if(!els || !els.length) return;
+  const year = ISS_YEARS[els[0].index]; if(!issRows(SEG6.iss, year).length) return;
+  const hit = SEG6.iss!=='all' && ch.getElementsAtEventForMode(e, 'nearest', {intersect:true}, true)[0];   // a coloured segment = that tenor; above the bar = whole year
+  const ten = hit ? ch.data.datasets[hit.datasetIndex].label : null;
+  ISSG = ISSG && ISSG.year===year && ISSG.ten===ten ? null : {year, ten};
+  drawIssG();
+}
+function drawIssG(){
+  const box = $('q6iBox'), type = SEG6.iss, all = ISSG ? issRows(type, ISSG.year) : [];
+  box.style.display = all.length ? '' : 'none'; if(!all.length) return;
+  const {year} = ISSG, tens = type==='all' ? [] : termOrder(type).filter(b=>all.some(r=>r.ten===b)), ten = tens.includes(ISSG.ten) ? ISSG.ten : null;
+  const rows = all.filter(r=>!ten || r.ten===ten), total = sum(rows,'amt');
+  const seg = $('q6iSeg'); seg.style.display = tens.length ? '' : 'none';
+  seg.innerHTML = [null, ...tens].map(b=>`<button type="button" class="${b===ten ? 'on' : ''}" aria-pressed="${b===ten}" data-v="${b||''}">${b||'全部年期'}</button>`).join('');
+  seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ ISSG = {year, ten:b.dataset.v || null}; drawIssG(); });
+  $('q6iTitle').textContent = `${issYearLabel(year)} 發行的${type==='all' ? '債券' : TYPE_NAME[type]}${ten ? `：原發行 ${ten.replace('年',' 年')}期` : ''}（${issCount(rows)}，合計 ${fM(total)} 億元）`;
+  // against the same months of the year before (the latest year may not be complete)
+  const upto = year===IY ? lastIssueMonth.m.slice(5) : '12', prev = sum(issRows(type, year-1).filter(r=>r.idate.slice(5,7) <= upto && (!ten || r.ten===ten)), 'amt');
+  const yoy = prev ? (total/prev - 1)*100 : null, F = [{k:'發行金額', v:fM(total), u:'億元', s:prev ? `較前一年${upto==='12' ? '' : '同期'} ${yoy > 0 ? '+' : yoy < 0 ? '−' : ''}${fN(Math.abs(yoy),1)}%（${fM(prev)} 億元）` : '前一年同期沒有發行'}];
+  const part = (k, L, c) => ({k, v:fM(sum(L,'amt')), u:'億元', s:`${nBonds(L)} 檔，${pctTxt(sum(L,'amt'), total)}`, c});
+  if(type==='all') TYPE_ORDER.forEach(t=>F.push(part(TYPE_NAME[t], rows.filter(r=>r.t===t), typeColor(t))));
+  else {
+    const L = rows.filter(r=>r.cpn!=null), w = sum(L,'amt'), months = {}; rows.forEach(r=>{ const m = +r.idate.slice(5,7); months[m] = (months[m]||0) + r.amt; });
+    const maxM = Math.max(...Object.values(months)), topM = Object.keys(months).filter(m=>maxM - months[m] < 0.5).sort((a,b)=>a-b);
+    F.push({k:'平均票面利率', v:w ? fN(L.reduce((s,r)=>s+r.cpn*r.amt,0)/w, 3) : '–', u:'%', s:'依發行金額加權' + (L.length < rows.length ? `，不含 ${rows.length-L.length} 筆無固定利率者` : '')});
+    if(type==='G'){ const re = rows.filter(r=>r.reopen); F.push(part('增額發行', re)); }
+    else { const by = {}; rows.forEach(r=>{ by[r.issuer||'未列名'] = (by[r.issuer||'未列名']||0) + r.amt; }); const top = Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+      F.push({k:'發行最多', v:fM(top[1]), u:'億元', s:`${esc(top[0].replace(/股份有限公司.*$/,''))}，占 ${pctTxt(top[1], total).replace(/^占\s*/,'')}（共 ${Object.keys(by).length} 家）`}); }
+    F.push({k:'發行最多的月份', v:topM.length > 3 ? `${topM.length} 個` : topM.join('、'), u:'月', s:`${topM.length > 1 ? '各 ' : ''}${fM(maxM)} 億元，${topM.length > 1 ? '各' : ''}${pctTxt(maxM, total)}`});
+  }
+  $('q6iFig').innerHTML = figs(F);
+  const el = $('tb6i'), last = +upto; el.classList.toggle('scroll', type!=='all'); el.scrollTop = 0;
+  if(type==='all'){
+    const M = []; for(let m=1;m<=last;m++){ const L = rows.filter(r=>+r.idate.slice(5,7)===m), o = {m:`${m} 月`, n:L.length ? issCount(L) : '–', all:sum(L,'amt')}; TYPE_ORDER.forEach(t=>{ o[t] = sum(L.filter(r=>r.t===t),'amt'); }); M.push(o); }
+    const T = {_sum:true, m:'合計', n:issCount(rows), all:total}; TYPE_ORDER.forEach(t=>{ T[t] = sum(rows.filter(r=>r.t===t),'amt'); });
+    const f = v => v ? fM(v) : '<span class="dim">–</span>';
+    table(el, [{k:'m',t:'發行月份',l:1}, ...TYPE_ORDER.map(t=>({k:t,t:TYPE_NAME[t]+'(億)',f})), {k:'all',t:'合計(億)',f}, {k:'n',t:'檔數',l:1}], M.concat(T), {noSort:true});
+    $('q6iNote').textContent = '改選公債、金融債或公司債後，再點年度可看逐檔明細。同一檔債券增額發行時，每次發行各算一筆。'; return; }
+  const out = [];
+  for(let m=1;m<=12;m++){ const rs = rows.filter(r=>+r.idate.slice(5,7)===m); if(!rs.length) continue;
+    out.push(...rs.map(r=>bondObj(r.code, r)), {_sum:true, idate:`${m} 月小計`, code:issCount(rs), amt:sum(rs,'amt')}); }
+  out.push({_sum:true, idate:`${year} 年合計`, code:issCount(rows), amt:total});
+  const only = c => ({...c, f:(v,r)=>r._sum ? '' : c.f ? c.f(v,r) : esc(v)}), G = type==='G';
+  table(el, [{k:'idate',t:'發行日',l:1},{k:'code',t:'代號',l:1}, ...[{k:'name',t:'名稱',l:1,f:G ? v=>esc(v) : nameCell}, ...(G ? [] : [{k:'issuer',t:'發行公司',l:1}]), {k:'reopen',t:'新發/增額',l:1,f:v=>v ? '增額' : '新發'},
+    {k:'term',t:'年期',f:v=>v==null ? '–' : v>=99 ? '無到期日' : fN(v,2).replace(/\.?0+$/,'')+' 年'},{k:'mat',t:'到期日',l:1,f:v=>v ? esc(v) : '–'},{k:'cpn',t:'票面利率%',f:v=>fN(v,4)}].map(only),
+    {k:'amt',t:'發行金額(億)',f:fM}, ...(G ? [] : RATING_COLS.map(only))], out, {noSort:true, rowClass:subRow});
+  $('q6iNote').textContent = '依發行日排列，每月小計。同一檔債券增額發行時，每次發行各列一筆。' + (G ? '' : '評等為目前的評等，不是發行當時的評等；已到期的債券可能沒有評等資料。');
+}
+
 let SEL6 = {issuer:null, kind:null, year:null};
 function renderT6(){
   if(!ISS){ $('q6issNote').textContent = '找不到發行／到期資料（data/issue.js）。'; return; }
   // 1) market issuance by year
   const iss = {}, issT = {}; ISS_YEARS.forEach(y=>{ iss[y]={G:0,F:0,C:0}; issT[y]={G:{},F:{},C:{}}; });
   ISS.issued.forEach(r=>{ const y = +String(r[5]).slice(0,4); if(iss[y] && r[7]){ iss[y][r[1]] += r[7]; const b = termBucket(r[1], r[6]), m = issT[y][r[1]]; m[b] = (m[b]||0) + r[7]; } });
-  stackChart('c6iss', ISS_YEARS, issYearLabel, iss, SEG6.iss, issT); sumTable($('tb6iss'), ISS_YEARS, issYearLabel, iss, $('sum6iss'), '過去 5 年發行合計');
+  stackChart('c6iss', ISS_YEARS, issYearLabel, iss, SEG6.iss, issT, {onClick:pickIssG, onHover:(e,els)=>{ e.native.target.style.cursor = els.length ? 'pointer' : 'default'; }});
+  drawIssG();
+  noteSet($('q6issNote'), SEG6.iss==='all' ? '新臺幣計價，單位：億元。點直條可看該年度的發行概況。' : `新臺幣計價，單位：億元。點直條可看該年度${TYPE_NAME[SEG6.iss]}的發行概況與逐檔明細。`, '依櫃買中心「上櫃債券發行金額月報表」逐檔加總（新臺幣計價），單位：億元。選「全部」時點直條，下方列出該年度各月、各種類的發行金額；選公債、金融債或公司債時，直條改依原發行年期分段，點某一段列出該年度該年期的逐檔明細（附每月小計），點直條上方則列出整年度。與前一年比較時，最近一年只比到最新月報的月份。');
+  sumTable($('tb6iss'), ISS_YEARS, issYearLabel, iss, $('sum6iss'), '過去 5 年發行合計');
   { const L = t => (ISS.recent||[]).filter(r=>r[1]===t).map(r=>({code:r[0], d:r[5], amt:r[7]}));
     issuedSince($('q6issNew'), [['公債', L('G').concat(AUC.filter(a=>a.amt && !L('G').some(r=>r.code===a.code && r.d===a.d)).map(a=>({code:a.code, d:a.d, amt:a.amt*100})))], ['金融債', L('F')], ['公司債', L('C')]]); }
   // 2) market maturities by year
