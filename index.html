@@ -1284,8 +1284,8 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
     </div>
     <div class="card">
       <h2>IRS 利率走勢</h2>
-      <p class="note" data-short="期交所評價曲線（EOD），年期可複選；可切換成與公債或公司債（四種信評）的利差。">期交所評價曲線（EOD）每日數值，2022-07-25 起；年期可複選。切換「IRS－公債利差」時顯示評價曲線利率減同年期公債殖利率（bp）；切換「IRS－公司債利差」時顯示評價曲線利率減同年期、所選信評的櫃買中心公司債參考利率（bp），低於 0 代表公司債利率高於 IRS。</p>
-      <div class="seg" id="seg2iv"><button class="on" data-v="r">IRS 利率（%）</button><button data-v="s">IRS－公債利差（bp）</button><button data-v="c">IRS－公司債利差（bp）</button></div>
+      <p class="note" data-short="期交所評價曲線（EOD），年期可複選；可切換成與公債或公司債（四種信評）的利差。">期交所評價曲線（EOD）每日數值，2022-07-25 起；年期可複選。切換「IRS－公債利差」時顯示評價曲線利率減同年期公債殖利率（bp）；切換「公司債－IRS利差」時顯示所選信評的櫃買中心公司債參考利率減同年期評價曲線利率（bp），高於 0 代表公司債利率高於 IRS。</p>
+      <div class="seg" id="seg2iv"><button class="on" data-v="r">IRS 利率（%）</button><button data-v="s">IRS－公債利差（bp）</button><button data-v="c">公司債－IRS利差（bp）</button></div>
       <div class="seg" id="seg2ig" role="group" aria-label="公司債信評" hidden><button class="on" data-v="0">twAAA</button><button data-v="1">twAA</button><button data-v="2">twA</button><button data-v="3">twBBB</button></div>
       <div class="seg" id="seg2it"><button class="on" data-v="all">全部</button><button data-v="1">1年</button><button data-v="2">2年</button><button data-v="3">3年</button><button data-v="5">5年</button><button data-v="7">7年</button><button data-v="10">10年</button></div>
       <p class="note" id="note2i"></p>
@@ -3002,10 +3002,10 @@ const govAt = (d, x) => { const day = BY_DATE[d]; if(day){ recs(day); const p = 
 const irsSpread = (d, x) => { const a = irsAt(d, x), g = govAt(d, x); return a!=null && g!=null ? Math.round((a - g)*10000)/100 : null; };
 const IRS_PAL = () => ({1:css('--c-mkt-o'), 2:css('--q-g'), 3:css('--esg-c1'), 5:css('--fin'), 7:css('--yc-mo'), 10:css('--corp'), 15:css('--esg-c4')});
 const SEL2IT = new Set();               // IRS 利率走勢：年期（空 = 全部）
-let SEL2IV = 'r';                       // 'r' IRS 利率、's' IRS − 公債、'c' IRS − 公司債
-let SEL2IG = 0;                         // IRS − 公司債 的信評：CO_G 的索引
-// IRS minus the TPEx corporate reference yield (rating g) of the same day and tenor, bp; empty when either is not published
-const irsCoSpread = (d, x, g) => { const a = irsAt(d, x), c = CO[d] && CO[d][g] ? CO[d][g][CO_T.indexOf(x)] : null; return a!=null && c!=null ? Math.round((a - c)*10000)/100 : null; };
+let SEL2IV = 'r';                       // 'r' IRS 利率、's' IRS − 公債、'c' 公司債 − IRS
+let SEL2IG = 0;                         // 公司債 − IRS 的信評：CO_G 的索引
+// TPEx corporate reference yield (rating g) minus IRS of the same day and tenor, bp; empty when either is not published
+const coIrsSpread = (d, x, g) => { const a = irsAt(d, x), c = CO[d] && CO[d][g] ? CO[d][g][CO_T.indexOf(x)] : null; return a!=null && c!=null ? Math.round((c - a)*10000)/100 : null; };
 const SEL2IS = new Set(['s210','s25']); // 期限利差：至少一項
 
 const IRS_D = Object.keys(IRS_C).sort();
@@ -3054,13 +3054,13 @@ function renderIrs(days){
   const pal = IRS_PAL();
   const drawRate = () => {
     const tens = IRS_TENORS.filter(t=>!SEL2IT.size || SEL2IT.has(t));
-    const ds = tens.map(t=>({label:t+'年 '+(SEL2IV==='r' ? 'IRS' : SEL2IV==='s' ? 'IRS－公債' : 'IRS－'+CO_G[SEL2IG]), data:cd.map(d=>SEL2IV==='r' ? irsAt(d.d, t) : SEL2IV==='s' ? irsSpread(d.d, t) : irsCoSpread(d.d, t, SEL2IG)), borderColor:pal[t], backgroundColor:pal[t], pointRadius:cd.length<=5 ? 3 : 0, borderWidth:1.6, spanGaps:true}));
+    const ds = tens.map(t=>({label:t+'年 '+(SEL2IV==='r' ? 'IRS' : SEL2IV==='s' ? 'IRS－公債' : CO_G[SEL2IG]+'－IRS'), data:cd.map(d=>SEL2IV==='r' ? irsAt(d.d, t) : SEL2IV==='s' ? irsSpread(d.d, t) : coIrsSpread(d.d, t, SEL2IG)), borderColor:pal[t], backgroundColor:pal[t], pointRadius:cd.length<=5 ? 3 : 0, borderWidth:1.6, spanGaps:true}));
     chart('c2i', {type:'line', data:{labels:cd.map(d=>d.d), datasets:ds},
       options:{scales:{x:{ticks:{color:css('--muted'),maxRotation:0,autoSkipPadding:24},grid:{display:false}},
         y:{title:{display:true,text:SEL2IV==='r' ? '%' : 'bp',color:css('--muted')},ticks:{color:css('--muted'),callback:v=>SEL2IV==='r' ? fN(v,2) : v},grid:{color:c=>c.tick && c.tick.value===0 && SEL2IV!=='r' ? css('--muted') : css('--line')}}},
         plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+'：'+(c.parsed.y==null ? '–' : SEL2IV==='r' ? fN(c.parsed.y)+'%' : c.parsed.y.toFixed(1)+' bp')}}}}});
     const last = cd.length ? cd[cd.length-1].d : '', noCo = SEL2IV==='c' && cd.length && !ds.some(s=>s.data[s.data.length-1]!=null);
-    $('note2i').textContent = !cd.length ? '所選區間沒有期交所評價曲線資料（2022-07-25 起提供）。' : SEL2IV==='c' ? `公司債信評 ${CO_G[SEL2IG]}；低於 0 代表公司債利率高於 IRS。` + (noCo ? `${last} 櫃買中心尚未公布公司債參考利率（或無資料），當日沒有利差。` : '') : '';
+    $('note2i').textContent = !cd.length ? '所選區間沒有期交所評價曲線資料（2022-07-25 起提供）。' : SEL2IV==='c' ? `公司債信評 ${CO_G[SEL2IG]}；高於 0 代表公司債利率高於 IRS。` + (noCo ? `${last} 櫃買中心尚未公布公司債參考利率（或無資料），當日沒有利差。` : '') : '';
     $('seg2ig').hidden = SEL2IV!=='c';
     document.querySelectorAll('#seg2ig button').forEach(b=>{ const on = +b.dataset.v===SEL2IG; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.onclick = ()=>{ SEL2IG = +b.dataset.v; drawRate(); }; });
     document.querySelectorAll('#seg2iv button').forEach(b=>{ b.classList.toggle('on', b.dataset.v===SEL2IV); b.onclick = ()=>{ SEL2IV = b.dataset.v; drawRate(); }; });
