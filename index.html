@@ -1615,6 +1615,8 @@ body.pdf-mode .agl .ai{grid-template-columns:188px 192px 52px minmax(0,1fr)}
         <div class="seg" id="q13b" role="group" aria-label="金額算法"><button data-v="reg">登記承銷商</button><button data-v="act">公告分量</button></div>
       </div>
       <div id="sum13" aria-live="polite"></div>
+      <h3 class="sub-h" id="h13c"></h3>
+      <div class="chartbox" id="cb13" style="height:320px"><canvas id="c13"></canvas></div>
       <div class="tw" id="tb13"></div>
     </div>
     <div class="card" id="card13c">
@@ -2378,7 +2380,7 @@ const KF = {
   c4:()=>({d:4, pool:true, name:d=>d.label.split(' ')[0]}), c4iS:()=>({d:1, head:'年期', name:d=>d.label}) };
 // focus bars: the latest period (maturity charts: the largest year) keeps its full colour and the others step back; while the pointer
 // is on a period, that one takes the focus. Charts by category (c1np) have no latest period and stay in full colour
-const focusOf = ch => { const id = ch.canvas.id, n = (ch.data.labels||[]).length; if(id==='c1np' || n < 2) return -1;
+const focusOf = ch => { const id = ch.canvas.id, n = (ch.data.labels||[]).length; if(id==='c1np' || n < 2) return -1; if(id==='c13') return ch.config.options.sel13 ?? -1;
   const vis = ch.data.datasets.map((d,k)=>k).filter(k=>(ch.data.datasets[k].type || ch.config.type)==='bar' && ch.isDatasetVisible(k)); if(!vis.length) return -1;
   const tot = ch.data.labels.map((_,i)=>vis.reduce((s,k)=>s+Math.abs(+ch.data.datasets[k].data[i]||0),0));
   if(/mat/i.test(id)) return tot.indexOf(Math.max(...tot));
@@ -4824,6 +4826,18 @@ function cases13(){
   C.wait = F.filter((f,i)=>!used.has(i) && num(todayIso)-num(f.rec) <= 60);
   return cases13.c = C;
 }
+// ranking as columns; a phone has room for the first 10 (every one is in the table below)
+function draw13(R, pick){
+  const amt = SEL13.s==='amt', w = $('cb13').clientWidth || 900, L = w < 560 ? R.slice(0,10) : R, room = (w-50) / Math.max(L.length,1);
+  $('cb13').style.display = $('h13c').style.display = L.length ? '' : 'none'; if(!L.length) return;
+  $('h13c').textContent = `${SEL13.y} 年承銷商${amt ? '承銷金額（億元）' : '案件數（件）'}${L.length < R.length ? `：前 ${L.length} 家，其餘見下表` : ''}`;
+  const lab = s => { const m = /^(.+?)(證券|銀行)$/.exec(s); if(!m) return s; const n = m[1]; return (room < 13*n.length+6 && n.length > 2 ? n.match(/.{1,2}/g) : [n]).concat(m[2]); };
+  const at = els => els.length ? L[els[0].index] : null;
+  chart('c13', {type:'bar', plugins:[stackTotals], data:{labels:L.map(r=>lab(r.name)), datasets:[{label:amt ? '承銷金額' : '案件數', data:L.map(r=>amt ? r.amt : r.n), backgroundColor:typeColor('C'), stack:'s'}]},
+    options:{sel13:L.findIndex(r=>r.name===SEL13.u), onClick:(e,els)=>{ const r = at(els); if(r) setTimeout(()=>pick(r)); }, onHover:(e,els)=>{ e.native.target.style.cursor = els.length ? 'pointer' : 'default'; }, layout:{padding:{top:22}},
+      plugins:{legend:{display:false}, stackTotals:{noLast:true, digits:amt ? 'auto' : 0}, tooltip:{callbacks:{title:it=>it[0] ? `第 ${L[it[0].dataIndex].rk} 名　${L[it[0].dataIndex].name}` : '', label:c=>amt ? `承銷金額：${f2(c.raw)} 億元` : `案件數：${c.raw} 件（占 ${fN(L[c.dataIndex].pct,1)}%）`}}},
+      scales:{x:{stacked:true,ticks:{color:css('--muted'),maxRotation:0,autoSkip:false},grid:{display:false}},y:{stacked:true,beginAtZero:true,grace:'10%',title:{display:true,text:amt ? '億元' : '件',color:css('--muted')},ticks:{color:css('--muted'),precision:0},grid:{color:css('--line')}}}}});
+}
 const of13 = c => SEL13.b==='act' ? c.sh || {} : c.reg;
 function renderT13(){
   const ALL = cases13(), S = SEL13, years = [...new Set(ALL.map(c=>c.y))].sort().reverse(), press = (id, on) => document.querySelectorAll(`#${id} button`).forEach(b=>{ const x = on(b.dataset.v); b.classList.toggle('on', x); b.setAttribute('aria-pressed', x); });
@@ -4839,7 +4853,7 @@ function renderT13(){
   const R = Object.values(by).sort((a,b)=>S.s==='n' ? b.n-a.n || (VOL13 ? b.amt-a.amt : a.name.localeCompare(b.name, 'zh-TW')) : b.amt-a.amt || b.n-a.n); let last = null;
   R.forEach((r,i)=>{ const v = S.s==='n' ? r.n : Math.round(r.amt*100); r.rk = last && last.v===v ? last.rk : i+1; last = {v, rk:r.rk}; r.pct = VOL13 ? (base ? r.amt/base*100 : null) : r.n/Y.length*100; });
   if(S.u && !ALL.some(c=>c.reg[S.u]!=null || (c.sh && c.sh[S.u]!=null))) S.u = '';
-  if(!VOL13) noteSet($('q13note'), '依櫃買中心登記的承銷商統計案件數。點選承銷商可看它的案件。', '範圍：新臺幣普通公司債，依發行日歸入年度與月份，含已公告、尚未到發行日的案件；不含金融債、轉換公司債與外幣債。同一公司的同一期別算一件。承銷商取自櫃買中心債券發行資料，每一券通常只列一家；同一件各券登記不同承銷商時，各計一件，因此各家件數加總會多於案件總數，占比加總也會超過 100%。未登記的協辦承銷商不在統計內。銀行與同集團的證券公司分開計算。');
+  if(!VOL13) noteSet($('q13note'), '依櫃買中心登記的承銷商統計案件數。點選直條或表格中的承銷商，可看它的案件。', '範圍：新臺幣普通公司債，依發行日歸入年度與月份，含已公告、尚未到發行日的案件；不含金融債、轉換公司債與外幣債。同一公司的同一期別算一件。承銷商取自櫃買中心債券發行資料，每一券通常只列一家；同一件各券登記不同承銷商時，各計一件，因此各家件數加總會多於案件總數，占比加總也會超過 100%。未登記的協辦承銷商不在統計內。銀行與同集團的證券公司分開計算。');
   else noteSet($('q13note'), act ? '只計算已取得公會承銷公告的案件，金額為各承銷商實際分到的數量，單位：億元。點選承銷商可看它的案件。'
     : '依櫃買中心登記的承銷商計算，不是承銷團各家實際分到的數量，單位：億元。點選承銷商可看它的案件。',
     '範圍：新臺幣普通公司債，依發行日歸入年度與月份，含已公告、尚未到發行日的案件；不含金融債、轉換公司債與外幣債。「登記承銷商」：櫃買中心債券發行資料每一券通常只列一家承銷商，該券金額全數計入這一家；同一券列兩家時各計一半，案件數各計一件。「公告分量」：取自證券商業同業公會承銷公告所載的各家承銷數量，案件數為參與承銷的件數；只有已取得公告檔的案件才有。銀行與同集團的證券公司分開計算。');
@@ -4847,8 +4861,11 @@ function renderT13(){
     + `<div><span>發行金額合計</span><b>${f2(total)}<small>億元</small></b><i>普通公司債</i></div>`
     + `<div><span>${act ? '參與承銷商' : '登記承銷商'}</span><b>${R.length}<small>家</small></b><i>前 5 大占 ${fN(R.map(r=>r.pct).sort((a,b)=>b-a).slice(0,5).reduce((s,v)=>s+v,0),1)}%</i></div>`
     + `<div><span>已取得公告分量</span><b>${seen.length}<small>件</small></b><i>${seen.length ? `${f2(read)} 億元，占發行金額 ${fN(read/total*100,1)}%` : '尚無公告檔'}</i></div></div>` : '';
-  table($('tb13'), !VOL13 ? [{k:'rk',t:'名次',c:1},{k:'name',t:'承銷商',l:1,f:v=>`<b class="co11">${esc(v)}</b>`},{k:'n',t:'案件數',b:1},{k:'pct',t:'占案件數%',f:v=>fN(v,1)},{k:'top',t:'最近一件',l:1,f:v=>`${esc(v.c.iss)} ${esc(v.c.ser)} <span class="dim">${esc(v.c.d)}</span>`}] : [{k:'rk',t:'名次',c:1},{k:'name',t:'承銷商',l:1,f:v=>`<b class="co11">${esc(v)}</b>`},{k:'n',t:act ? '參與件數' : '案件數'},...(act ? [{k:'lead',t:'主辦件數'}] : []),{k:'amt',t:'承銷金額(億)',f:f2,b:1},{k:'pct',t:'占比%',f:v=>fN(v,1)},
-    {k:'top',t:'最大一件',l:1,f:v=>`${esc(v.c.iss)} ${esc(v.c.ser)} <span class="dim">${amtTxt(v.a)} 億</span>`}], R, {noSort:true, rowClass:r=>r.name===S.u?'sel':'', onClick:r=>{ S.u = S.u===r.name ? '' : r.name; S.m = 0; S.all = false; renderT13(); syncUrl(); if(S.u) $('card13c').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}); }});
+  // chart and table share one choice: a click on either marks the underwriter in both and lists its cases below
+  const pick = r => { S.u = S.u===r.name ? '' : r.name; S.m = 0; S.all = false; renderT13(); syncUrl(); if(S.u) $('card13c').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}); };
+  table($('tb13'), !VOL13 ? [{k:'rk',t:'名次',c:1},{k:'name',t:'承銷商',l:1,f:v=>`<b class="co11">${esc(v)}</b>`},{k:'n',t:'案件數'},{k:'pct',t:'占案件數%',f:v=>fN(v,1)},{k:'top',t:'最近一件',l:1,f:v=>`${esc(v.c.iss)} ${esc(v.c.ser)} <span class="dim">${esc(v.c.d)}</span>`}] : [{k:'rk',t:'名次',c:1},{k:'name',t:'承銷商',l:1,f:v=>`<b class="co11">${esc(v)}</b>`},{k:'n',t:act ? '參與件數' : '案件數'},...(act ? [{k:'lead',t:'主辦件數'}] : []),{k:'amt',t:'承銷金額(億)',f:f2,b:1},{k:'pct',t:'占比%',f:v=>fN(v,1)},
+    {k:'top',t:'最大一件',l:1,f:v=>`${esc(v.c.iss)} ${esc(v.c.ser)} <span class="dim">${amtTxt(v.a)} 億</span>`}], R, {noSort:true, rowClass:r=>r.name===S.u?'sel':'', onClick:pick});
+  draw13(R, pick);
   if(!R.length) $('tb13').innerHTML = '<p class="note">這個年度沒有資料。</p>';
 
   // cases of the year
